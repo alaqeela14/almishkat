@@ -759,7 +759,8 @@ const placeholderMeta={
   video:{cls:'ph-video',icon:'fa-solid fa-circle-play',label:'مرئي'},
   audio:{cls:'ph-audio',icon:'fa-solid fa-microphone-lines',label:'صوتي'},
   book:{cls:'ph-book',icon:'fa-solid fa-book-open',label:'كتاب'},
-  course:{cls:'ph-course',icon:'fa-solid fa-graduation-cap',label:'دورة'}
+  course:{cls:'ph-course',icon:'fa-solid fa-graduation-cap',label:'دورة'},
+  great:{cls:'ph-article',icon:'fa-solid fa-user-tie',label:'شخصية'}
 };
 
 function renderMarkdown(t){ if(!t) return ''; let p=String(t); if(typeof marked!=='undefined'){ try{ marked.setOptions({breaks:true,gfm:true}); return marked.parse(p); }catch(e){ return p.replace(/\n/g,'<br>'); } } return p.replace(/\n/g,'<br>'); }
@@ -904,6 +905,7 @@ function renderHome(){
   videos.forEach((v,i)=>items.push({type:'video',label:'مرئي',title:v.title,excerpt:v.description||'',author:v.channel||'',date:v.date||'',idx:i,img:''}));
   audios.forEach((a,i)=>items.push({type:'audio',label:'صوتي',title:a.title,excerpt:a.description||'',author:a.speaker||'',date:a.date||'',idx:i,img:''}));
   courses.forEach((c,i)=>items.push({type:'course',label:'دورة',title:c.title,excerpt:c.description||'',author:c.instructor||'',date:c.date||'',idx:i,img:''}));
+  greats.forEach((g,i)=>items.push({type:'great',label:'شخصية',title:g.name,excerpt:g.excerpt||g.title||'',author:'',date:g.date||'',idx:i,img:g.image||''}));
   items.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   
   const filtered = homeFilter==='all' ? items : items.filter(it=>it.type===homeFilter);
