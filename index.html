@@ -1097,7 +1097,7 @@ function setWeeklyBreadcrumb(){
   bc.style.display='flex';
   let html=`<span class="link" onclick="weeklyGoDays()">أيام الأسبوع</span> <i class="fa-solid fa-angle-left" style="font-size:.7rem"></i> `;
   if(weeklyView==='items'||weeklyView==='item'){
-    html+=`<span class="${weeklyView==='item'?'link':''}" onclick="weeklyGoItems('${esc('يوم '+weeklyDay)}')">${esc(weeklyDay)}</span>`;
+    html+=`<span class="${weeklyView==='item'?'link':''}" onclick="weeklyGoItems('${esc(weeklyDay)}')">${esc('يوم '+weeklyDay)}</span>`;
   }
   if(weeklyView==='item' && weekly[weeklyItemIdx]){
     html+=` <i class="fa-solid fa-angle-left" style="font-size:.7rem"></i> <span>${esc(weeklyTitle(weekly[weeklyItemIdx]))}</span>`;
