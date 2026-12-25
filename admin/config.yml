@@ -23,10 +23,16 @@ collections:
             fields:
               - { label: "التصنيف", name: "category", widget: "select", options: ["مقالات ورؤى", "أهل البيت", "وعي مجتمعي", "رؤى وحلول", "قضايا معاصرة", "حوارات ومقابلات", "شبهات وردود", "التوجيهات الأخلاقية"] }
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
-              - { label: "عنوان المقال", name: "title", widget: "string" }
-              - { label: "اسم الكاتب", name: "author", widget: "string" }
-              - { label: "المقتطف", name: "excerpt", widget: "text" }
-              - { label: "نص المقال", name: "body", widget: "markdown", required: false }
+              - { label: "عنوان المقال", name: "title_ar", widget: "string" }
+              - { label: "اسم الكاتب", name: "author_ar", widget: "string" }
+              - { label: "المقتطف", name: "excerpt_ar", widget: "text" }
+              - label: "نص المقال"
+                name: "body_ar"
+                widget: "richtext"
+                format: "html"
+                required: false
+                buttons: [bold, italic, underline, strikethrough, link, heading-two, heading-three, bulleted-list, numbered-list, quote, align]
+                modes: [rich_text, raw]
 
   - name: "books"
     label: "المكتبة (كتب وملفات)"
