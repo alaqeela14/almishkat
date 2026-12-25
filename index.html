@@ -426,7 +426,12 @@ body.dark .sr-item .exc{color:#9ca8bb}
 .daily .source i{font-size:.48rem;margin-left:2px}
 .fiqh{padding:20px}
 .fiqh .q{font-size:1.05rem}
-.week-card .body{padding:20px 20px;font-size:1rem}
+#view-weekly .page-head{display:none!important}
+.week-card .head{padding:12px 16px}
+.week-card .type{margin-bottom:5px;padding:2px 10px;font-size:.64rem}
+.week-card h3{font-size:1.12rem;line-height:1.35}
+.week-card .date{margin-top:4px;font-size:.75rem}
+.week-card .body{padding:16px 16px;font-size:.98rem;line-height:1.9}
 .drawer{width:280px}
 .form{padding:22px 20px}
 }
@@ -1071,16 +1076,31 @@ function detectWeeklyDay(w){
   for(const d of WEEK_DAYS){ if(raw.includes(d)) return d; }
   return 'أدعية وزيارات';
 }
+function weeklyTitle(w){
+  const type=String(w.type||'').trim(), title=String(w.title||'').trim();
+  if(!type) return title;
+  return title.startsWith(type)?title:(type+' '+title).trim();
+}
+function weeklyBody(w){
+  const lines=String(w.body||'').split(/\r?\n/);
+  const title=weeklyTitle(w).replace(/[*_`#]/g,'').trim();
+  const first=lines.findIndex(line=>line.trim()!=='');
+  if(first>=0){
+    const heading=lines[first].replace(/^\s*#{1,6}\s*/,'').replace(/[*_`]/g,'').trim();
+    if(heading===title) lines.splice(first,1);
+  }
+  return lines.join('\n').replace(/^\s*\n+/, '');
+}
 function setWeeklyBreadcrumb(){
   const bc=$('weeklyBreadcrumb'); if(!bc) return;
   if(weeklyView==='days'){ bc.style.display='none'; return; }
   bc.style.display='flex';
   let html=`<span class="link" onclick="weeklyGoDays()">أيام الأسبوع</span> <i class="fa-solid fa-angle-left" style="font-size:.7rem"></i> `;
   if(weeklyView==='items'||weeklyView==='item'){
-    html+=`<span class="${weeklyView==='item'?'link':''}" onclick="weeklyGoItems('${esc(weeklyDay)}')">${esc(weeklyDay)}</span>`;
+    html+=`<span class="${weeklyView==='item'?'link':''}" onclick="weeklyGoItems('${esc('يوم '+weeklyDay)}')">${esc(weeklyDay)}</span>`;
   }
   if(weeklyView==='item' && weekly[weeklyItemIdx]){
-    html+=` <i class="fa-solid fa-angle-left" style="font-size:.7rem"></i> <span>${esc(weekly[weeklyItemIdx].title)}</span>`;
+    html+=` <i class="fa-solid fa-angle-left" style="font-size:.7rem"></i> <span>${esc(weeklyTitle(weekly[weeklyItemIdx]))}</span>`;
   }
   bc.innerHTML=html;
 }
@@ -1123,11 +1143,11 @@ function renderWeekly(){
     list.innerHTML=`<div class="weekly-days-grid">${activeDays.map(d=>`<div class="weekly-day-card" onclick="weeklyGoItems('${esc(d)}')"><i class="fa-solid fa-calendar-day"></i><h3>${d.startsWith('أدعية')?esc(d):'يوم '+esc(d)}</h3><span>${groups[d].length} ${groups[d].length===1?'عنوان':'عناوين'}</span></div>`).join('')}</div>`;
   } else if(weeklyView==='items'){
     const items=weekly.map((w,i)=>({w,i})).filter(o=>detectWeeklyDay(o.w)===weeklyDay);
-    list.innerHTML=`<div class="weekly-items-list">${items.map(o=>`<div class="weekly-item-card" onclick="weeklyOpenItem(${o.i})"><div><h3>${esc(o.w.title)}</h3><div class="tag">${esc(o.w.type||'دعاء وزيارة')}</div></div><i class="fa-solid fa-chevron-left arrow"></i></div>`).join('')}</div>`;
+    list.innerHTML=`<div class="weekly-items-list">${items.map(o=>`<div class="weekly-item-card" onclick="weeklyOpenItem(${o.i})"><div><h3>${esc(weeklyTitle(o.w))}</h3><div class="tag">${esc(o.w.type||'دعاء وزيارة')}</div></div><i class="fa-solid fa-chevron-left arrow"></i></div>`).join('')}</div>`;
     if(!items.length) list.innerHTML='<div class="empty"><h3>لا توجد عناوين لهذا اليوم</h3></div>';
   } else if(weeklyView==='item'){
     const w=weekly[weeklyItemIdx]; if(!w){ weeklyView='items'; weeklyItemIdx=-1; renderWeekly(); return; }
-    list.innerHTML=`<div class="week-card"><div class="head"><span class="type">${esc(w.type||'دعاء')}</span><h3>${esc(w.title)}</h3>${w.date?`<div class="date"><i class="fa-regular fa-calendar"></i> ${esc(w.date)}</div>`:''}</div><div class="body" style="max-height:none">${renderMarkdown(w.body||'')}</div><div class="actions"><button class="copy" onclick="navigator.clipboard?.writeText(document.querySelector('#weeklyList .body').innerText);this.innerHTML='تم النسخ'"><i class="fa-solid fa-copy"></i>نسخ النص</button></div></div>`;
+    list.innerHTML=`<div class="week-card"><div class="head"><span class="type">${esc(w.type||'دعاء')}</span><h3>${esc(weeklyTitle(w))}</h3>${w.date?`<div class="date"><i class="fa-regular fa-calendar"></i> ${esc(w.date)}</div>`:''}</div><div class="body" style="max-height:none">${renderMarkdown(weeklyBody(w))}</div><div class="actions"><button class="copy" onclick="navigator.clipboard?.writeText(document.querySelector('#weeklyList .body').innerText);this.innerHTML='تم النسخ'"><i class="fa-solid fa-copy"></i>نسخ النص</button></div></div>`;
   }
 }
 
