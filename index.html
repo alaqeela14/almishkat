@@ -435,9 +435,12 @@ body.dark .sr-item .exc{color:#9ca8bb}
 .drawer{width:280px}
 .form{padding:22px 20px}
 }
+#offlineBanner{display:none;position:sticky;top:0;z-index:10000;background:#8b1e1e;color:#fff;text-align:center;padding:8px 12px;font-family:var(--font-sans);font-size:.88rem;font-weight:700}
+#offlineBanner.show{display:block}
 </style>
 </head>
 <body>
+<div id="offlineBanner" role="status" aria-live="polite"></div>
 
 <!-- 1. البانر (ممتد من الحافة إلى الحافة) -->
 <div class="banner">
@@ -811,19 +814,54 @@ function backSmart(){ if(window.history.length>1) window.history.back(); else sh
 function openSearch(){ $('searchOverlay').classList.add('show'); setTimeout(()=>$('searchInput').focus(),100); }
 function closeSearch(){ $('searchOverlay').classList.remove('show'); $('searchInput').value=''; $('searchResults').innerHTML=''; }
 
-async function fetchJSON(f){ try{ const r=await fetch(f+'?t='+Date.now()); if(!r.ok) return null; return await r.json(); }catch(e){ return null; } }
+function showOfflineBanner(show, message){
+  let banner=document.getElementById('offlineBanner');
+  if(!banner) return;
+  banner.textContent=message || (show ? 'أنت غير متصل - يتم عرض نسخة محفوظة' : '');
+  banner.classList.toggle('show',!!show);
+}
+window.__mishkatUsingBackup=false;
+async function fetchJSON(file){
+  const key='mishkat_backup_'+file;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),8000);
+  try{
+    const response=await fetch(file+(file.includes('?')?'&':'?')+'t='+Date.now(),{
+      cache:'no-store',
+      signal:controller.signal
+    });
+    if(!response.ok) throw new Error('HTTP '+response.status);
+    const data=await response.json();
+    try{ localStorage.setItem(key,JSON.stringify(data)); }catch(storageError){}
+    return data;
+  }catch(error){
+    try{
+      const saved=localStorage.getItem(key);
+      if(saved!==null){
+        window.__mishkatUsingBackup=true;
+        showOfflineBanner(true,'أنت غير متصل - يتم عرض نسخة محفوظة');
+        return JSON.parse(saved);
+      }
+    }catch(storageError){}
+    return null;
+  }finally{
+    clearTimeout(timeout);
+  }
+}
 const ARTICLE_FILES=[{file:'articles-ahlulbayt.json',cat:'ahlulbayt'},{file:'articles-insights.json',cat:'insights'},{file:'articles-doubts.json',cat:'doubts'},{file:'articles-dialogues.json',cat:'dialogues'},{file:'articles-family.json',cat:'family'},{file:'articles-general.json',cat:'general'},{file:'articles-rights.json',cat:'rights'}];
 
 function extractYT(input){ if(!input) return ''; const s=String(input).trim(); if(/^[a-zA-Z0-9_-]{11}$/.test(s)) return s; const m=s.match(/(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/)||s.match(/[?&]v=([a-zA-Z0-9_-]{11})/); return m?m[1]:s; }
 
 // التحميل المتوازي لتسريع الموقع
 async function loadAll(){
+  window.__mishkatUsingBackup=false;
+  articles=[]; books=[]; audios=[]; videos=[]; news=[]; daily=null; fiqh=[]; weekly=[]; greats=[]; courses=[];
   try {
     const [      d, fq, apiFq, w, g, c, b, a, v, n, ...articleResults
     ] = await Promise.all([
       fetchJSON('daily.json'),
       fetchJSON('fiqh-qa.json'),
-      fetch('/api/fiqh?t='+Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetchJSON('/api/fiqh'),
       fetchJSON('weekly.json'),
       fetchJSON('greats.json'),
       fetchJSON('courses.json'),
@@ -868,11 +906,13 @@ async function loadAll(){
     });
 
     renderDaily();
+    if(!window.__mishkatUsingBackup && navigator.onLine) showOfflineBanner(false);
     $('homeLoading').style.display = 'none';
     renderHome();
   } catch(err) {
     console.error("خطأ في تحميل البيانات:", err);
-    $('homeLoading').innerHTML = 'حدث خطأ في الاتصال، يرجى تحديث الصفحة.';
+    showOfflineBanner(true,'تعذر الاتصال - يتم عرض البيانات المتاحة');
+    $('homeLoading').innerHTML = 'تعذر الاتصال. يتم عرض آخر بيانات متاحة إن وجدت.';
   }
 }
 
@@ -1221,6 +1261,20 @@ function syncHeaderHeight(){
 }
 
 document.addEventListener('DOMContentLoaded', async ()=>{
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.getRegistrations().then(regs=>{
+      regs.forEach(reg=>{
+        const workerUrl=reg.active?.scriptURL||reg.installing?.scriptURL||reg.waiting?.scriptURL||'';
+        if(!workerUrl.toLowerCase().includes('onesignal')) reg.unregister();
+      });
+    }).catch(()=>{});
+  }
+  window.addEventListener('offline',()=>showOfflineBanner(true,'أنت غير متصل - يتم عرض نسخة محفوظة'));
+  window.addEventListener('online',()=>{
+    showOfflineBanner(false);
+    loadAll();
+  });
+  if(!navigator.onLine) showOfflineBanner(true,'أنت غير متصل - يتم عرض نسخة محفوظة');
   syncHeaderHeight();
   window.addEventListener('resize', syncHeaderHeight);
 
