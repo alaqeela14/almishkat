@@ -202,6 +202,17 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 .fiqh .actions .share{background:var(--gold);color:var(--white)}
 .fiqh .actions button:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(30,58,95,.15)}
 
+.fiqh-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap}
+.fiqh-search-wrap{position:relative;flex:1;min-width:240px}
+.fiqh-search-wrap input{width:100%;padding:11px 40px 11px 36px;border:1px solid var(--border);border-radius:6px;background:var(--white);font-family:var(--font-sans);font-size:.92rem;outline:none;transition:.3s}
+.fiqh-search-wrap input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(30,58,95,.08)}
+.fiqh-search-wrap > i{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:.9rem;pointer-events:none}
+.fiqh-search-wrap .clear-btn{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;color:var(--muted);font-size:1.2rem;line-height:1;display:flex;align-items:center;justify-content:center}
+.fiqh-search-wrap .clear-btn:hover{background:var(--gold-light);color:var(--navy)}
+.fiqh-ask-btn{white-space:nowrap;padding:11px 20px}
+@media(max-width:768px){.fiqh-toolbar{gap:8px}.fiqh-ask-btn{width:100%;justify-content:center;order:2}.fiqh-search-wrap{order:1;width:100%}}
+body.dark .fiqh-search-wrap input{background:#0d1a2b;color:#e0e6ed;border-color:#2a3a52}
+
 /* النماذج */
 .form{background:var(--white);border:1px solid var(--border);border-top:4px solid var(--navy);border-radius:6px;padding:30px 34px;margin-top:28px}
 .form h3{font-family:var(--font-serif);color:var(--navy);font-size:1.35rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:10px}
@@ -564,6 +575,16 @@ body.dark .sr-item .exc{color:#9ca8bb}
       <button class="tab" data-fiqh="أخرى">أخرى</button>
       <button class="tab" data-fiqh="مسائل تهم الشباب">مسائل تهم الشباب</button>
     </div>
+    <div class="fiqh-toolbar">
+      <div class="fiqh-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" id="fiqhSearchInput" placeholder="ابحث في الأسئلة والأجوبة..." oninput="onFiqhSearch(this.value)">
+        <button id="fiqhSearchClear" class="clear-btn hidden" onclick="onFiqhSearch('', true)" aria-label="مسح البحث">×</button>
+      </div>
+      <button class="btn-primary fiqh-ask-btn" onclick="scrollToFiqhForm()">
+        <i class="fa-regular fa-paper-plane"></i> أرسل سؤالك
+      </button>
+    </div>
     <div id="fiqhList"></div>
     <div class="empty hidden" id="fiqhEmpty"><i class="fa-solid fa-scale-balanced"></i><h3>لا توجد أسئلة</h3></div>
     <div class="form">
@@ -775,6 +796,7 @@ const esc = s => String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;'
 
 let articles=[],books=[],audios=[],videos=[],news=[],daily=null,fiqh=[],weekly=[],greats=[],courses=[];
 let videosState='all',currentSeries='',newsFilter='all',fiqhFilter='all',greatsFilter='all',audioSeries='all',coursesTab='lessons',homeFilter='all';
+let fiqhSearchQuery='';
 let currentView='home';
 const catNames={ahlulbayt:'أهل البيت (عليهم السلام)',insights:'رؤى وأفكار',doubts:'شبهات وردود',dialogues:'حوارات ومقابلات',family:'الأسرة والمجتمع',general:'مقالات عامة',rights:'حقوق'};
 const libNames={quran:'كتب حول القرآن',aqeedah:'كتب عقائدية',fiqh:'كتب فقهية',ethics:'كتب أخلاقية',social:'كتب اجتماعية',thought:'كتب فكرية'};
@@ -800,7 +822,7 @@ function showView(id, push=true){
   currentView=id;
   if(id==='home') renderHome();
   if(id==='greats') renderGreats();
-  if(id==='fiqh') renderFiqh();
+  if(id==='fiqh'){ fiqhSearchQuery=''; if($('fiqhSearchInput')) $('fiqhSearchInput').value=''; if($('fiqhSearchClear')) $('fiqhSearchClear').classList.add('hidden'); renderFiqh(); }
   if(id==='courses') renderCourses();
   if(id==='weekly'){ weeklyView='days'; weeklyDay=''; weeklyItemIdx=-1; renderWeekly(); }
   if(id==='videos'){ videosState='all'; updateVTabs(); renderVideosPage(); }
@@ -1080,16 +1102,28 @@ function renderGreats(){
   }).join('');
 }
 
+function onFiqhSearch(val, clear=false){
+  fiqhSearchQuery = clear ? '' : (val||'').trim();
+  const inp=$('fiqhSearchInput'), clr=$('fiqhSearchClear');
+  if(inp && clear) inp.value='';
+  if(clr) clr.classList.toggle('hidden', !fiqhSearchQuery);
+  renderFiqh();
+}
+function scrollToFiqhForm(){
+  const formBox=document.querySelector('#view-fiqh .form');
+  if(formBox){ formBox.scrollIntoView({behavior:'smooth',block:'start'}); const q=$('fiqhQuestion'); if(q) setTimeout(()=>q.focus(),450); }
+}
 function renderFiqh(){
   const list=$('fiqhList'), empty=$('fiqhEmpty'); if(!list) return;
-  let items=fiqh; if(fiqhFilter!=='all') items=fiqh.filter(q=>q.category===fiqhFilter);
+  let items=fiqh;
+  if(fiqhFilter!=='all') items=items.filter(q=>q.category===fiqhFilter);
+  if(fiqhSearchQuery){
+    const s=fiqhSearchQuery.toLowerCase();
+    items=items.filter(q=>String(q.question||'').toLowerCase().includes(s) || String(q.answer||'').toLowerCase().includes(s) || String(q.category||'').toLowerCase().includes(s));
+  }
   if(!items.length){ list.innerHTML=''; empty.classList.remove('hidden'); return; }
   empty.classList.add('hidden');
-  list.innerHTML = items.map(qa=>{
-    const idx=fiqh.indexOf(qa);
-    const answerHtml=qa.answer?renderMarkdown(qa.answer):'';
-    return `<div class="fiqh" id="fiqh-item-${idx}" style="transition:box-shadow .3s">${qa.category?`<span class="cat">${esc(qa.category)}</span>`:''}<div class="q-label"><i class="fa-solid fa-circle-question"></i>سؤال</div><div class="q">${esc(qa.question)}</div>${answerHtml?`<hr class="divider"><div class="q-label a"><i class="fa-solid fa-check"></i>الجواب</div><div class="a">${answerHtml}</div>`:''}${qa.date?`<div class="meta"><i class="fa-regular fa-calendar"></i>${esc(qa.date)}</div>`:''}<div class="actions"><button class="copy" onclick="copyQA(${idx})"><i class="fa-solid fa-copy"></i>نسخ</button><button class="share" onclick="shareQA(${idx})"><i class="fa-solid fa-share-nodes"></i>مشاركة</button></div></div>`;
-  }).join('');
+  list.innerHTML = items.map(qa=>{ const idx=fiqh.indexOf(qa); const answerHtml=qa.answer?renderMarkdown(qa.answer):''; return `<div class="fiqh" id="fiqh-item-${idx}" style="transition:box-shadow .3s">${qa.category?`<span class="cat">${esc(qa.category)}</span>`:''}<div class="q-label"><i class="fa-solid fa-circle-question"></i>سؤال</div><div class="q">${esc(qa.question)}</div>${answerHtml?`<hr class="divider"><div class="q-label a"><i class="fa-solid fa-check"></i>الجواب</div><div class="a">${answerHtml}</div>`:''}${qa.date?`<div class="meta"><i class="fa-regular fa-calendar"></i>${esc(qa.date)}</div>`:''}<div class="actions"><button class="copy" onclick="copyQA(${idx})"><i class="fa-solid fa-copy"></i>نسخ</button><button class="share" onclick="shareQA(${idx})"><i class="fa-solid fa-share-nodes"></i>مشاركة</button></div></div>`; }).join('');
 }
 function copyQA(i){ const q=fiqh[i]; if(!q) return; navigator.clipboard?.writeText('❓ '+q.question+'\n\n✅ '+(q.answer||'')); alert('✅'); }
 async function shareQA(i){ const q=fiqh[i]; if(!q) return; const t='❓ '+q.question+'\n\n✅ '+(q.answer||''); if(navigator.share){ try{ await navigator.share({title:q.question,text:t}); return; }catch(e){} } navigator.clipboard?.writeText(t); alert('✅'); }
