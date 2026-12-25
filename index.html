@@ -213,6 +213,28 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 @media(max-width:768px){.fiqh-toolbar{gap:8px}.fiqh-ask-btn{width:100%;justify-content:center;order:2}.fiqh-search-wrap{order:1;width:100%}}
 body.dark .fiqh-search-wrap input{background:#0d1a2b;color:#e0e6ed;border-color:#2a3a52}
 
+.fiqh-modal-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(8,16,29,.68);display:flex;align-items:center;justify-content:center;padding:20px;opacity:1;transition:opacity .25s}
+.fiqh-modal-backdrop.hidden{display:none!important}
+.fiqh-modal{position:relative;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:var(--white);border-radius:12px;border-top:4px solid var(--gold);box-shadow:0 18px 60px rgba(0,0,0,.28);animation:fiqhModalIn .25s ease}
+.fiqh-modal-form.form{margin:0;border:0;border-radius:0;padding:28px 30px 30px}
+.fiqh-modal-form h3{padding-left:38px}
+.fiqh-modal-close{position:absolute;top:10px;left:14px;z-index:2;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.7rem;line-height:1;transition:.2s}
+.fiqh-modal-close:hover{background:var(--gold-light);color:var(--navy)}
+.fiqh-modal-form textarea{resize:vertical;min-height:120px}
+body.modal-open{overflow:hidden}
+body.dark .fiqh-modal{background:#142238;border-color:var(--gold)}
+body.dark .fiqh-modal-form h3,body.dark .fiqh-modal-form label{color:#e0e6ed}
+body.dark .fiqh-modal-form .desc{color:#aebbd0}
+body.dark .fiqh-modal-form input,body.dark .fiqh-modal-form textarea{background:#0d1a2b;color:#e0e6ed;border-color:#2a3a52}
+@keyframes fiqhModalIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:768px){
+  .fiqh-modal-backdrop{align-items:flex-end;padding:0}
+  .fiqh-modal{max-width:none;width:100%;max-height:88vh;border-radius:14px 14px 0 0;animation:fiqhSheetIn .3s ease}
+  .fiqh-modal-form.form{padding:30px 20px 26px}
+  .fiqh-modal-close{top:9px;left:12px}
+}
+@keyframes fiqhSheetIn{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
 /* النماذج */
 .form{background:var(--white);border:1px solid var(--border);border-top:4px solid var(--navy);border-radius:6px;padding:30px 34px;margin-top:28px}
 .form h3{font-family:var(--font-serif);color:var(--navy);font-size:1.35rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:10px}
@@ -587,17 +609,22 @@ body.dark .sr-item .exc{color:#9ca8bb}
     </div>
     <div id="fiqhList"></div>
     <div class="empty hidden" id="fiqhEmpty"><i class="fa-solid fa-scale-balanced"></i><h3>لا توجد أسئلة</h3></div>
-    <div class="form">
-      <h3><i class="fa-regular fa-circle-question"></i> أرسل سؤالك الفقهي</h3>
-      <p class="desc">هل لديك سؤال فقهي؟ أرسله إلينا وسنجيب عليه في أقرب وقت بإذن الله.</p>
-      <form id="fiqhForm">
-        <label>الاسم</label>
-        <input type="text" id="fiqhName" required maxlength="60">
-        <label>السؤال</label>
-        <textarea id="fiqhQuestion" rows="5" required maxlength="2000"></textarea>
-        <button type="submit" class="btn-primary"><i class="fa-regular fa-paper-plane"></i> إرسال السؤال</button>
-        <p id="fiqhMsg" style="margin-top:10px;font-weight:bold"></p>
-      </form>
+    <div class="fiqh-modal-backdrop hidden" id="fiqhModal" onclick="if(event.target===this) closeFiqhModal()">
+      <div class="fiqh-modal" role="dialog" aria-modal="true" aria-labelledby="fiqhModalTitle" onclick="event.stopPropagation()">
+        <button type="button" class="fiqh-modal-close" onclick="closeFiqhModal()" aria-label="إغلاق">×</button>
+        <div class="form fiqh-modal-form">
+          <h3 id="fiqhModalTitle">أرسل سؤالك الفقهي</h3>
+          <p class="desc">هل لديك سؤال فقهي؟ أرسله إلينا وسنجيب عليه في أقرب وقت بإذن الله.</p>
+          <form id="fiqhForm">
+            <label for="fiqhName">الاسم</label>
+            <input type="text" id="fiqhName" required maxlength="60">
+            <label for="fiqhQuestion">السؤال</label>
+            <textarea id="fiqhQuestion" rows="5" required maxlength="2000"></textarea>
+            <button type="submit" class="btn-primary"><i class="fa-regular fa-paper-plane"></i> إرسال السؤال</button>
+            <p id="fiqhMsg" style="margin-top:10px;font-weight:bold" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1110,8 +1137,16 @@ function onFiqhSearch(val, clear=false){
   renderFiqh();
 }
 function scrollToFiqhForm(){
-  const formBox=document.querySelector('#view-fiqh .form');
-  if(formBox){ formBox.scrollIntoView({behavior:'smooth',block:'start'}); const q=$('fiqhQuestion'); if(q) setTimeout(()=>q.focus(),450); }
+  const modal=$('fiqhModal');
+  if(!modal) return;
+  modal.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  setTimeout(()=>{ const name=$('fiqhName'); if(name) name.focus(); },180);
+}
+function closeFiqhModal(){
+  const modal=$('fiqhModal');
+  if(modal) modal.classList.add('hidden');
+  document.body.classList.remove('modal-open');
 }
 function renderFiqh(){
   const list=$('fiqhList'), empty=$('fiqhEmpty'); if(!list) return;
@@ -1333,7 +1368,24 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   document.querySelectorAll('#greatsTabs .tab').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('#greatsTabs .tab').forEach(x=>x.classList.remove('active')); b.classList.add('active'); greatsFilter=b.dataset.greats; renderGreats(); }));
   document.querySelectorAll('#coursesTabs .tab').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('#coursesTabs .tab').forEach(x=>x.classList.remove('active')); b.classList.add('active'); coursesTab=b.dataset.courses; renderCourses(); }));
 
-  $('fiqhForm')?.addEventListener('submit', async e=>{ e.preventDefault(); const msg=$('fiqhMsg'); msg.textContent='جاري الإرسال...'; msg.style.color='var(--navy)'; try{ const r=await fetch('/api/fiqh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('fiqhName').value.trim(),question:$('fiqhQuestion').value.trim()})}); const j=await r.json(); if(r.ok && j.success){ msg.textContent='✅ تم الإرسال'; msg.style.color='var(--green)'; e.target.reset(); } else throw new Error(); }catch(err){ msg.textContent='❌ فشل'; msg.style.color='var(--red)'; } });
+  $('fiqhForm')?.addEventListener('submit', async e=>{
+    e.preventDefault();
+    const msg=$('fiqhMsg'), submit=e.target.querySelector('button[type="submit"]');
+    msg.textContent='جاري الإرسال...'; msg.style.color='var(--navy)';
+    if(submit) submit.disabled=true;
+    try{
+      const r=await fetch('/api/fiqh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('fiqhName').value.trim(),question:$('fiqhQuestion').value.trim()})});
+      const j=await r.json();
+      if(r.ok && j.success){
+        msg.textContent='تم إرسال سؤالك بنجاح'; msg.style.color='var(--green)';
+        e.target.reset();
+        setTimeout(closeFiqhModal,900);
+      } else throw new Error();
+    }catch(err){
+      msg.textContent='تعذر إرسال السؤال، حاول مرة أخرى'; msg.style.color='var(--red)';
+    }finally{ if(submit) submit.disabled=false; }
+  });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('fiqhModal') && !$('fiqhModal').classList.contains('hidden')) closeFiqhModal(); });
 
   window.addEventListener('popstate', (e)=>{
     const st=e.state;
