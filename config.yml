@@ -42,7 +42,7 @@ collections:
             fields:
               - { label: "السؤال", name: "question", widget: "string" }
               - { label: "الجواب", name: "answer", widget: "richtext" }
-              - { label: "التصنيف", name: "category", widget: "select", required: false, options: ["حول الطهارة", "حول الصلاة", "حول الصيام", "حول الزكاة والخمس", "حول الحج", "حول الزواج", "حول النساء", "حول المعاملات", "حول العقائد", "أخرى"] }
+              - { label: "التصنيف", name: "category", widget: "select", required: false, options: ["مسائل تهم الشباب", "حول النساء", "حول الطهارة", "حول الصلاة", "حول الصيام", "حول الزكاة والخمس", "حول الحج", "حول الزواج", "حول المعاملات", "حول العقائد", "أخرى"] }
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
 
   - name: "weekly"
@@ -206,6 +206,25 @@ collections:
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
               - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
+
+  - name: "courses"
+    label: "الدورات التعليمية"
+    files:
+      - name: "courses-list"
+        label: "قائمة الدورات"
+        file: "courses.json"
+        fields:
+          - label: "الدورات"
+            name: "items"
+            widget: "list"
+            add_to_top: true
+            summary: "{{fields.title}} — {{fields.status}}"
+            fields:
+              - { label: "عنوان الدورة", name: "title", widget: "string" }
+              - { label: "المحاضر", name: "instructor", widget: "string", required: false }
+              - { label: "الفئة المستهدفة", name: "age_group", widget: "string", required: false }
+              - { label: "حالة التسجيل", name: "status", widget: "select", options: [{ label: "التسجيل مفتوح", value: "open" }, { label: "مغلق", value: "closed" }, { label: "قريباً", value: "coming" }], default: "coming" }
+              - { label: "وصف الدورة", name: "description", widget: "richtext", required: false }
 
   - name: "books"
     label: "الكتب"
