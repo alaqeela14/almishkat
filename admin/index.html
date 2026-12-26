@@ -51,9 +51,17 @@
     .status-spam { background-color: #fee2e2; color: #991b1b; }
 
     @media (max-width: 600px) {
-      .admin-topbar { padding: 10px; }
-      .admin-topbar .tabs { width: 100%; order: 3; }
-      .admin-topbar .tab-btn { flex: 1; font-size: 12px; padding: 8px 6px; }
+      .admin-topbar { padding: 9px 10px; gap: 8px; }
+      .admin-topbar .brand { font-size: 1rem; }
+      .admin-topbar .tabs { width: 100%; order: 3; margin: 0; gap: 6px; }
+      .admin-topbar .tab-btn { flex: 1 1 0; min-width: 0; min-height: 40px; font-size: 11px; line-height: 1.35; padding: 7px 4px; }
+      #tab-cms iframe, #tab-fiqh iframe { height: calc(100dvh - 112px); min-height: 560px; }
+      .comments-wrap { margin: 16px auto; padding: 0 10px; }
+      .login-card { margin: 36px auto; padding: 24px 18px; }
+      .filter-tabs { gap: 6px; }
+      .filter-tabs button { min-height: 38px; padding: 7px 11px; font-size: 12px; }
+      .comment-card { padding: 14px; }
+      .comment-card .actions button { min-height: 36px; padding: 8px 11px; }
     }
   </style>
 </head>
