@@ -293,12 +293,12 @@ body.dark .fiqh-modal-form input,body.dark .fiqh-modal-form textarea{background:
 .book-card .author i{margin-left:5px}
 .book-card .desc{color:var(--muted);font-size:.88rem;line-height:1.8;flex-grow:1;margin-bottom:16px}
 .book-card .actions{margin-top:auto}
-.library-categories{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin:18px 0 26px}
-.library-category{min-height:128px;padding:22px 18px;background:var(--white);border:1px solid var(--border);border-right:4px solid var(--gold);border-radius:7px;display:flex;align-items:center;gap:16px;text-align:right;cursor:pointer;transition:.25s;color:var(--navy);font-family:var(--font-sans)}
-.library-category:hover{border-color:var(--gold);box-shadow:0 8px 22px rgba(30,58,95,.09);transform:translateY(-3px)}
-.library-category .category-icon{width:52px;height:52px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold-light);color:var(--gold);font-size:1.35rem}
-.library-category strong{display:block;font-family:var(--font-serif);font-size:1.08rem}
-.library-category small{display:block;color:var(--muted);font-size:.78rem;margin-top:3px}
+.library-categories{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:11px;margin:14px 0 20px}
+.library-category{min-height:94px;padding:13px 12px;background:var(--white);border:1px solid var(--border);border-right:3px solid var(--gold);border-radius:7px;display:flex;align-items:center;gap:11px;text-align:right;cursor:pointer;transition:.25s;color:var(--navy);font-family:var(--font-sans)}
+.library-category:hover{border-color:var(--gold);box-shadow:0 8px 22px rgba(30,58,95,.09);transform:translateY(-2px)}
+.library-category .category-icon{width:40px;height:40px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold-light);color:var(--gold);font-size:1.05rem}
+.library-category strong{display:block;font-family:var(--font-serif);font-size:.94rem}
+.library-category small{display:block;color:var(--muted);font-size:.7rem;margin-top:2px}
 .library-back-btn{display:inline-flex;align-items:center;gap:8px;margin:4px 0 14px;padding:8px 14px;border:1px solid var(--border);border-radius:5px;background:var(--white);color:var(--navy);font-family:var(--font-sans);font-weight:700;cursor:pointer}
 .library-back-btn:hover{border-color:var(--gold);color:var(--gold)}
 body.dark .library-category,body.dark .library-back-btn{background:#142238;border-color:#2a3a52;color:#e0e6ed}
@@ -860,7 +860,6 @@ main.container{padding-bottom:8px!important}
   </div>
   <ul>
     <li><a onclick="showView('home')"><span><i class="fa-solid fa-house"></i>الرئيسية</span></a></li>
-    <li><a onclick="renderCategory('ahlulbayt')"><span><i class="fa-solid fa-mosque"></i>أهل البيت (عليهم السلام)</span></a></li>
     <li><a onclick="showView('greats')"><span><i class="fa-solid fa-star"></i>عظماؤنا</span></a></li>
     <li><a onclick="showView('fiqh')"><span><i class="fa-solid fa-scale-balanced"></i>مسائل فقهية</span></a></li>
     <li><a onclick="showView('courses')"><span><i class="fa-solid fa-graduation-cap"></i>دورات تعليمية</span></a></li>
