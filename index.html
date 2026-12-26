@@ -625,6 +625,7 @@ main.container{padding-bottom:8px!important}
     <div class="page-head"><h1>رؤى ومقالات</h1></div>
     <div class="tabs" id="articlesTabs">
       <button class="tab active" data-article-filter="all">الكل</button>
+      <button class="tab" data-article-filter="ahlulbayt">أهل البيت (عليهم السلام)</button>
       <button class="tab" data-article-filter="insights">رؤى وأفكار</button>
       <button class="tab" data-article-filter="doubts">شبهات وردود</button>
       <button class="tab" data-article-filter="dialogues">حوارات ومقابلات</button>
@@ -1129,7 +1130,7 @@ function renderArticlesView(filter='all'){
   const grid=$('articlesGrid'), empty=$('articlesEmpty');
   if(!grid||!empty) return;
   document.querySelectorAll('#articlesTabs .tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.articleFilter===articlesFilter));
-  const items=articles.map((a,i)=>({a,i})).filter(({a})=>a.cat!=='ahlulbayt'&&(articlesFilter==='all'||a.cat===articlesFilter));
+  const items=articles.map((a,i)=>({a,i})).filter(({a})=>articlesFilter==='all'||a.cat===articlesFilter);
   if(!items.length){grid.innerHTML='';empty.classList.remove('hidden');return;}
   empty.classList.add('hidden');
   grid.innerHTML=items.map(({a,i})=>{
