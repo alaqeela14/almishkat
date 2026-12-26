@@ -8,6 +8,12 @@ backend:
 media_folder: "assets/images"
 public_folder: "/assets/images"
 
+field_defaults:
+  richtext:
+    format: html
+    buttons: [bold, italic, underline, strikethrough, link, heading-two, heading-three, bulleted-list, numbered-list, quote, align]
+    modes: [rich_text, raw]
+
 collections:
   - name: "daily"
     label: "المحتوى اليومي"
@@ -17,7 +23,7 @@ collections:
         file: "daily.json"
         fields:
           - { label: "النوع", name: "type", widget: "select", options: ["آية", "حديث", "حكمة"], default: "آية" }
-          - { label: "النص", name: "text", widget: "text" }
+          - { label: "النص", name: "text", widget: "richtext" }
           - { label: "المصدر", name: "source", widget: "string", required: false }
 
   - name: "fiqh_qa"
@@ -34,7 +40,7 @@ collections:
             summary: "{{fields.question}}"
             fields:
               - { label: "السؤال", name: "question", widget: "string" }
-              - { label: "الجواب", name: "answer", widget: "markdown" }
+              - { label: "الجواب", name: "answer", widget: "richtext" }
               - { label: "التصنيف", name: "category", widget: "select", required: false, options: ["حول الطهارة", "حول الصلاة", "حول الصيام", "حول الزكاة والخمس", "حول الحج", "حول الزواج", "حول النساء", "حول المعاملات", "حول العقائد", "أخرى"] }
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
 
@@ -53,7 +59,7 @@ collections:
             fields:
               - { label: "النوع", name: "type", widget: "select", options: ["دعاء", "زيارة", "حديث", "مناجاة"], default: "دعاء" }
               - { label: "العنوان", name: "title", widget: "string" }
-              - { label: "النص الكامل", name: "body", widget: "markdown" }
+              - { label: "النص الكامل", name: "body", widget: "richtext" }
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
 
   - name: "greats"
@@ -72,9 +78,9 @@ collections:
               - { label: "الاسم", name: "name", widget: "string" }
               - { label: "اللقب / الصفة", name: "title", widget: "string", required: false }
               - { label: "الصورة الشخصية", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
-              - { label: "نبذة مختصرة", name: "excerpt", widget: "text", required: false }
-              - { label: "السيرة الكاملة", name: "body", widget: "markdown", required: false }
-              - { label: "من أقواله", name: "quote", widget: "text", required: false }
+              - { label: "نبذة مختصرة", name: "excerpt", widget: "richtext", required: false }
+              - { label: "السيرة الكاملة", name: "body", widget: "richtext", required: false }
+              - { label: "من أقواله", name: "quote", widget: "richtext", required: false }
               - { label: "التصنيف", name: "category", widget: "select", required: false, options: ["علماء", "فلاسفة", "شعراء", "قادة", "مصلحون", "أخرى"] }
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
 
@@ -95,8 +101,8 @@ collections:
               - { label: "العنوان", name: "title_ar", widget: "string" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
-              - { label: "المقتطف", name: "excerpt_ar", widget: "text", required: false }
-              - { label: "النص الكامل", name: "body_ar", widget: "markdown", required: false }
+              - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
+              - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
 
       - name: "articles-insights"
         label: "رؤى وأفكار"
@@ -112,8 +118,8 @@ collections:
               - { label: "العنوان", name: "title_ar", widget: "string" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
-              - { label: "المقتطف", name: "excerpt_ar", widget: "text", required: false }
-              - { label: "النص الكامل", name: "body_ar", widget: "markdown", required: false }
+              - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
+              - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
 
       - name: "articles-doubts"
         label: "شبهات وردود"
@@ -129,8 +135,8 @@ collections:
               - { label: "العنوان", name: "title_ar", widget: "string" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
-              - { label: "المقتطف", name: "excerpt_ar", widget: "text", required: false }
-              - { label: "النص الكامل", name: "body_ar", widget: "markdown", required: false }
+              - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
+              - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
 
       - name: "articles-dialogues"
         label: "حوارات ومقابلات"
@@ -146,8 +152,8 @@ collections:
               - { label: "العنوان", name: "title_ar", widget: "string" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
-              - { label: "المقتطف", name: "excerpt_ar", widget: "text", required: false }
-              - { label: "النص الكامل", name: "body_ar", widget: "markdown", required: false }
+              - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
+              - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
 
       - name: "articles-family"
         label: "الأسرة والمجتمع"
@@ -163,8 +169,8 @@ collections:
               - { label: "العنوان", name: "title_ar", widget: "string" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
-              - { label: "المقتطف", name: "excerpt_ar", widget: "text", required: false }
-              - { label: "النص الكامل", name: "body_ar", widget: "markdown", required: false }
+              - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
+              - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
 
       - name: "articles-general"
         label: "مقالات عامة"
@@ -180,8 +186,8 @@ collections:
               - { label: "العنوان", name: "title_ar", widget: "string" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
-              - { label: "المقتطف", name: "excerpt_ar", widget: "text", required: false }
-              - { label: "النص الكامل", name: "body_ar", widget: "markdown", required: false }
+              - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
+              - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
 
       - name: "articles-rights"
         label: "حقوق"
@@ -197,8 +203,8 @@ collections:
               - { label: "العنوان", name: "title_ar", widget: "string" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
-              - { label: "المقتطف", name: "excerpt_ar", widget: "text", required: false }
-              - { label: "النص الكامل", name: "body_ar", widget: "markdown", required: false }
+              - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
+              - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
 
   - name: "books"
     label: "الكتب"
@@ -217,7 +223,7 @@ collections:
               - { label: "عنوان الكتاب", name: "title", widget: "string" }
               - { label: "المؤلف", name: "author", widget: "string", required: false }
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
-              - { label: "الوصف", name: "description", widget: "text", required: false }
+              - { label: "الوصف", name: "description", widget: "richtext", required: false }
               - { label: "صورة الغلاف", name: "cover", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "ملف PDF", name: "pdf_url", widget: "file", required: false, media_folder: "assets/books", public_folder: "/assets/books", accept: ".pdf" }
               - { label: "ملف Word", name: "word_url", widget: "file", required: false, media_folder: "assets/books", public_folder: "/assets/books", accept: ".doc,.docx" }
@@ -244,7 +250,7 @@ collections:
                 required: false
                 hint: "اكتب اسم التصنيف (مثال: محاضرات حول الأخلاق). يمكنك كتابة تصنيف جديد وسيتم إنشاء تبويب خاص به في الموقع تلقائياً. (تأكد من كتابة الاسم بنفس الطريقة في كل مرة لتجميع المقاطع معاً)."
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
-              - { label: "الوصف", name: "description", widget: "text", required: false }
+              - { label: "الوصف", name: "description", widget: "richtext", required: false }
 
   - name: "videos"
     label: "المرئيات"
@@ -274,7 +280,7 @@ collections:
               - { label: "ملف الفيديو المرفوع", name: "video_file", widget: "file", required: false, media_folder: "videos", public_folder: "/videos", accept: "video/mp4,video/webm,video/ogg", hint: "⚠️ الحد الأقصى 20MB. للمقاطع الطويلة استخدم يوتيوب" }
               - { label: "الرابط الخارجي (Embed)", name: "external_url", widget: "string", required: false, hint: "رابط Embed مباشر. مثال: https://player.vimeo.com/video/123456" }
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
-              - { label: "الوصف", name: "description", widget: "text", required: false }
+              - { label: "الوصف", name: "description", widget: "richtext", required: false }
 
   - name: "news"
     label: "الأخبار"
@@ -294,10 +300,10 @@ collections:
               - { label: "العنوان", name: "title", widget: "string" }
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
               - { label: "صورة الخبر", name: "image", widget: "image", required: false }
-              - { label: "المقتطف", name: "excerpt", widget: "text", required: false }
-              - { label: "النص الكامل", name: "body", widget: "markdown", required: false }
+              - { label: "المقتطف", name: "excerpt", widget: "richtext", required: false }
+              - { label: "النص الكامل", name: "body", widget: "richtext", required: false }
               - { label: "معرّف يوتيوب", name: "youtube_id", widget: "string", required: false }
-              - { label: "وصف الفيديو", name: "description", widget: "text", required: false }
+              - { label: "وصف الفيديو", name: "description", widget: "richtext", required: false }
 
   - name: "useful_sites"
     label: "مواقع مفيدة"
@@ -314,6 +320,6 @@ collections:
             fields:
               - { label: "الاسم", name: "name", widget: "string" }
               - { label: "الرابط", name: "url", widget: "string", hint: "https://example.com" }
-              - { label: "الوصف المختصر", name: "description", widget: "text", required: false }
+              - { label: "الوصف المختصر", name: "description", widget: "richtext", required: false }
               - { label: "الأيقونة", name: "icon", widget: "string", required: false, default: "fa-globe", hint: "مثال: fa-book, fa-mosque, fa-graduation-cap" }
               - { label: "التصنيف", name: "category", widget: "select", required: false, options: ["مراجع دينية", "مكتبات", "مراكز بحثية", "أدوات", "أخرى"], default: "مراجع دينية" }
