@@ -1417,6 +1417,13 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   updateClock(); setInterval(updateClock, 1000);
 
   await loadAll();
+
+  // استعادة القسم المفتوح عند تحديث الصفحة أو فتح رابط القسم مباشرة
+  const requestedView = decodeURIComponent((window.location.hash || '').replace(/^#/, ''));
+  const restorableViews = ['home','greats','fiqh','courses','weekly','videos','audios','news','library','family','about','contact','competitions'];
+  const initialView = restorableViews.includes(requestedView) ? requestedView : 'home';
+  showView(initialView, false);
+  window.history.replaceState({view:initialView}, '', initialView === 'home' ? location.pathname : '#' + initialView);
 });
 </script>
 </body>
