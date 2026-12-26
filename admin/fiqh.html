@@ -72,6 +72,16 @@
   .modal-box textarea, .modal-box select{width:100%; padding:12px 14px; border:2px solid #e5e7eb; border-radius:10px; font-family:inherit; font-size:14px; margin-bottom:16px; resize:vertical;}
   .modal-box textarea{min-height:140px; line-height:1.7;}
   .modal-box textarea:focus, .modal-box select:focus{outline:none; border-color:var(--gold);}
+  .answer-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:-6px 0 8px}
+  .answer-tool{border:1px solid #dbe1ea;background:#f8fafc;color:var(--navy);border-radius:7px;padding:7px 11px;font:700 12px 'Tajawal',sans-serif;cursor:pointer}
+  .answer-tool:hover{border-color:var(--gold);background:#fff}
+  .answer-editor{width:100%;min-height:190px;max-height:48vh;overflow:auto;padding:13px 14px;border:2px solid #e5e7eb;border-radius:10px;background:#fff;color:#1f2937;font:14px/1.9 'Tajawal',sans-serif;white-space:normal}
+  .answer-editor:focus{outline:none;border-color:var(--gold)}
+  .answer-editor p{margin:0 0 10px}
+  .answer-editor hr{border:0;border-top:1px dashed #cbd5e1;margin:20px 0 14px}
+  .answer-editor p.footnote{font:13px/1.75 'Tajawal',sans-serif;color:#6b7280;text-align:right;margin:0 0 5px;border:0!important}
+  .answer-editor .fn-num{color:var(--gold);font-weight:800;margin-left:5px}
+  #mAnswer{min-height:190px;font-family:monospace;direction:ltr;text-align:left;}
   .modal-actions{display:flex; gap:10px; flex-wrap:wrap;}
   .modal-actions .btn{flex:1; min-width:130px;}
 
@@ -131,8 +141,18 @@
     <div class="meta" id="mMeta"></div>
     <div class="q-box" id="mQuestion"></div>
 
-    <label for="mAnswer">الجواب:</label>
-    <textarea id="mAnswer" placeholder="اكتب الجواب هنا..."></textarea>
+    <label for="mAnswerEditor">الجواب:</label>
+    <div class="answer-toolbar">
+      <button type="button" class="answer-tool" onclick="answerCommand('bold')">عريض</button>
+      <button type="button" class="answer-tool" onclick="answerCommand('italic')">مائل</button>
+      <button type="button" class="answer-tool" onclick="answerCommand('underline')">تحته خط</button>
+      <button type="button" class="answer-tool" onclick="insertAnswerSeparator()">إدراج فاصل</button>
+      <button type="button" class="answer-tool" onclick="insertAnswerFootnote()">إدراج هامش / مصدر</button>
+      <button type="button" class="answer-tool" id="answerSourceToggle" onclick="toggleAnswerSource()">عرض HTML</button>
+    </div>
+    <div id="mAnswerEditor" class="answer-editor" contenteditable="true" dir="rtl" spellcheck="true" aria-label="محرر الجواب"></div>
+    <textarea id="mAnswer" placeholder="مصدر HTML للجواب..." style="display:none"></textarea>
+    <small style="display:block;color:var(--gray);font-size:12px;margin:6px 0 16px">يمكن إدراج فاصل متقطع أو هامش/مصدر مرقّم من الأزرار أعلاه. استخدم «عرض HTML» للتحرير المباشر عند الحاجة.</small>
 
     <label for="mCategory">التصنيف (القسم الذي سيظهر فيه على الموقع):</label>
     <select id="mCategory">
@@ -289,9 +309,79 @@ function openModal(id) {
   CURRENT = q;
   document.getElementById('mMeta').textContent = `${q.name || 'زائر'} • ${fmtDate(q.created_at)}`;
   document.getElementById('mQuestion').textContent = q.question;
-  document.getElementById('mAnswer').value = q.answer || '';
+  const savedAnswer = q.answer || '';
+  const editor = document.getElementById('mAnswerEditor');
+  const source = document.getElementById('mAnswer');
+  source.value = savedAnswer;
+  editor.innerHTML = /<\\/?[a-z][\\s\\S]*>/i.test(savedAnswer)
+    ? savedAnswer
+    : (savedAnswer ? '<p>' + esc(savedAnswer).replace(/\\n/g, '<br>') + '</p>' : '');
+  setAnswerSourceMode(false);
   document.getElementById('mCategory').value = q.category || '';
   document.getElementById('modal').classList.add('open');
+}
+
+function setAnswerSourceMode(enabled) {
+  const editor = document.getElementById('mAnswerEditor');
+  const source = document.getElementById('mAnswer');
+  const toggle = document.getElementById('answerSourceToggle');
+  answerSourceMode = !!enabled;
+  if (answerSourceMode) {
+    source.value = editor.innerHTML;
+    editor.style.display = 'none';
+    source.style.display = 'block';
+    toggle.textContent = 'المحرر المرئي';
+  } else {
+    editor.innerHTML = source.value || editor.innerHTML;
+    source.style.display = 'none';
+    editor.style.display = 'block';
+    toggle.textContent = 'عرض HTML';
+  }
+}
+let answerSourceMode = false;
+
+function toggleAnswerSource() {
+  if (!answerSourceMode) setAnswerSourceMode(true);
+  else setAnswerSourceMode(false);
+}
+
+function answerCommand(command) {
+  if (answerSourceMode) { toast('انتقل إلى المحرر المرئي لاستخدام أدوات التنسيق', true); return; }
+  const editor = document.getElementById('mAnswerEditor');
+  editor.focus();
+  document.execCommand(command, false, null);
+}
+
+function insertAnswerHTML(html) {
+  if (answerSourceMode) {
+    const source = document.getElementById('mAnswer');
+    const start = source.selectionStart ?? source.value.length;
+    const end = source.selectionEnd ?? start;
+    source.value = source.value.slice(0, start) + html + source.value.slice(end);
+    source.focus();
+    source.setSelectionRange(start + html.length, start + html.length);
+  } else {
+    const editor = document.getElementById('mAnswerEditor');
+    editor.focus();
+    document.execCommand('insertHTML', false, html);
+  }
+}
+
+function insertAnswerSeparator() {
+  insertAnswerHTML('<hr>');
+}
+
+function insertAnswerFootnote() {
+  const editor = document.getElementById('mAnswerEditor');
+  const nextNumber = editor.querySelectorAll('p.footnote').length + 1;
+  const text = prompt('اكتب نص الهامش أو المصدر:');
+  if (!text || !text.trim()) return;
+  const number = prompt('رقم الهامش:', String(nextNumber)) || String(nextNumber);
+  insertAnswerHTML('<p class="footnote"><span class="fn-num">(' + esc(number.trim()) + ')</span> ' + esc(text.trim()) + '</p>');
+}
+
+function getAnswerContent() {
+  return (answerSourceMode ? document.getElementById('mAnswer').value : document.getElementById('mAnswerEditor').innerHTML).trim();
 }
 
 function closeModal() {
@@ -302,10 +392,10 @@ function closeModal() {
 // ================== حفظ الرد ==================
 async function saveAnswer(status) {
   if (!CURRENT) return;
-  const answer = document.getElementById('mAnswer').value.trim();
+  const answer = getAnswerContent();
   const category = document.getElementById('mCategory').value;
 
-  if (!answer) { toast('اكتب الجواب أولًا', true); return; }
+  if (!answer || !answer.replace(/<[^>]*>/g, '').trim()) { toast('اكتب الجواب أولًا', true); return; }
   if (status === 'published' && !category) { toast('اختر تصنيفًا قبل النشر', true); return; }
 
   try {
