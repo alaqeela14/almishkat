@@ -313,9 +313,10 @@ function openModal(id) {
   const editor = document.getElementById('mAnswerEditor');
   const source = document.getElementById('mAnswer');
   source.value = savedAnswer;
-  editor.innerHTML = /<\\/?[a-z][\\s\\S]*>/i.test(savedAnswer)
+  editor.innerHTML = /<\/?[a-z][\s\S]*>/i.test(savedAnswer)
     ? savedAnswer
-    : (savedAnswer ? '<p>' + esc(savedAnswer).replace(/\\n/g, '<br>') + '</p>' : '');
+    : (savedAnswer ? '<p>' + esc(savedAnswer).replace(/\n/g, '<br>') + '</p>' : '');
+  answerSourceMode = false;
   setAnswerSourceMode(false);
   document.getElementById('mCategory').value = q.category || '';
   document.getElementById('modal').classList.add('open');
@@ -332,7 +333,7 @@ function setAnswerSourceMode(enabled) {
     source.style.display = 'block';
     toggle.textContent = 'المحرر المرئي';
   } else {
-    editor.innerHTML = source.value || editor.innerHTML;
+    if (answerSourceMode) editor.innerHTML = source.value;
     source.style.display = 'none';
     editor.style.display = 'block';
     toggle.textContent = 'عرض HTML';
