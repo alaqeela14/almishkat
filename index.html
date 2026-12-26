@@ -556,6 +556,7 @@ main.container{padding-bottom:8px!important}
     <a data-view="videos" onclick="showView('videos')">المرئيات</a>
     <a data-view="audios" onclick="showView('audios')">الصوتيات</a>
     <a data-view="news" onclick="showView('news')">الأخبار</a>
+    <a data-view="articles" onclick="showView('articles')">رؤى ومقالات</a>
   </div>
 </nav>
 
@@ -582,6 +583,23 @@ main.container{padding-bottom:8px!important}
     <!-- مؤشر تحميل -->
     <div id="homeLoading" style="text-align:center;padding:40px;color:var(--gold);font-weight:bold;font-size:1.2rem;"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل أحدث الإضافات...</div>
     <div class="grid" id="latestList"></div>
+  </section>
+
+  <!-- رؤى ومقالات -->
+  <section class="view" id="view-articles">
+    <button class="back-btn" onclick="backSmart()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+    <div class="page-head"><h1>رؤى ومقالات</h1></div>
+    <div class="tabs" id="articlesTabs">
+      <button class="tab active" data-article-filter="all">الكل</button>
+      <button class="tab" data-article-filter="insights">رؤى وأفكار</button>
+      <button class="tab" data-article-filter="doubts">شبهات وردود</button>
+      <button class="tab" data-article-filter="dialogues">حوارات ومقابلات</button>
+      <button class="tab" data-article-filter="family">الأسرة والمجتمع</button>
+      <button class="tab" data-article-filter="general">مقالات عامة</button>
+      <button class="tab" data-article-filter="rights">حقوق</button>
+    </div>
+    <div class="grid" id="articlesGrid"></div>
+    <div class="empty hidden" id="articlesEmpty"><i class="fa-regular fa-newspaper"></i><h3>لا توجد مقالات في هذا التصنيف</h3></div>
   </section>
 
   <!-- قسم (تصنيف) -->
@@ -811,12 +829,7 @@ main.container{padding-bottom:8px!important}
     <li><a onclick="showView('fiqh')"><span><i class="fa-solid fa-scale-balanced"></i>مسائل فقهية</span></a></li>
     <li><a onclick="showView('courses')"><span><i class="fa-solid fa-graduation-cap"></i>دورات تعليمية</span></a></li>
     <li><a onclick="showView('weekly')"><span><i class="fa-solid fa-hands-praying"></i>نور الأسبوع</span></a></li>
-    <li><a onclick="renderCategory('insights')"><span><i class="fa-solid fa-lightbulb"></i>رؤى وأفكار</span></a></li>
-    <li><a onclick="renderCategory('doubts')"><span><i class="fa-solid fa-shield-halved"></i>شبهات وردود</span></a></li>
-    <li><a onclick="renderCategory('dialogues')"><span><i class="fa-solid fa-comments"></i>حوارات ومقابلات</span></a></li>
-    <li><a onclick="renderCategory('family')"><span><i class="fa-solid fa-users"></i>الأسرة والمجتمع</span></a></li>
-    <li><a onclick="renderCategory('general')"><span><i class="fa-regular fa-newspaper"></i>مقالات عامة</span></a></li>
-    <li><a onclick="renderCategory('rights')"><span><i class="fa-solid fa-balance-scale"></i>حقوق</span></a></li>
+    <li><a onclick="showView('articles')"><span><i class="fa-solid fa-lightbulb"></i>رؤى ومقالات</span></a></li>
     <li>
       <a onclick="this.nextElementSibling.classList.toggle('show'); this.classList.toggle('open')"><span><i class="fa-solid fa-book"></i>المكتبة</span><i class="fa-solid fa-chevron-left"></i></a>
       <ul class="submenu">
@@ -850,7 +863,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
 let articles=[],books=[],audios=[],videos=[],news=[],daily=null,fiqh=[],weekly=[],greats=[],courses=[];
-let videosState='all',currentSeries='',newsFilter='all',fiqhFilter='all',greatsFilter='all',audioSeries='all',coursesTab='lessons',homeFilter='all';
+let videosState='all',currentSeries='',newsFilter='all',fiqhFilter='all',greatsFilter='all',audioSeries='all',coursesTab='lessons',homeFilter='all',articlesFilter='all';
 let fiqhSearchQuery='';
 let currentView='home';
 const catNames={ahlulbayt:'أهل البيت (عليهم السلام)',insights:'رؤى وأفكار',doubts:'شبهات وردود',dialogues:'حوارات ومقابلات',family:'الأسرة والمجتمع',general:'مقالات عامة',rights:'حقوق'};
@@ -893,6 +906,7 @@ function showView(id, push=true){
   if(push && id!==currentView){ window.history.pushState({view:id},'',id==='home'?location.pathname:'#'+id); }
   currentView=id;
   if(id==='home') renderHome();
+  if(id==='articles') renderArticlesView(articlesFilter);
   if(id==='greats') renderGreats();
   if(id==='fiqh'){ fiqhSearchQuery=''; if($('fiqhSearchInput')) $('fiqhSearchInput').value=''; if($('fiqhSearchClear')) $('fiqhSearchClear').classList.add('hidden'); renderFiqh(); }
   if(id==='courses') renderCourses();
@@ -1083,6 +1097,24 @@ function renderHome(){
       </div>
     </div>
   `).join('');
+}
+
+function renderArticlesView(filter='all'){
+  articlesFilter=filter||'all';
+  const grid=$('articlesGrid'), empty=$('articlesEmpty');
+  if(!grid||!empty) return;
+  document.querySelectorAll('#articlesTabs .tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.articleFilter===articlesFilter));
+  const items=articles.map((a,i)=>({a,i})).filter(({a})=>articlesFilter==='all'||a.cat===articlesFilter);
+  if(!items.length){grid.innerHTML='';empty.classList.remove('hidden');return;}
+  empty.classList.add('hidden');
+  grid.innerHTML=items.map(({a,i})=>{
+    const img=a.image?'<img src="'+esc(a.image)+'" class="card-img" alt="'+esc(a.title)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="card-img-placeholder ph-article"><i class="fa-solid fa-pen-nib"></i><span>مقال</span></div>';
+    return '<div class="card" onclick="openArticle('+i+')">'+img+'<div class="card-body"><span class="card-cat">'+esc(catNames[a.cat]||'مقال')+'</span><h3 class="card-title">'+esc(a.title)+'</h3><p class="card-excerpt">'+esc(a.excerpt)+'</p><div class="card-meta"><span><i class="fa-regular fa-user"></i>'+esc(a.author||'')+'</span><span><i class="fa-regular fa-calendar"></i>'+esc(a.date||'')+'</span></div><div class="card-more"><span>اقرأ المقال</span><i class="fa-solid fa-arrow-left"></i></div></div></div>';
+  }).join('');
+}
+
+function setArticlesFilter(filter){
+  renderArticlesView(filter);
 }
 
 function renderCategory(cat){
@@ -1413,6 +1445,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   });
 
   document.querySelectorAll('#videosTabs .tab').forEach(b=>b.addEventListener('click',()=>{ videosState=b.dataset.vnav; updateVTabs(); renderVideosPage(); }));
+  document.querySelectorAll('#articlesTabs .tab').forEach(b=>b.addEventListener('click',()=>setArticlesFilter(b.dataset.articleFilter)));
   document.querySelectorAll('#fiqhTabs .tab').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('#fiqhTabs .tab').forEach(x=>x.classList.remove('active')); b.classList.add('active'); fiqhFilter=b.dataset.fiqh; renderFiqh(); }));
   document.querySelectorAll('#newsTabs .tab').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('#newsTabs .tab').forEach(x=>x.classList.remove('active')); b.classList.add('active'); newsFilter=b.dataset.news; renderNews(); }));
   document.querySelectorAll('#greatsTabs .tab').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('#greatsTabs .tab').forEach(x=>x.classList.remove('active')); b.classList.add('active'); greatsFilter=b.dataset.greats; renderGreats(); }));
@@ -1467,7 +1500,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
 
   // استعادة القسم المفتوح عند تحديث الصفحة أو فتح رابط القسم مباشرة
   const requestedView = decodeURIComponent((window.location.hash || '').replace(/^#/, ''));
-  const restorableViews = ['home','greats','fiqh','courses','weekly','videos','audios','news','library','family','about','contact','competitions'];
+  const restorableViews = ['home','articles','greats','fiqh','courses','weekly','videos','audios','news','library','family','about','contact','competitions'];
   const initialView = restorableViews.includes(requestedView) ? requestedView : 'home';
   showView(initialView, false);
   window.history.replaceState({view:initialView}, '', initialView === 'home' ? location.pathname : '#' + initialView);
