@@ -4,10 +4,56 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
-  <title>إدارة المقالات - منصة مشكاة</title>
+  <title>إدارة المحتوى - منصة مشكاة</title>
   <link href="/config.yml" type="text/yaml" rel="cms-config-url">
 </head>
 <body>
-  <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js" type="module"></script>
+  <script type="module">
+    import CMS from 'https://unpkg.com/@sveltia/cms/dist/sveltia-cms.mjs';
+
+    const escapeHTML = (value = '') => String(value).replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+
+    const createFootnote = ({ number = '1', text = '' } = {}) => {
+      const paragraph = document.createElement('p');
+      paragraph.className = 'footnote';
+      const marker = document.createElement('span');
+      marker.className = 'fn-num';
+      marker.textContent = number;
+      paragraph.append(marker, document.createTextNode(' ' + text));
+      return paragraph;
+    };
+
+    CMS.registerEditorComponent({
+      id: 'footnote',
+      label: 'هامش / مصدر',
+      icon: 'format_list_numbered',
+      trigger: 'button',
+      mode: 'dialog',
+      fields: [
+        { name: 'number', label: 'رقم الهامش', widget: 'string', default: '1' },
+        { name: 'text', label: 'نص الهامش أو المصدر', widget: 'text' },
+      ],
+      pattern: /^<p class="footnote"><span class="fn-num">(?<number>.*?)<\\/span>\\s*(?<text>[\\s\\S]*?)<\\/p>$/m,
+      fromBlock: match => ({ number: match.groups?.number || '1', text: match.groups?.text || '' }),
+      toBlock: ({ number = '1', text = '' } = {}) =>
+        `<p class="footnote"><span class="fn-num">${escapeHTML(number)}</span> ${escapeHTML(text)}</p>`,
+      htmlSelector: 'p.footnote',
+      fromBlockHTML: element => ({
+        number: element.querySelector('.fn-num')?.textContent || '1',
+        text: Array.from(element.childNodes)
+          .filter(node => !(node.nodeType === 1 && node.classList.contains('fn-num')))
+          .map(node => node.textContent || '')
+          .join('')
+          .trim(),
+      }),
+      toBlockHTML: createFootnote,
+      toPreview: createFootnote,
+      onInsert: ({ selectedText = '' } = {}) => ({ number: '1', text: selectedText }),
+    });
+
+    CMS.init();
+  </script>
 </body>
 </html>
