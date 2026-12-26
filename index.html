@@ -173,6 +173,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 .article .content ul,.article .content ol{margin:16px 0;padding-right:28px}
 .article .content ul li,.article .content ol li{margin-bottom:10px;font-size:1.05rem}
 
+/* تنسيق موحد لفواصل النصوص وهوامشها في جميع الأقسام */
+.md-content hr,.article .content hr,.week-card .body hr,.fiqh .a hr{border:none;border-top:1px dashed var(--border);margin:22px 0 14px}
+p.footnote{font-family:var(--font-sans);font-size:.84rem;line-height:1.75;color:var(--muted);text-align:right;text-indent:0;margin:0 0 5px;padding:0;border:none!important}
+p.footnote:last-child{margin-bottom:0}
+p.footnote .fn-num{color:var(--gold);font-weight:800;margin-left:5px}
+
+
 /* المشاركة */
 .share-bar{background:var(--white);border:1px solid var(--border);border-radius:6px;padding:20px 24px;margin-bottom:24px;text-align:center}
 .share-bar .lbl{color:var(--navy);font-weight:700;font-size:.9rem;letter-spacing:.3px;display:block;margin-bottom:14px;font-family:var(--font-sans)}
@@ -844,6 +851,23 @@ const placeholderMeta={
 
 function renderMarkdown(t){ if(!t) return ''; let p=String(t); if(typeof marked!=='undefined'){ try{ marked.setOptions({breaks:true,gfm:true}); return marked.parse(p); }catch(e){ return p.replace(/\n/g,'<br>'); } } return p.replace(/\n/g,'<br>'); }
 
+function formatContentFootnotes(container){
+  if(!container)return;
+  const dashOnly=/^(?:-{3,}|ـ{3,}|—{3,}|–{3,})$/;
+  Array.from(container.querySelectorAll('p')).forEach(p=>{
+    const plain=(p.textContent||'').replace(/\u00a0/g,' ').trim();
+    if(dashOnly.test(plain))p.replaceWith(document.createElement('hr'));
+    else{const first=p.firstChild;if(first&&first.nodeType===Node.TEXT_NODE)first.textContent=first.textContent.replace(/^\s+/,'');else if(p.innerHTML)p.innerHTML=p.innerHTML.replace(/^\s+/,'');}
+  });
+  const children=Array.from(container.children);
+  const isFootnote=p=>p&&p.tagName==='P'&&/^\s*[（(]?\s*[0-9٠-٩]+\s*[)）.．、:-]/.test(p.textContent||'');
+  let firstFootnote=-1;
+  for(let i=children.length-1;i>=0;i--){const el=children[i];if(el.tagName==='P'&&isFootnote(el)){el.classList.add('footnote');firstFootnote=i;}else if(el.tagName==='HR')continue;else break;}
+  if(firstFootnote>=0){const before=container.children[firstFootnote-1];if(!before||before.tagName!=='HR')container.insertBefore(document.createElement('hr'),container.children[firstFootnote]);while(container.children[firstFootnote-1]?.tagName==='HR'&&container.children[firstFootnote-2]?.tagName==='HR')container.children[firstFootnote-1].remove();}
+}
+function formatRenderedContent(root=document){root.querySelectorAll('.article .content,.week-card .body,.fiqh .a,.md-content').forEach(formatContentFootnotes);}
+
+
 function showView(id, push=true){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   const t=$('view-'+id); if(t) t.classList.add('active');
@@ -1089,6 +1113,7 @@ function openArticle(idx){
   const img = a.image ? `<img src="${esc(a.image)}" class="cover" alt="${esc(a.title)}" onerror="this.style.display='none'">` : '';
   const body = a.body ? renderMarkdown(a.body) : `<p>${esc(a.excerpt||'')}</p>`;
   $('articleBody').innerHTML = `<span class="cat">${catNames[a.cat]||''}</span><h1>${esc(a.title)}</h1><div class="meta"><span><i class="fa-regular fa-user"></i>${esc(a.author||'')}</span><span><i class="fa-regular fa-calendar"></i>${esc(a.date||'')}</span></div>${img}<div class="content">${body}</div>`;
+  formatRenderedContent($('articleBody'));
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   $('view-article').classList.add('active');
   window.history.pushState({view:'article'},'','#article');
@@ -1101,6 +1126,7 @@ function openGreat(idx){
   const img=g.image?`<img src="${esc(g.image)}" class="cover" loading="lazy">`:'';
   const quote=g.quote?`<blockquote>"${esc(g.quote)}"</blockquote>`:'';
   $('articleBody').innerHTML = `${g.category?`<span class="cat">${esc(g.category)}</span>`:''}<h1>${esc(g.name)}</h1>${g.title?`<div class="meta"><span><i class="fa-solid fa-award"></i>${esc(g.title)}</span></div>`:''}${img}${quote}<div class="content">${g.body?renderMarkdown(g.body):''}</div>`;
+  formatRenderedContent($('articleBody'));
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   $('view-article').classList.add('active');
   window.history.pushState({view:'article'},'','#great');
@@ -1115,6 +1141,7 @@ function openNews(idx){
   if(n.type==='video'&&n.youtube_id) body += `<div style="position:relative;width:100%;padding-bottom:56.25%;margin-bottom:16px"><iframe src="https://www.youtube.com/embed/${n.youtube_id}" style="position:absolute;inset:0;width:100%;height:100%;border:none" allowfullscreen></iframe></div>`;
   else body += n.body ? renderMarkdown(n.body) : (n.excerpt||'');
   $('articleBody').innerHTML = `${n.urgent?`<span class="cat" style="background:var(--red);color:var(--white)">عاجل</span>`:''}<h1>${esc(n.title)}</h1><div class="meta"><span><i class="fa-regular fa-calendar"></i>${esc(n.date||'')}</span></div><div class="content">${body}</div>`;
+  formatRenderedContent($('articleBody'));
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   $('view-article').classList.add('active');
   window.history.pushState({view:'article'},'','#news');
@@ -1164,6 +1191,7 @@ function renderFiqh(){
   if(!items.length){ list.innerHTML=''; empty.classList.remove('hidden'); return; }
   empty.classList.add('hidden');
   list.innerHTML = items.map(qa=>{ const idx=fiqh.indexOf(qa); const answerHtml=qa.answer?renderMarkdown(qa.answer):''; return `<div class="fiqh" id="fiqh-item-${idx}" style="transition:box-shadow .3s">${qa.category?`<span class="cat">${esc(qa.category)}</span>`:''}<div class="q-label"><i class="fa-solid fa-circle-question"></i>سؤال</div><div class="q">${esc(qa.question)}</div>${answerHtml?`<hr class="divider"><div class="q-label a"><i class="fa-solid fa-check"></i>الجواب</div><div class="a">${answerHtml}</div>`:''}${qa.date?`<div class="meta"><i class="fa-regular fa-calendar"></i>${esc(qa.date)}</div>`:''}<div class="actions"><button class="copy" onclick="copyQA(${idx})"><i class="fa-solid fa-copy"></i>نسخ</button><button class="share" onclick="shareQA(${idx})"><i class="fa-solid fa-share-nodes"></i>مشاركة</button></div></div>`; }).join('');
+  formatRenderedContent(list);
 }
 function copyQA(i){ const q=fiqh[i]; if(!q) return; navigator.clipboard?.writeText('❓ '+q.question+'\n\n✅ '+(q.answer||'')); alert('✅'); }
 async function shareQA(i){ const q=fiqh[i]; if(!q) return; const t='❓ '+q.question+'\n\n✅ '+(q.answer||''); if(navigator.share){ try{ await navigator.share({title:q.question,text:t}); return; }catch(e){} } navigator.clipboard?.writeText(t); alert('✅'); }
@@ -1262,6 +1290,7 @@ function renderWeekly(){
   } else if(weeklyView==='item'){
     const w=weekly[weeklyItemIdx]; if(!w){ weeklyView='items'; weeklyItemIdx=-1; renderWeekly(); return; }
     list.innerHTML=`<div class="week-card"><div class="head"><span class="type">${esc(w.type||'دعاء')}</span><h3>${esc(weeklyTitle(w))}</h3>${w.date?`<div class="date"><i class="fa-regular fa-calendar"></i> ${esc(w.date)}</div>`:''}</div><div class="body" style="max-height:none">${renderMarkdown(weeklyBody(w))}</div><div class="actions"><button class="copy" onclick="navigator.clipboard?.writeText(document.querySelector('#weeklyList .body').innerText);this.innerHTML='تم النسخ'"><i class="fa-solid fa-copy"></i>نسخ النص</button></div></div>`;
+    formatRenderedContent(list);
   }
 }
 
