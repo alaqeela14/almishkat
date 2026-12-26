@@ -532,6 +532,19 @@ main.container{padding-bottom:8px!important}
 }
 #offlineBanner{display:none;position:sticky;top:0;z-index:10000;background:#8b1e1e;color:#fff;text-align:center;padding:8px 12px;font-family:var(--font-sans);font-size:.88rem;font-weight:700}
 #offlineBanner.show{display:block}
+
+/* قائمة عظماؤنا: صورة صغيرة بجوار اسم الشخصية */
+.greats-list{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.great-person{display:flex;align-items:center;gap:14px;padding:12px;background:var(--white);border:1px solid var(--border);border-right:3px solid var(--gold);border-radius:8px;cursor:pointer;transition:.2s;text-align:right}
+.great-person:hover{border-color:var(--gold);box-shadow:0 4px 14px rgba(30,58,95,.08)}
+.great-person-img,.great-person-placeholder{width:82px;height:82px;flex:0 0 82px;object-fit:cover;border-radius:6px;background:var(--gold-light)}
+.great-person-placeholder{display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:1.7rem}
+.great-person-info{flex:1;min-width:0}
+.great-person-info h3{font-family:var(--font-serif);font-size:1.08rem;color:var(--navy);margin:0 0 3px}
+.great-person-title{color:var(--gold);font-weight:700;font-size:.88rem;margin:0}
+.great-person-excerpt{color:var(--muted);font-size:.84rem;margin:3px 0 0;line-height:1.6}
+.great-person-arrow{color:var(--gold);font-size:.9rem;flex:0 0 auto}
+@media(max-width:768px){.great-person{gap:10px;padding:9px}.great-person-img,.great-person-placeholder{width:68px;height:68px;flex-basis:68px}.great-person-info h3{font-size:1rem}.great-person-excerpt{font-size:.78rem}}
 </style>
 </head>
 <body>
@@ -649,14 +662,6 @@ main.container{padding-bottom:8px!important}
   <section class="view" id="view-greats">
     <button class="back-btn" onclick="backSmart()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
     <div class="page-head"><h1>عظماؤنا</h1><div class="subtitle">شخصيات خالدة أثرت في التاريخ</div></div>
-    <div class="tabs" id="greatsTabs">
-      <button class="tab active" data-greats="all">الكل</button>
-      <button class="tab" data-greats="علماء">علماء</button>
-      <button class="tab" data-greats="فلاسفة">فلاسفة</button>
-      <button class="tab" data-greats="شعراء">شعراء</button>
-      <button class="tab" data-greats="قادة">قادة</button>
-      <button class="tab" data-greats="مصلحون">مصلحون</button>
-    </div>
     <div class="grid" id="greatsGrid"></div>
     <div class="empty hidden" id="greatsEmpty"><i class="fa-solid fa-star"></i><h3>لا توجد شخصيات</h3></div>
   </section>
@@ -1224,13 +1229,16 @@ function openNews(idx){
 
 function renderGreats(){
   const grid=$('greatsGrid'), empty=$('greatsEmpty'); if(!grid) return;
-  let items=greats; if(greatsFilter!=='all') items=greats.filter(g=>g.category===greatsFilter);
+  const items=greats;
   if(!items.length){ grid.innerHTML=''; empty.classList.remove('hidden'); return; }
   empty.classList.add('hidden');
+  grid.className='greats-list';
   grid.innerHTML = items.map(g=>{
     const idx=greats.indexOf(g);
-    const img=g.image?`<img src="${esc(g.image)}" class="card-img" style="height:230px" loading="lazy">`:`<div class="card-img-placeholder ph-article" style="height:210px"><i class="fa-solid fa-user-tie"></i><span>شخصية</span></div>`;
-    return `<div class="card" onclick="openGreat(${idx})">${img}<div class="card-body">${g.category?`<span class="card-cat">${esc(g.category)}</span>`:''}<h3 class="card-title">${esc(g.name)}</h3>${g.title?`<p style="color:var(--gold);font-weight:700;font-size:.85rem;margin-bottom:6px">${esc(g.title)}</p>`:''}<p class="card-excerpt">${esc(g.excerpt||'')}</p><div class="card-more"><span>السيرة والعطاء</span><i class="fa-solid fa-arrow-left"></i></div></div></div>`;
+    const img=g.image
+      ? `<img src="${esc(g.image)}" class="great-person-img" alt="${esc(g.name)}" loading="lazy">`
+      : `<div class="great-person-placeholder"><i class="fa-solid fa-user-tie"></i></div>`;
+    return `<div class="great-person" onclick="openGreat(${idx})">${img}<div class="great-person-info"><h3>${esc(g.name)}</h3>${g.title?`<p class="great-person-title">${esc(g.title)}</p>`:''}${g.excerpt?`<p class="great-person-excerpt">${esc(g.excerpt)}</p>`:''}</div><i class="fa-solid fa-angle-left great-person-arrow"></i></div>`;
   }).join('');
 }
 
