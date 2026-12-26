@@ -12,6 +12,7 @@ field_defaults:
   richtext:
     format: html
     buttons: [bold, italic, underline, strikethrough, link, heading-two, heading-three, bulleted-list, numbered-list, quote, align]
+    editor_components: [code-block, image, hr, footnote]
     modes: [rich_text, raw]
 
 collections:
