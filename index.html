@@ -545,6 +545,21 @@ main.container{padding-bottom:8px!important}
 .great-person-excerpt{color:var(--muted);font-size:.84rem;margin:3px 0 0;line-height:1.6}
 .great-person-arrow{color:var(--gold);font-size:.9rem;flex:0 0 auto}
 @media(max-width:768px){.great-person{gap:10px;padding:9px}.great-person-img,.great-person-placeholder{width:68px;height:68px;flex-basis:68px}.great-person-info h3{font-size:1rem}.great-person-excerpt{font-size:.78rem}}
+
+/* تصغير عناصر القائمة الجانبية على الجوال */
+@media(max-width:768px){
+  .drawer{width:265px}
+  .drawer-head{padding:12px 16px}
+  .drawer-head strong{font-size:1rem}
+  .drawer-head button{font-size:1.2rem}
+  .drawer ul li > a{padding:8px 16px;font-size:.82rem;line-height:1.4}
+  .drawer ul li > a i:first-child{width:18px;margin-left:8px;font-size:.8rem}
+  .drawer ul li > a i:last-child{font-size:.65rem}
+  .drawer .submenu li a{padding:7px 36px 7px 16px;font-size:.76rem}
+  .drawer .submenu li a::before{right:18px}
+  .drawer ul li > a:hover{padding-right:20px}
+  .drawer .submenu li a:hover{padding-right:40px}
+}
 </style>
 </head>
 <body>
