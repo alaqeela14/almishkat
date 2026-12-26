@@ -35,7 +35,7 @@
         { name: 'number', label: 'رقم الهامش', widget: 'string', default: '1' },
         { name: 'text', label: 'نص الهامش أو المصدر', widget: 'text' },
       ],
-      pattern: /^<p class="footnote"><span class="fn-num">(?<number>.*?)<\\/span>\\s*(?<text>[\\s\\S]*?)<\\/p>$/m,
+      pattern: /^<p class="footnote"><span class="fn-num">(?<number>.*?)<\/span>\s*(?<text>[\s\S]*?)<\/p>$/m,
       fromBlock: match => ({ number: match.groups?.number || '1', text: match.groups?.text || '' }),
       toBlock: ({ number = '1', text = '' } = {}) =>
         `<p class="footnote"><span class="fn-num">${escapeHTML(number)}</span> ${escapeHTML(text)}</p>`,
