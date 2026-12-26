@@ -293,6 +293,16 @@ body.dark .fiqh-modal-form input,body.dark .fiqh-modal-form textarea{background:
 .book-card .author i{margin-left:5px}
 .book-card .desc{color:var(--muted);font-size:.88rem;line-height:1.8;flex-grow:1;margin-bottom:16px}
 .book-card .actions{margin-top:auto}
+.library-categories{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin:18px 0 26px}
+.library-category{min-height:128px;padding:22px 18px;background:var(--white);border:1px solid var(--border);border-right:4px solid var(--gold);border-radius:7px;display:flex;align-items:center;gap:16px;text-align:right;cursor:pointer;transition:.25s;color:var(--navy);font-family:var(--font-sans)}
+.library-category:hover{border-color:var(--gold);box-shadow:0 8px 22px rgba(30,58,95,.09);transform:translateY(-3px)}
+.library-category .category-icon{width:52px;height:52px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold-light);color:var(--gold);font-size:1.35rem}
+.library-category strong{display:block;font-family:var(--font-serif);font-size:1.08rem}
+.library-category small{display:block;color:var(--muted);font-size:.78rem;margin-top:3px}
+.library-back-btn{display:inline-flex;align-items:center;gap:8px;margin:4px 0 14px;padding:8px 14px;border:1px solid var(--border);border-radius:5px;background:var(--white);color:var(--navy);font-family:var(--font-sans);font-weight:700;cursor:pointer}
+.library-back-btn:hover{border-color:var(--gold);color:var(--gold)}
+body.dark .library-category,body.dark .library-back-btn{background:#142238;border-color:#2a3a52;color:#e0e6ed}
+body.dark .library-category small{color:#aebbd0}
 .book-card .btn{background:var(--navy);color:var(--white);padding:11px 18px;border-radius:4px;font-weight:700;font-size:.82rem;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;width:100%;font-family:var(--font-sans);letter-spacing:.5px;transition:.3s}
 .book-card .btn:hover{background:var(--gold)}
 
@@ -754,9 +764,10 @@ main.container{padding-bottom:8px!important}
 
   <!-- المكتبة -->
   <section class="view" id="view-library">
-    <button class="back-btn" onclick="backSmart()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
-    <div class="page-head"><h1 id="libTitle">المكتبة</h1><div class="subtitle">كتب وملفات</div></div>
-    <div class="grid" id="libraryGrid"></div>
+    <button class="library-back-btn hidden" id="libraryBackBtn" onclick="renderLibraryCategories()"><i class="fa-solid fa-arrow-right"></i> جميع التصنيفات</button>
+    <div class="section-title"><h2 id="libTitle">المكتبة</h2><i class="fa-solid fa-book-open"></i></div>
+    <div class="library-categories" id="libraryCategories"></div>
+    <div class="grid hidden" id="libraryGrid"></div>
     <div class="empty hidden" id="libraryEmpty"><i class="fa-solid fa-book-open"></i><h3>لا توجد كتب</h3></div>
   </section>
 
@@ -854,17 +865,7 @@ main.container{padding-bottom:8px!important}
     <li><a onclick="showView('courses')"><span><i class="fa-solid fa-graduation-cap"></i>دورات تعليمية</span></a></li>
     <li><a onclick="showView('weekly')"><span><i class="fa-solid fa-hands-praying"></i>نور الأسبوع</span></a></li>
     <li><a onclick="showView('articles')"><span><i class="fa-solid fa-lightbulb"></i>رؤى ومقالات</span></a></li>
-    <li>
-      <a onclick="this.nextElementSibling.classList.toggle('show'); this.classList.toggle('open')"><span><i class="fa-solid fa-book"></i>المكتبة</span><i class="fa-solid fa-chevron-left"></i></a>
-      <ul class="submenu">
-        <li><a onclick="openLibCat('quran')">كتب حول القرآن</a></li>
-        <li><a onclick="openLibCat('aqeedah')">كتب عقائدية</a></li>
-        <li><a onclick="openLibCat('fiqh')">كتب فقهية</a></li>
-        <li><a onclick="openLibCat('ethics')">كتب أخلاقية</a></li>
-        <li><a onclick="openLibCat('social')">كتب اجتماعية</a></li>
-        <li><a onclick="openLibCat('thought')">كتب فكرية</a></li>
-      </ul>
-    </li>
+    <li><a onclick="showView('library')"><span><i class="fa-solid fa-book"></i>المكتبة</span></a></li>
     <li><a onclick="showView('videos')"><span><i class="fa-solid fa-video"></i>المرئيات</span></a></li>
     <li><a onclick="showView('audios')"><span><i class="fa-solid fa-headphones"></i>الصوتيات</span></a></li>
     <li><a onclick="showView('news')"><span><i class="fa-regular fa-newspaper"></i>الأخبار</span></a></li>
@@ -938,7 +939,7 @@ function showView(id, push=true){
   if(id==='videos'){ videosState='all'; updateVTabs(); renderVideosPage(); }
   if(id==='audios'){ buildAudioTabs(); renderAudios(); }
   if(id==='news'){ newsFilter='all'; document.querySelectorAll('#newsTabs .tab').forEach((b,i)=>b.classList.toggle('active',i===0)); renderNews(); }
-  if(id==='library') renderBooks();
+  if(id==='library') renderLibraryCategories();
 }
 function openDrawer(){ $('drawer').classList.add('open'); $('overlay').classList.add('show'); }
 function closeDrawer(){ $('drawer').classList.remove('open'); $('overlay').classList.remove('show'); }
@@ -1419,8 +1420,26 @@ function renderAudios(){ const list=$('audiosList'), empty=$('audiosEmpty'); if(
 
 function renderNews(){ const list=$('newsList'), empty=$('newsEmpty'); if(!list) return; let items=news; if(newsFilter==='urgent') items=news.filter(n=>n.urgent===true); else if(newsFilter==='normal') items=news.filter(n=>!n.urgent); if(!items.length){ list.innerHTML=''; empty.classList.remove('hidden'); return; } empty.classList.add('hidden'); list.innerHTML = items.map(n=>{ const idx=news.indexOf(n); return `<div class="news-item ${n.urgent?'urgent':''}">${n.urgent?`<div class="badges"><span class="badge urgent">عاجل</span></div>`:''}<h3>${esc(n.title)}</h3><div class="date"><i class="fa-regular fa-calendar"></i>${esc(n.date||'')}</div>${n.excerpt?`<p class="exc">${esc(n.excerpt)}</p>`:''}<button class="more" onclick="openNews(${idx})">اقرأ المزيد <i class="fa-solid fa-arrow-left"></i></button></div>`; }).join(''); }
 
-function renderBooks(filter){ const grid=$('libraryGrid'), empty=$('libraryEmpty'); if(!grid) return; let items=books; if(filter && filter!=='all'){ items=books.filter(b=>b.category===libNames[filter]); $('libTitle').textContent=libNames[filter]; } else $('libTitle').textContent='المكتبة'; if(!items.length){ grid.innerHTML=''; empty.classList.remove('hidden'); return; } empty.classList.add('hidden'); grid.innerHTML = items.map(b=>{ const idx=books.indexOf(b); const cover=b.cover?`<img src="${esc(b.cover)}" class="cover" loading="lazy">`:`<div class="cover-ph"><i class="fa-solid fa-book"></i></div>`; return `<div class="book-card">${cover}<div class="body"><h3>${esc(b.title)}</h3>${b.author?`<div class="author"><i class="fa-solid fa-user-pen"></i>${esc(b.author)}</div>`:''}<p class="desc">${esc(b.description||'')}</p><div class="actions"><button class="btn" onclick="showDownload(${idx})"><i class="fa-solid fa-download"></i>تحميل</button></div></div></div>`; }).join(''); }
-function openLibCat(cat){ closeDrawer(); showView('library'); setTimeout(()=>renderBooks(cat),50); }
+function renderLibraryCategories(){
+  const cats=$('libraryCategories'), grid=$('libraryGrid'), empty=$('libraryEmpty'), back=$('libraryBackBtn');
+  if(!cats||!grid||!empty)return;
+  $('libTitle').textContent='المكتبة';
+  cats.classList.remove('hidden'); grid.classList.add('hidden'); empty.classList.add('hidden');
+  back?.classList.add('hidden');
+  const categoryIcons={quran:'fa-book-quran',aqeedah:'fa-scale-balanced',fiqh:'fa-book-open',ethics:'fa-heart',social:'fa-users',thought:'fa-lightbulb'};
+  cats.innerHTML=Object.keys(libNames).map(key=>`<button class="library-category" onclick="openLibCat('${key}')"><span class="category-icon"><i class="fa-solid ${categoryIcons[key]||'fa-book'}"></i></span><span><strong>${libNames[key]}</strong><small>استعراض الكتب</small></span></button>`).join('');
+}
+function renderBooks(filter){
+  const grid=$('libraryGrid'), empty=$('libraryEmpty'), cats=$('libraryCategories'), back=$('libraryBackBtn');
+  if(!grid||!cats||!empty)return;
+  const items=books.filter(b=>b.category===libNames[filter]);
+  $('libTitle').textContent=libNames[filter]||'المكتبة';
+  cats.classList.add('hidden'); grid.classList.remove('hidden'); back?.classList.remove('hidden');
+  if(!items.length){ grid.innerHTML=''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  grid.innerHTML=items.map(b=>{const idx=books.indexOf(b);const cover=b.cover?`<img src="${esc(b.cover)}" class="cover" loading="lazy">`:`<div class="cover-ph"><i class="fa-solid fa-book"></i></div>`;return `<div class="book-card">${cover}<div class="body"><h3>${esc(b.title)}</h3>${b.author?`<div class="author"><i class="fa-solid fa-user-pen"></i>${esc(b.author)}</div>`:''}<p class="desc">${esc(b.description||'')}</p><div class="actions"><button class="btn" onclick="showDownload(${idx})"><i class="fa-solid fa-download"></i>تحميل</button></div></div></div>`;}).join('');
+}
+function openLibCat(cat){ closeDrawer(); showView('library'); renderBooks(cat); }
 function showDownload(i){ const b=books[i]; if(!b) return; if(b.pdf_url) window.open(b.pdf_url,'_blank'); else if(b.word_url) window.open(b.word_url,'_blank'); else alert('⚠️ الملف غير متوفر'); }
 
 function doSearch(q){ q=(q||'').trim().toLowerCase(); const box=$('searchResults'); if(q.length<2){ box.innerHTML=''; return; } const r=[]; articles.forEach((a,i)=>{ if((a.title+a.excerpt+a.body+a.author).toLowerCase().includes(q)) r.push({type:'article',label:'مقال',idx:i,title:a.title,excerpt:a.excerpt}); }); greats.forEach((g,i)=>{ if((g.name+(g.excerpt||'')+(g.body||'')).toLowerCase().includes(q)) r.push({type:'great',label:'عظيم',idx:i,title:g.name,excerpt:g.excerpt||''}); }); books.forEach((b,i)=>{ if((b.title+(b.description||'')+(b.author||'')).toLowerCase().includes(q)) r.push({type:'book',label:'كتاب',idx:i,title:b.title,excerpt:b.description||''}); }); audios.forEach((a,i)=>{ if((a.title+(a.speaker||'')).toLowerCase().includes(q)) r.push({type:'audio',label:'صوتي',idx:i,title:a.title,excerpt:a.description||''}); }); videos.forEach((v,i)=>{ if((v.title+(v.channel||'')).toLowerCase().includes(q)) r.push({type:'video',label:'مرئي',idx:i,title:v.title,excerpt:v.description||''}); }); news.forEach((n,i)=>{ if((n.title+(n.excerpt||'')).toLowerCase().includes(q)) r.push({type:'news',label:'خبر',idx:i,title:n.title,excerpt:n.excerpt||''}); }); fiqh.forEach((f,i)=>{ if((f.question+(f.answer||'')).toLowerCase().includes(q)) r.push({type:'fiqh',label:'فقهي',idx:i,title:f.question,excerpt:f.answer||''}); }); if(!r.length){ box.innerHTML='<p style="color:var(--muted);text-align:center;padding:20px">لا توجد نتائج</p>'; return; } box.innerHTML = r.slice(0,15).map(x=>`<div class="sr-item" onclick="closeSearch();openItem('${x.type}',${x.idx})"><div class="type">${x.label}</div><div class="title">${esc(x.title)}</div><div class="exc">${esc(x.excerpt).slice(0,80)}...</div></div>`).join(''); }
