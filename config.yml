@@ -207,6 +207,54 @@ collections:
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
               - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
 
+  - name: "quran_tafsir"
+    label: "تفسير القرآن"
+    files:
+      - name: "quran-tafsir-data"
+        label: "السور والسلاسل والحلقات التفسيرية"
+        file: "quran-tafsir.json"
+        fields:
+          - label: "السور والسلاسل"
+            name: "series"
+            widget: "list"
+            summary: "{{fields.order}} — {{fields.title}}"
+            fields:
+              - { label: "اسم السورة أو السلسلة", name: "title", widget: "string" }
+              - { label: "وصف مختصر", name: "description", widget: "text", required: false }
+              - { label: "صورة السورة / السلسلة", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
+              - { label: "رقم الترتيب", name: "order", widget: "number", value_type: "int", default: 0 }
+              - label: "حالة النشر"
+                name: "status"
+                widget: "select"
+                options:
+                  - { label: "منشور", value: "published" }
+                  - { label: "مسودة", value: "draft" }
+                default: "published"
+          - label: "الحلقات والدروس"
+            name: "episodes"
+            widget: "list"
+            summary: "{{fields.order}} — {{fields.title}} ({{fields.series}})"
+            fields:
+              - { label: "اسم السورة أو السلسلة", name: "series", widget: "string", hint: "اكتب الاسم كما أُضيف في قائمة السور والسلاسل أعلاه." }
+              - { label: "عنوان الحلقة", name: "title", widget: "string" }
+              - { label: "اسم المفسر أو الشيخ", name: "sheikh", widget: "string", required: false }
+              - { label: "نطاق الآيات", name: "ayah_range", widget: "string", required: false }
+              - { label: "رقم الجزء / الصفحة", name: "part_page", widget: "string", required: false }
+              - { label: "رابط يوتيوب", name: "youtube_url", widget: "string", required: false, hint: "يدعم watch و youtu.be و shorts و embed." }
+              - { label: "رابط فيديو مباشر MP4", name: "video_url", widget: "string", required: false, hint: "ضع رابط ملف MP4 مباشر؛ له الأولوية عند وجوده." }
+              - { label: "الصورة المصغرة", name: "poster", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
+              - { label: "الوصف المختصر", name: "description", widget: "text", required: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
+              - { label: "المدة", name: "duration", widget: "string", required: false, hint: "مثال: 35:20" }
+              - { label: "رقم الترتيب", name: "order", widget: "number", value_type: "int", default: 0 }
+              - label: "حالة النشر"
+                name: "status"
+                widget: "select"
+                options:
+                  - { label: "منشور", value: "published" }
+                  - { label: "مسودة", value: "draft" }
+                default: "published"
+
   - name: "courses"
     label: "الدورات التعليمية"
     files:
