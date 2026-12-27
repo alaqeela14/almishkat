@@ -20,7 +20,8 @@
     .tab-content { display: none; }
     .tab-content.active { display: block; }
     #tab-cms iframe,
-    #tab-fiqh iframe { width: 100%; height: calc(100vh - 65px); border: none; display: block; }
+    #tab-fiqh iframe,
+    #tab-tafsir iframe { width: 100%; height: calc(100vh - 65px); border: none; display: block; }
 
     .comments-wrap { max-width: 900px; margin: 30px auto; padding: 0 15px; }
     .login-card { max-width: 400px; margin: 80px auto; background: white; border-radius: 12px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); border-top: 5px solid #c9a961; }
@@ -55,7 +56,7 @@
       .admin-topbar .brand { font-size: 1rem; }
       .admin-topbar .tabs { width: 100%; order: 3; margin: 0; gap: 6px; }
       .admin-topbar .tab-btn { flex: 1 1 0; min-width: 0; min-height: 40px; font-size: 11px; line-height: 1.35; padding: 7px 4px; }
-      #tab-cms iframe, #tab-fiqh iframe { height: calc(100dvh - 112px); min-height: 560px; }
+      #tab-cms iframe, #tab-fiqh iframe, #tab-tafsir iframe { height: calc(100dvh - 112px); min-height: 560px; }
       .comments-wrap { margin: 16px auto; padding: 0 10px; }
       .login-card { margin: 36px auto; padding: 24px 18px; }
       .filter-tabs { gap: 6px; }
@@ -73,6 +74,7 @@
       <button class="tab-btn active" onclick="switchTab('cms', this)"><i class="fa-solid fa-pen-to-square"></i> إدارة المحتوى</button>
       <button class="tab-btn" onclick="switchTab('comments', this)"><i class="fa-solid fa-comments"></i> التعليقات</button>
       <button class="tab-btn" onclick="switchTab('fiqh', this)"><i class="fa-solid fa-book-open"></i> الأسئلة الفقهية</button>
+      <button class="tab-btn" onclick="switchTab('tafsir', this)"><i class="fa-solid fa-book-quran"></i> تفسير القرآن</button>
     </div>
   </div>
 
@@ -107,6 +109,9 @@
 
   <div class="tab-content" id="tab-fiqh">
     <iframe src="/admin/fiqh.html"></iframe>
+  </div>
+  <div class="tab-content" id="tab-tafsir">
+    <iframe src="/admin/cms.html"></iframe>
   </div>
 
   <script>
