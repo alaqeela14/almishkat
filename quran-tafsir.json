@@ -1,4 +1,82 @@
 {
-  "series": [],
-  "episodes": []
+  "series": [
+    {
+      "title": "سورة الحمد",
+      "description": "سلسلة تفسيرية لسورة الحمد، تتناول مقدمتها وأسماءها وخصائصها وآياتها وخاتمتها.",
+      "order": 1,
+      "status": "published"
+    }
+  ],
+  "episodes": [
+    {
+      "series": "سورة الحمد",
+      "title": "سورة الحمد - (المقدمة)",
+      "youtube_url": "https://youtu.be/rtUb_UU5A8o",
+      "order": 1,
+      "status": "published"
+    },
+    {
+      "series": "سورة الحمد",
+      "title": "(أسماء وخصائص سورة الحمد)",
+      "youtube_url": "https://youtu.be/eOk61-bD6i8",
+      "order": 2,
+      "status": "published"
+    },
+    {
+      "series": "سورة الحمد",
+      "title": "سورة الحمد — الآية 1",
+      "youtube_url": "https://youtu.be/uc6LP5bcuLQ",
+      "order": 3,
+      "status": "published"
+    },
+    {
+      "series": "سورة الحمد",
+      "title": "سورة الحمد — الآية 2",
+      "youtube_url": "https://youtu.be/zcuOKh2Ng4Q",
+      "order": 4,
+      "status": "published"
+    },
+    {
+      "series": "سورة الحمد",
+      "title": "سورة الحمد — الآية 3",
+      "youtube_url": "https://youtu.be/fOwkNivNaFo",
+      "order": 5,
+      "status": "published"
+    },
+    {
+      "series": "سورة الحمد",
+      "title": "سورة الحمد — الآية 4",
+      "youtube_url": "https://youtu.be/8HaHHFie77Q",
+      "order": 6,
+      "status": "published"
+    },
+    {
+      "series": "سورة الحمد",
+      "title": "سورة الحمد — الآية 5",
+      "youtube_url": "https://youtu.be/ynKskfCQNtQ",
+      "order": 7,
+      "status": "published"
+    },
+    {
+      "series": "سورة الحمد",
+      "title": "سورة الحمد — الآية 6",
+      "youtube_url": "https://youtu.be/F5qL8cBrsQc",
+      "order": 8,
+      "status": "published"
+    },
+    {
+      "series": "سورة الحمد",
+      "title": "سورة الحمد — الآية 7",
+      "youtube_url": "https://youtu.be/Y7NzO4LrAMU",
+      "order": 9,
+      "status": "published"
+    },
+    {
+      "series": "سورة الحمد",
+      "title": "سورة الحمد — (الخاتمة)",
+      "youtube_url": "https://youtu.be/c9DWLDqen0A",
+      "order": 10,
+      "status": "published"
+    }
+  ]
 }
