@@ -242,6 +242,7 @@ collections:
               - { label: "رقم الجزء / الصفحة", name: "part_page", widget: "string", required: false }
               - { label: "رابط يوتيوب", name: "youtube_url", widget: "string", required: false, hint: "يدعم watch و youtu.be و shorts و embed." }
               - { label: "رابط فيديو مباشر MP4", name: "video_url", widget: "string", required: false, hint: "ضع رابط ملف MP4 مباشر؛ له الأولوية عند وجوده." }
+              - { label: "ملف فيديو MP4", name: "video_file", widget: "file", required: false, media_folder: "videos", public_folder: "/videos", accept: "video/mp4", hint: "يمكن رفع ملف MP4 بدلاً من وضع رابط مباشر." }
               - { label: "الصورة المصغرة", name: "poster", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "الوصف المختصر", name: "description", widget: "text", required: false }
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
