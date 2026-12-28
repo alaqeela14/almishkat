@@ -63,6 +63,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 /* 3. الترويسة (Header) */
 .header{background:var(--white);border-bottom:1px solid var(--border);padding:14px 0;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(30,58,95,.05)}
 .header .inner{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.daily-ticker.is-hidden{display:none!important}
 .daily-ticker{flex:1 1 0;min-width:0;height:40px;overflow:hidden;position:relative;display:flex;align-items:center;direction:rtl;z-index:1;margin:0;padding:0 10px 0 0}
 .daily-ticker-track{display:flex;flex-direction:row;align-items:center;width:max-content;white-space:nowrap;direction:rtl;margin:0;flex:0 0 auto;animation:dailyTickerMove 34s linear infinite}
 .daily-ticker:hover .daily-ticker-track{animation-play-state:paused}
@@ -1132,6 +1133,8 @@ function richTitle(value){
     if(tag==='SPAN'||tag==='P'){
       const align=(node.style.textAlign||'').toLowerCase();
       if(['right','left','center','justify'].includes(align))out.style.textAlign=align;
+      const fontSize=(node.style.fontSize||'').trim();
+      if(/^(?:[8-9]|[1-6][0-9]|7[0-2])px$/.test(fontSize))out.style.fontSize=fontSize;
     }
     Array.from(node.childNodes).forEach(child=>out.appendChild(clean(child)));
     return out;
@@ -1312,8 +1315,10 @@ async function loadAll(){
 }
 
 function renderDaily(){
-  const track=$('dailyTickerTrack'); if(!track) return;
-  if(!daily || !daily.text){ track.innerHTML=''; return; }
+  const track=$('dailyTickerTrack'), ticker=$('dailyTicker'); if(!track||!ticker) return;
+  const enabled=!daily || daily.ticker_enabled!==false;
+  ticker.classList.toggle('is-hidden',!enabled);
+  if(!enabled || !daily || !daily.text){ track.innerHTML=''; return; }
   const content=esc(String(daily.text).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim());
   const source=esc(daily.source||'منصة مشكاة');
   const copy='<span class="daily-ticker-copy"><span>'+content+'</span><span class="ticker-source">— '+source+'</span></span>';
