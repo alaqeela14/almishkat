@@ -63,6 +63,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 /* 3. الترويسة (Header) */
 .header{background:var(--white);border-bottom:1px solid var(--border);padding:14px 0;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(30,58,95,.05)}
 .header .inner{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.daily-ticker{flex:1;min-width:0;height:40px;overflow:hidden;position:relative;display:flex;align-items:center;direction:ltr;z-index:1;margin-inline-end:-12px;padding-inline-start:12px}
+.daily-ticker-track{display:flex;align-items:center;width:max-content;white-space:nowrap;animation:dailyTickerMove 34s linear infinite}
+.daily-ticker:hover .daily-ticker-track{animation-play-state:paused}
+.daily-ticker-copy{display:inline-flex;align-items:center;gap:12px;padding-inline-end:64px;font-family:var(--font-serif);font-size:.98rem;font-weight:700;color:var(--navy);direction:rtl}
+.daily-ticker-copy .ticker-source{font-family:var(--font-sans);font-size:.72rem;color:var(--gold);font-weight:700}
+@keyframes dailyTickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .header .brand{display:none!important}
 .header-actions{margin-inline-start:auto}
 .brand{display:flex;align-items:center;gap:12px;cursor:pointer}
@@ -73,7 +79,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 .brand-text .tag{font-size:.72rem;color:var(--muted);font-weight:500;letter-spacing:1px;margin-top:2px}
 
 /* الأيقونات في رأس الموقع */
-.header-actions{display:flex;gap:6px;align-items:center}
+.header-actions{display:flex;gap:6px;align-items:center;position:relative;z-index:3;flex-shrink:0}
+@media(max-width:768px){.header .inner{padding:0 12px;gap:4px}.daily-ticker{height:40px;margin-inline-end:-8px;padding-inline-start:8px}.daily-ticker-copy{font-size:.83rem;gap:8px;padding-inline-end:48px}.daily-ticker-copy .ticker-source{font-size:.65rem}}
+@media(max-width:420px){.daily-ticker-copy{font-size:.76rem}.header-actions{gap:4px}.icon-btn{width:38px;height:38px}}
 .icon-btn{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--navy);font-size:1rem;border:1px solid var(--border);transition:.3s;background:var(--white);cursor:pointer;position:relative}
 .icon-btn:hover{background:var(--navy);color:var(--white);border-color:var(--navy)}
 .icon-btn.notify{color:var(--gold);border-color:var(--gold);background:var(--gold-light)}
@@ -317,7 +325,7 @@ body.dark .library-category small{color:#aebbd0}
 .news-item .date{font-size:.8rem;color:var(--muted);margin-bottom:12px;font-family:var(--font-sans)}
 .news-item .date i{color:var(--gold);margin-left:5px}
 .news-item .exc{color:var(--muted);font-size:.95rem;line-height:1.9;margin-bottom:16px;font-family:var(--font-serif)}
-.news-item .more{background:var(--navy);color:var(--white);padding:9px 20px;border-radius:4px;font-weight:700;font-size:.82rem;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:var(--font-sans);letter-spacing:.3px;transition:.3s}
+.news-item .more{background:var(--navy);color:var(--white);padding:13px 32px;border-radius:4px;font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:var(--font-sans);letter-spacing:.5px;transition:.3s}
 .news-item .more:hover{background:var(--gold)}
 
 /* نور الأسبوع */
@@ -338,11 +346,16 @@ body.dark .library-category small{color:#aebbd0}
 .week-card .actions button:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(30,58,95,.15)}
 
 .weekly-days-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:24px}
+.duas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:18px 0 24px}
+.dua-card{background:var(--white);border:1px solid var(--border);border-right:4px solid var(--gold);border-radius:6px;padding:20px;cursor:pointer;transition:.25s}
+.dua-card:hover{border-color:var(--gold);box-shadow:0 8px 22px rgba(30,58,95,.09);transform:translateY(-2px)}
+.dua-card h3{font-family:var(--font-serif);font-size:1.18rem;color:var(--navy);line-height:1.5;margin-bottom:8px}
+.dua-card .kind{font-size:.76rem;color:var(--gold);font-weight:700}
 .weekly-day-card{background:var(--white);border:1px solid var(--border);border-top:3px solid var(--gold);border-radius:6px;padding:18px 14px;text-align:center;cursor:pointer;transition:.3s;display:flex;flex-direction:column;align-items:center;gap:8px}
 .weekly-day-card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 10px 24px rgba(30,58,95,.12)}
 .weekly-day-card i{font-size:1.6rem;color:var(--gold)}
 .weekly-day-card h3{font-family:var(--font-serif);color:var(--navy);font-size:1.15rem;font-weight:700}
-.weekly-day-card span{font-size:.75rem;color:var(--muted);background:var(--gold-light);padding:2px 10px;border-radius:20px;font-weight:700}
+.weekly-day-card span{display:none!important}
 .weekly-items-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:24px}
 .weekly-item-card{background:var(--white);border:1px solid var(--border);border-right:4px solid var(--gold);border-radius:5px;padding:18px 20px;cursor:pointer;transition:.3s;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .weekly-item-card:hover{border-color:var(--gold);box-shadow:0 8px 20px rgba(30,58,95,.1);transform:translateY(-2px)}
@@ -692,6 +705,7 @@ main.container{padding-bottom:8px!important}
 <!-- 3. الترويسة (Header) -->
 <header class="header" id="siteHeader">
   <div class="inner">
+    <div class="daily-ticker" id="dailyTicker" aria-label="آية أو حديث اليوم"><div class="daily-ticker-track" id="dailyTickerTrack"></div></div>
     <div class="brand" onclick="showView('home')">
       <div class="brand-icon"><i class="fa-solid fa-lightbulb"></i></div>
       <div class="brand-text">
@@ -712,7 +726,7 @@ main.container{padding-bottom:8px!important}
 <nav class="navbar">
   <div class="inner">
     <a class="active" data-view="home" onclick="showView('home')">الرئيسية</a>
-    <a data-view="tafsir" onclick="showView('tafsir')"><i class="fa-solid fa-book-quran"></i> تفسير القرآن</a>
+    <a data-view="tafsir" onclick="showView('tafsir')">تفسير القرآن</a>
     <a data-view="greats" onclick="showView('greats')">عظماؤنا</a>
     <a data-view="fiqh" onclick="showView('fiqh')">مسائل فقهية</a>
     <a data-view="courses" onclick="showView('courses')">دورات تعليمية</a>
@@ -721,6 +735,7 @@ main.container{padding-bottom:8px!important}
     <a data-view="audios" onclick="showView('audios')">الصوتيات</a>
     <a data-view="news" onclick="showView('news')">الأخبار</a>
     <a data-view="articles" onclick="showView('articles')">رؤى ومقالات</a>
+    <a data-view="duas" onclick="showView('duas')">أدعية وزيارات</a>
   </div>
 </nav>
 
@@ -736,11 +751,6 @@ main.container{padding-bottom:8px!important}
 
   <!-- الرئيسية -->
   <section class="view active" id="view-home">
-    <div class="daily" id="dailyBox">
-      <span class="type" id="dailyType">آية</span>
-      <div class="text" id="dailyText">﴿بسم الله الرحمن الرحيم﴾</div>
-      <div class="source" id="dailySource"><i class="fa-solid fa-bookmark"></i> منصة مشكاة</div>
-    </div>
     <div class="section-title"><i class="fa-solid fa-clock-rotate-left"></i><h2>أحدث الإضافات</h2></div>
     <!-- شريط التصفية السريع -->
     <div class="home-filters" id="homeFilters">
@@ -849,6 +859,13 @@ main.container{padding-bottom:8px!important}
       <button class="tab" data-courses="about">عن الدورات</button>
     </div>
     <div id="coursesContent"></div>
+  </section>
+
+  <!-- أدعية وزيارات -->
+  <section class="view" id="view-duas">
+    <div class="page-head"><h1>أدعية وزيارات</h1><div class="subtitle">نصوص الأدعية والزيارات المأثورة</div></div>
+    <div id="duasGrid" class="duas-grid"></div>
+    <div class="empty hidden" id="duasEmpty"><i class="fa-solid fa-hands-praying"></i><h3>لا توجد أدعية أو زيارات حالياً</h3></div>
   </section>
 
   <!-- نور الأسبوع -->
@@ -990,10 +1007,11 @@ main.container{padding-bottom:8px!important}
   </div>
   <ul>
     <li><a onclick="showView('home')"><span><i class="fa-solid fa-house"></i>الرئيسية</span></a></li>
-    <li><a onclick="showView('tafsir')"><span><i class="fa-solid fa-book-quran"></i>تفسير القرآن</span></a></li>
+    <li><a onclick="showView('tafsir')"><span>تفسير القرآن</span></a></li>
     <li><a onclick="showView('weekly')"><span><i class="fa-solid fa-hands-praying"></i>نور الأسبوع</span></a></li>
     <li><a onclick="showView('fiqh')"><span><i class="fa-solid fa-scale-balanced"></i>مسائل فقهية</span></a></li>
     <li><a onclick="showView('articles')"><span><i class="fa-solid fa-lightbulb"></i>رؤى ومقالات</span></a></li>
+    <li><a onclick="showView('duas')"><span><i class="fa-solid fa-hands-praying"></i>أدعية وزيارات</span></a></li>
     <li><a onclick="showView('library')"><span><i class="fa-solid fa-book"></i>المكتبة</span></a></li>
     <li><a onclick="showView('videos')"><span><i class="fa-solid fa-video"></i>المرئيات</span></a></li>
     <li><a onclick="showView('audios')"><span><i class="fa-solid fa-headphones"></i>الصوتيات</span></a></li>
@@ -1018,7 +1036,7 @@ OneSignalDeferred.push(async function(OneSignal){ try{ await OneSignal.init({app
 const $ = id => document.getElementById(id);
 const esc = s => String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-let articles=[],books=[],audios=[],videos=[],news=[],daily=null,fiqh=[],weekly=[],greats=[],courses=[],tafsirData={series:[],episodes:[]};
+let articles=[],books=[],audios=[],videos=[],news=[],daily=null,fiqh=[],weekly=[],greats=[],courses=[],duasVisits=[],tafsirData={series:[],episodes:[]};
 let tafsirSeriesIndex=-1;
 let videosState='all',currentSeries='',newsFilter='all',fiqhFilter='all',greatsFilter='all',audioSeries='all',coursesTab='lessons',homeFilter='all',articlesFilter='all';
 let fiqhSearchQuery='';
@@ -1069,6 +1087,7 @@ function showView(id, push=true){
   if(id==='fiqh'){ fiqhSearchQuery=''; if($('fiqhSearchInput')) $('fiqhSearchInput').value=''; if($('fiqhSearchClear')) $('fiqhSearchClear').classList.add('hidden'); renderFiqh(); }
   if(id==='courses') renderCourses();
   if(id==='weekly'){ weeklyView='days'; weeklyDay=''; weeklyItemIdx=-1; renderWeekly(); }
+  if(id==='duas') renderDuas();
   if(id==='videos'){ videosState='all'; updateVTabs(); renderVideosPage(); }
   if(id==='audios'){ buildAudioTabs(); renderAudios(); }
   if(id==='news'){ newsFilter='all'; document.querySelectorAll('#newsTabs .tab').forEach((b,i)=>b.classList.toggle('active',i===0)); renderNews(); }
@@ -1121,9 +1140,9 @@ function extractYT(input){ if(!input) return ''; const s=String(input).trim(); i
 // التحميل المتوازي لتسريع الموقع
 async function loadAll(){
   window.__mishkatUsingBackup=false;
-  articles=[]; books=[]; audios=[]; videos=[]; news=[]; daily=null; fiqh=[]; weekly=[]; greats=[]; courses=[]; tafsirData={series:[],episodes:[]};
+  articles=[]; books=[]; audios=[]; videos=[]; news=[]; daily=null; fiqh=[]; weekly=[]; greats=[]; courses=[]; duasVisits=[]; tafsirData={series:[],episodes:[]};
   try {
-    const [      d, fq, apiFq, w, g, c, b, a, v, n, tafsir, ...articleResults
+    const [      d, fq, apiFq, w, g, c, b, a, v, n, tafsir, dv, ...articleResults
     ] = await Promise.all([
       fetchJSON('daily.json'),
       fetchJSON('fiqh-qa.json'),
@@ -1136,6 +1155,7 @@ async function loadAll(){
       fetchJSON('videos.json'),
       fetchJSON('news.json'),
       fetchJSON('quran-tafsir.json'),
+      fetchJSON('duas-visits.json'),
       ...ARTICLE_FILES.map(f => fetchJSON(f.file))
     ]);
 
@@ -1157,6 +1177,7 @@ async function loadAll(){
     if(v && v.items) videos = v.items;
     if(n && n.items) news = n.items;
     if(tafsir && typeof tafsir==='object') tafsirData={series:Array.isArray(tafsir.series)?tafsir.series:[],episodes:Array.isArray(tafsir.episodes)?tafsir.episodes:[]};
+    if(dv && Array.isArray(dv.items)) duasVisits=dv.items;
 
     ARTICLE_FILES.forEach((fObj, index) => {
       const data = articleResults[index];
@@ -1185,11 +1206,12 @@ async function loadAll(){
 }
 
 function renderDaily(){
-  const box=$('dailyBox'); if(!box) return;
-  if(!daily || !daily.text){ box.style.display='none'; return; }
-  box.style.display='block';
-  $('dailyText').textContent = daily.text || '';
-  $('dailySource').innerHTML = '<i class="fa-solid fa-bookmark"></i> ' + (daily.source || 'منصة مشكاة');
+  const track=$('dailyTickerTrack'); if(!track) return;
+  if(!daily || !daily.text){ track.innerHTML=''; return; }
+  const content=esc(String(daily.text).replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim());
+  const source=esc(daily.source||'منصة مشكاة');
+  const copy='<span class="daily-ticker-copy"><span>'+content+'</span><span class="ticker-source">— '+source+'</span></span>';
+  track.innerHTML=copy+copy;
 }
 
 function timeAgo(d){
@@ -1424,7 +1446,7 @@ async function shareQA(i){ const q=fiqh[i]; if(!q) return; const t='❓ '+q.ques
 function renderCourses(){
   const area=$('coursesContent'); if(!area) return;
   if(coursesTab==='lessons'){
-    if(!courses.length){ area.innerHTML='<div class="empty"><i class="fa-solid fa-graduation-cap"></i><h3>لا توجد دورات حالياً</h3></div>'; return; }
+    if(!courses.length){ area.innerHTML='<div class="empty"><i class="fa-solid fa-screwdriver-wrench"></i><h3>تحت الصيانة</h3></div>'; return; }
     const sl={open:'التسجيل مفتوح',closed:'مغلق',coming:'قريباً'}, sc={open:'var(--green)',closed:'var(--red)',coming:'#d97706'};
     area.innerHTML = `<div class="grid">${courses.map(c=>`<div class="card" style="cursor:default;padding:20px"><span style="background:${sc[c.status]||'#d97706'};color:#fff;padding:4px 14px;border-radius:3px;font-size:.72rem;font-weight:800;align-self:flex-start;display:inline-block">${sl[c.status]||'قريباً'}</span><h3 class="card-title" style="margin-top:10px">${esc(c.title||'')}</h3>${c.instructor?`<p style="color:var(--muted);font-size:.9rem"><i class="fa-solid fa-user-tie" style="color:var(--gold)"></i> ${esc(c.instructor)}</p>`:''}${c.age_group?`<p style="color:var(--muted);font-size:.9rem"><i class="fa-solid fa-users" style="color:var(--gold)"></i> ${esc(c.age_group)}</p>`:''}${c.description&&!excerptIsRedundant(c.title,c.description)?`<p class="card-excerpt">${esc(c.description)}</p>`:''}</div>`).join('')}</div>`;
   } else if(coursesTab==='register'){
@@ -1507,7 +1529,7 @@ function renderWeekly(){
       groups[d].push({w,i});
     });
     const activeDays=[...WEEK_DAYS.filter(d=>groups[d].length), ...Object.keys(groups).filter(d=>!WEEK_DAYS.includes(d)&&groups[d].length)];
-    list.innerHTML=`<div class="weekly-days-grid">${activeDays.map(d=>`<div class="weekly-day-card" onclick="weeklyGoItems('${esc(d)}')"><i class="fa-solid fa-calendar-day"></i><h3>${d.startsWith('أدعية')?esc(d):'يوم '+esc(d)}</h3><span>${groups[d].length} ${groups[d].length===1?'عنوان':'عناوين'}</span></div>`).join('')}</div>`;
+    list.innerHTML=`<div class="weekly-days-grid">${activeDays.map(d=>`<div class="weekly-day-card" onclick="weeklyGoItems('${esc(d)}')"><i class="fa-solid fa-calendar-day"></i><h3>${d.startsWith('أدعية')?esc(d):'يوم '+esc(d)}</h3></div>`).join('')}</div>`;
   } else if(weeklyView==='items'){
     const items=weekly.map((w,i)=>({w,i})).filter(o=>detectWeeklyDay(o.w)===weeklyDay);
     list.innerHTML=`<div class="weekly-items-list">${items.map(o=>`<div class="weekly-item-card" onclick="weeklyOpenItem(${o.i})"><div><h3>${esc(weeklyTitle(o.w))}</h3><div class="tag">${esc(o.w.type||'دعاء وزيارة')}</div></div><i class="fa-solid fa-chevron-left arrow"></i></div>`).join('')}</div>`;
@@ -1607,6 +1629,22 @@ function playVideo(idx){
 function buildAudioTabs(){ const tabs=$('audiosTabs'); if(!tabs) return; const series=[...new Set(audios.map(a=>a.series).filter(Boolean))]; if(!series.length){ tabs.innerHTML=''; tabs.style.display='none'; return; } tabs.style.display='flex'; tabs.innerHTML = `<button class="tab ${audioSeries==='all'?'active':''}" data-audio="all">كل الصوتيات</button>` + series.map(s=>`<button class="tab ${audioSeries===s?'active':''}" data-audio="${esc(s)}">${esc(s)}</button>`).join(''); tabs.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ audioSeries=b.dataset.audio; buildAudioTabs(); renderAudios(); })); }
 
 function renderAudios(){ const list=$('audiosList'), empty=$('audiosEmpty'); if(!list) return; let items=audios; if(audioSeries!=='all') items=audios.filter(a=>a.series===audioSeries); if(!items.length){ list.innerHTML=''; empty.classList.remove('hidden'); return; } empty.classList.add('hidden'); list.innerHTML = items.map(a=>{ const src='/audios/'+a.file; return `<div class="audio-card">${a.series?`<span class="card-cat">${esc(a.series)}</span>`:''}<h3>${esc(a.title)}</h3><div class="meta">${a.speaker?`<span><i class="fa-solid fa-microphone"></i>${esc(a.speaker)}</span>`:''}${a.date?`<span><i class="fa-regular fa-calendar"></i>${esc(a.date)}</span>`:''}</div><audio controls preload="none"><source src="${src}" type="audio/mpeg"></audio></div>`; }).join(''); }
+
+function renderDuas(){
+  const grid=$('duasGrid'), empty=$('duasEmpty'); if(!grid||!empty)return;
+  if(!duasVisits.length){grid.innerHTML='';empty.classList.remove('hidden');return;}
+  empty.classList.add('hidden');
+  grid.innerHTML=duasVisits.map((item,i)=>'<article class="dua-card" onclick="openDua('+i+')"><h3>'+esc(item.title||'')+'</h3><span class="kind">'+esc(item.type||'دعاء أو زيارة')+'</span></article>').join('');
+}
+function openDua(index){
+  const item=duasVisits[index]; if(!item)return;
+  const body=item.body||item.text||'';
+  $('articleBody').innerHTML='<span class="cat">'+esc(item.type||'دعاء وزيارة')+'</span><h1>'+esc(item.title||'')+'</h1><div class="content">'+renderMarkdown(body)+'</div>';
+  formatRenderedContent($('articleBody'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $('view-article').classList.add('active');
+  window.history.pushState({view:'article'},'','#duas'); currentView='article'; window.scrollTo({top:0,behavior:'smooth'});
+}
 
 function renderNews(){ const list=$('newsList'), empty=$('newsEmpty'); if(!list) return; let items=news; if(newsFilter==='urgent') items=news.filter(n=>n.urgent===true); else if(newsFilter==='normal') items=news.filter(n=>!n.urgent); if(!items.length){ list.innerHTML=''; empty.classList.remove('hidden'); return; } empty.classList.add('hidden'); list.innerHTML = items.map(n=>{ const idx=news.indexOf(n); return `<div class="news-item ${n.urgent?'urgent':''}">${n.urgent?`<div class="badges"><span class="badge urgent">عاجل</span></div>`:''}<h3>${esc(n.title)}</h3><div class="date"><i class="fa-regular fa-calendar"></i>${esc(n.date||'')}</div>${n.excerpt&&!excerptIsRedundant(n.title,n.excerpt)?`<p class="exc">${esc(n.excerpt)}</p>`:''}<button class="more" onclick="openNews(${idx})">اقرأ المزيد <i class="fa-solid fa-arrow-left"></i></button></div>`; }).join(''); }
 
@@ -1714,14 +1752,11 @@ document.addEventListener('DOMContentLoaded', async ()=>{
 
   function updateClock(){
     const n=new Date(); const d=String(n.getDate()).padStart(2,'0'), m=String(n.getMonth()+1).padStart(2,'0'), y=n.getFullYear();
-    $('gregorianDate').textContent = `${d}/${m}/${y}`;
-    const hijriDateObj = new Date(n.getTime() - 86400000);
+    $('gregorianDate').textContent = `${d}/${m}/${y}م`;
     try {
       $('hijriDate').textContent = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      }).format(hijriDateObj);
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      }).format(n);
     } catch(e) {}
     let h=n.getHours(); const p = h>=12?'م':'ص'; h = h%12||12;
     $('liveClock').textContent = `${h}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
@@ -1733,7 +1768,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
 
   // استعادة القسم المفتوح عند تحديث الصفحة أو فتح رابط القسم مباشرة
   const requestedView = decodeURIComponent((window.location.hash || '').replace(/^#/, ''));
-  const restorableViews = ['home','tafsir','articles','greats','fiqh','courses','weekly','videos','audios','news','library','family','about','contact','competitions'];
+  const restorableViews = ['home','tafsir','articles','greats','fiqh','courses','weekly','duas','videos','audios','news','library','family','about','contact','competitions'];
   const initialView = restorableViews.includes(requestedView) ? requestedView : 'home';
   showView(initialView, false);
   window.history.replaceState({view:initialView}, '', initialView === 'home' ? location.pathname : '#' + initialView);
