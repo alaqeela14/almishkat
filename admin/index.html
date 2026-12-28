@@ -64,21 +64,21 @@
       .comment-card { padding: 14px; }
       .comment-card .actions button { min-height: 36px; padding: 8px 11px; }
     }
-  </style>
+  .admin-home{max-width:1100px;margin:24px auto;padding:16px}.admin-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.admin-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px}.admin-card h2{font-size:17px;color:#1a2b4a;margin:0 0 14px}.admin-card a,.admin-card button{display:inline-block;background:#1a2b4a;color:#fff;padding:9px 14px;border:0;border-radius:8px;text-decoration:none;font-weight:700}@media(max-width:700px){.admin-cards{grid-template-columns:1fr}}</style>
 </head>
 <body>
 
   <div class="admin-topbar">
     <div class="brand"><i class="fa-solid fa-lightbulb"></i> مشكاة</div>
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('cms', this)"><i class="fa-solid fa-pen-to-square"></i> إدارة المحتوى</button>
+      <button class="tab-btn active" onclick="switchTab('home', this)">الرئيسية</button><button class="tab-btn" onclick="switchTab('cms', this)"><i class="fa-solid fa-pen-to-square"></i> إدارة المحتوى</button>
       <button class="tab-btn" onclick="switchTab('comments', this)"><i class="fa-solid fa-comments"></i> التعليقات</button>
       <button class="tab-btn" onclick="switchTab('fiqh', this)"><i class="fa-solid fa-book-open"></i> الأسئلة الفقهية</button>
       <button class="tab-btn" onclick="switchTab('tafsir', this)"><i class="fa-solid fa-book-quran"></i> تفسير القرآن</button>
     </div>
   </div>
 
-  <div class="tab-content active" id="tab-cms">
+  <section class="tab-content active" id="tab-home"><main class="admin-home"><h1>الرئيسية — لوحة التحكم</h1><p>اختر القسم الذي تريد إدارته.</p><p><a href="/" target="_blank" rel="noopener">معاينة الموقع</a></p><div class="admin-cards"><article class="admin-card"><h2>تفسير القرآن</h2><a href="/admin/cms.html">إضافة / عرض</a></article><article class="admin-card"><h2>أدعية وزيارات (نور الأسبوع)</h2><a href="/admin/cms.html">إضافة / عرض</a></article><article class="admin-card"><h2>مسائل فقهية</h2><a href="/admin/fiqh.html">إضافة / عرض</a></article><article class="admin-card"><h2>رؤى ومقالات</h2><a href="/admin/cms.html">إضافة / عرض</a></article><article class="admin-card"><h2>أهل البيت (عليهم السلام)</h2><a href="/admin/cms.html">إضافة / عرض</a></article><article class="admin-card"><h2>عظماؤنا</h2><a href="/admin/cms.html">إضافة / عرض</a></article><article class="admin-card"><h2>الأخبار</h2><a href="/admin/cms.html">إضافة / عرض</a></article><article class="admin-card"><h2>المحتوى اليومي (آية / حديث)</h2><a href="/admin/cms.html">إضافة / عرض</a></article><article class="admin-card"><h2>التعليقات</h2><button onclick="switchTab('comments',document.querySelector('.admin-topbar .tab-btn:nth-child(2)'))">عرض</button></article><article class="admin-card"><h2>الأسئلة الواردة</h2><a href="/admin/fiqh.html">عرض المسائل</a></article><article class="admin-card"><h2>المكتبة</h2><a href="/admin/cms.html">إضافة / عرض</a></article><article class="admin-card"><h2>المرئيات والصوتيات والدورات</h2><a href="/admin/cms.html">إضافة / عرض</a></article></div></main></section><div class="tab-content" id="tab-cms">
     <iframe src="/admin/cms.html"></iframe>
   </div>
 
