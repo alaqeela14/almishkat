@@ -1355,6 +1355,14 @@ function restoreDeepRoute(){
   const allowed=['home','tafsir','articles','greats','fiqh','courses','weekly','duas','videos','audios','news','library','family','about','contact','competitions'];
   const view=allowed.includes(raw)?raw:'home';showView(view,false);
   if(view==='weekly'){weeklyView='days';weeklyDay='';weeklyItemIdx=-1;renderWeekly();}
+  else if(view==='videos'){videosState='all';currentSeries='';updateVTabs();renderVideosPage();}
+  else if(view==='audios'){audioSeries='all';buildAudioTabs();renderAudios();}
+  else if(view==='library')renderLibraryCategories();
+  else if(view==='fiqh')renderFiqh();
+  else if(view==='news')renderNews();
+  else if(view==='greats')renderGreats();
+  else if(view==='articles')renderArticlesView(articlesFilter||'all');
+  else if(view==='tafsir'){tafsirSeriesIndex=-1;renderTafsir();}
   return;
  }
  const parts=raw.split('/'),type=parts[0],id=parts[parts.length-1];let idx=-1;
