@@ -63,6 +63,22 @@ collections:
               - { label: "النص الكامل", name: "body", widget: "richtext" }
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
 
+  - name: "duas_visits"
+    label: "أدعية وزيارات"
+    files:
+      - name: "duas-visits-list"
+        label: "قائمة الأدعية والزيارات"
+        file: "duas-visits.json"
+        fields:
+          - label: "الأدعية والزيارات"
+            name: "items"
+            widget: "list"
+            add_to_top: true
+            summary: "{{fields.title}} — {{fields.type}}"
+            fields:
+              - { label: "النوع", name: "type", widget: "select", options: ["دعاء", "زيارة", "مناجاة", "أخرى"], default: "دعاء" }
+              - { label: "العنوان", name: "title", widget: "string" }
+              - { label: "النص الكامل", name: "body", widget: "richtext" }
   - name: "greats"
     label: "عظماؤنا"
     files:
