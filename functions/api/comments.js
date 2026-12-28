@@ -20,10 +20,10 @@ export async function onRequest(context) {
             const body = await request.json();
             const { post_slug, author, body: text } = body;
             if (!post_slug || !author || !text) return json({ error: 'missing fields' }, 400);
-            if (text.length > 2000 || author.length > 60) return json({ error: 'too long' }, 400);
+            if (String(author).trim().length > 60 || String(text).trim().length > 500) return json({ error: 'too long' }, 400);
             await env.DB.prepare(
                 "INSERT INTO comments (post_slug, author, body, status) VALUES (?, ?, ?, 'pending')"
-            ).bind(post_slug, author, text).run();
+            ).bind(String(post_slug).trim(), String(author).trim(), String(text).trim().replace(/<\\/?[a-z][^>]*>/gi, '')).run();
             return json({ message: 'ok' }, 201);
         } catch (e) {
             return json({ error: e.message }, 500);
