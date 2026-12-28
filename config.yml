@@ -13,10 +13,6 @@ field_defaults:
     format: html
     buttons: [bold, italic, underline, strikethrough, link, heading-two, heading-three, bulleted-list, numbered-list, quote, align]
     editor_components: [code-block, image, hr, footnote, font-size]
-    toolbar_menus:
-      - label: "حجم الخط"
-        icon: format_size
-        items: [font-size]
     modes: [rich_text, raw]
 
 collections:
