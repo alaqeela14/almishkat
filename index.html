@@ -416,27 +416,53 @@ body.dark .weekly-day-card h3,body.dark .weekly-item-card h3,body.dark .weekly-b
 .sr-item .exc{color:var(--muted);font-size:.82rem;line-height:1.7}
 
 /* تعليقات مقالات رؤى ومقالات */
-.article-comments{margin-top:30px;padding:22px;border:1px solid var(--border);border-top:3px solid var(--gold);border-radius:7px;background:var(--white)}
-.article-comments h2{font-family:var(--font-serif);font-size:1.25rem;color:var(--navy);margin:0 0 8px}
-.article-comments .comments-intro{color:var(--muted);font-size:.88rem;margin-bottom:16px}
-.comments-list{display:grid;gap:12px;margin:16px 0}
-.comment-item{padding:13px 15px;background:var(--cream);border:1px solid var(--border);border-radius:6px}
-.comment-item strong{display:block;color:var(--navy);margin-bottom:5px}
-.comment-item p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
-.comment-date{display:block;color:var(--muted);font-size:.75rem;margin-top:7px}
-.comments-empty{padding:16px;text-align:center;color:var(--muted);background:var(--cream);border-radius:5px}
-.comment-form{display:grid;gap:10px;margin-top:18px}
-.comment-form input,.comment-form textarea{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:5px;background:var(--white);color:var(--ink);font:inherit;outline:none}
-.comment-form textarea{min-height:110px;resize:vertical}
+.article-comments{margin-top:24px;padding:16px;border:1px solid var(--border);border-top:3px solid var(--gold);border-radius:7px;background:var(--white);font-family:var(--font-sans)}
+.article-comments .comments-heading{display:flex;align-items:center;gap:8px;margin:0 0 5px;color:var(--navy)}
+.article-comments .comments-heading h2{font-family:var(--font-serif);font-size:1.12rem;margin:0;color:inherit}
+.article-comments .comments-count{font-size:.78rem;color:var(--gold);font-weight:700}
+.article-comments .comments-intro{color:var(--muted);font-size:.78rem;margin:0 0 12px}
+.comments-list{display:grid;margin:10px 0 14px}
+.comment-item{display:flex;gap:10px;padding:11px 2px;background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;min-width:0}
+.comment-item:last-child{border-bottom:0}
+.comment-avatar{width:34px;height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--navy);color:var(--gold);font-family:var(--font-sans);font-size:.95rem;font-weight:800}
+.comment-content{min-width:0;flex:1}
+.comment-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.comment-item strong{display:block;color:var(--navy);font-family:var(--font-sans);font-size:.88rem;font-weight:800}
+.comment-date{display:block;color:var(--muted);font-size:.68rem;margin-top:2px}
+.comment-item p{margin:6px 0 0;color:var(--ink);font-family:var(--font-serif);font-size:.94rem;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:1.75}
+.comments-empty{padding:13px 10px;text-align:center;color:var(--muted);background:var(--cream);border-radius:5px;font-size:.82rem}
+.comment-form{display:grid;gap:8px;margin-top:12px}
+.comment-form input,.comment-form textarea{box-sizing:border-box;width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:5px;background:var(--white);color:var(--ink);font:inherit;font-size:.86rem;outline:none}
+.comment-form input{height:39px}
+.comment-form textarea{min-height:82px;max-height:120px;resize:vertical;line-height:1.6}
 .comment-form input:focus,.comment-form textarea:focus{border-color:var(--gold)}
-.comment-form button{justify-self:start;padding:10px 18px;border:0;border-radius:5px;background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
-.comment-form button:disabled{opacity:.6;cursor:wait}
-.comment-status{font-size:.85rem;color:var(--muted);min-height:1.4em}
+.comment-form-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:.7rem}
+.comment-form button{justify-self:start;padding:9px 16px;border:1px solid var(--gold);border-radius:5px;background:var(--navy);color:#fff;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;transition:.2s}
+.comment-form button:hover:not(:disabled){background:#24456e}
+.comment-form button:disabled{opacity:.55;cursor:wait}
+.comment-status{font-size:.76rem;color:var(--muted);min-height:1.2em}
 body.dark .article-comments{background:#152437;border-color:#2a3a52}
-body.dark .article-comments h2,body.dark .comment-item strong{color:#f5f0e1}
-body.dark .comment-item,body.dark .comments-empty{background:#0d1a2b;border-color:#2a3a52}
+body.dark .article-comments .comments-heading,body.dark .comment-item strong{color:#f5f0e1}
+body.dark .comment-item{border-color:#2a3a52}
+body.dark .comment-item p{color:#d5dce6}
+body.dark .comment-avatar{background:#0d1a2b;color:#e6c875;border:1px solid #80651e}
+body.dark .comments-empty{background:#0d1a2b;color:#9ca8bb}
 body.dark .comment-form input,body.dark .comment-form textarea{background:#0d1a2b;color:#e0e6ed;border-color:#2a3a52}
-@media(max-width:768px){.article-comments{padding:15px;margin-top:22px}.comment-form button{width:100%}}
+@media(max-width:768px){
+ .article-comments{padding:11px 12px;margin-top:16px;border-radius:6px}
+ .article-comments .comments-heading h2{font-size:1.02rem}
+ .article-comments .comments-intro{font-size:.72rem;margin-bottom:8px}
+ .comments-list{margin:7px 0 10px}
+ .comment-item{gap:8px;padding:9px 0}
+ .comment-avatar{width:30px;height:30px;flex-basis:30px;font-size:.84rem}
+ .comment-item strong{font-size:.82rem}
+ .comment-date{font-size:.64rem}
+ .comment-item p{font-size:.87rem;line-height:1.65;margin-top:4px}
+ .comment-form{gap:7px;margin-top:9px}
+ .comment-form input{height:36px}
+ .comment-form textarea{min-height:72px;max-height:104px}
+ .comment-form button{width:100%;padding:8px 12px}
+}
 
 /* الفوتر */
 footer{background:var(--navy-dark);color:#c4cfe0;padding:44px 0 0;margin-top:60px;border-top:4px solid var(--gold)}
@@ -1561,7 +1587,7 @@ function openArticle(idx, fromRoute=false){
   const body = a.body ? renderMarkdown(a.body) : `<p>${esc(a.excerpt||'')}</p>`;
   const commentsEnabled=a.cat!=='ahlulbayt';
   currentCommentSlug=commentsEnabled?deepId(a,'article'):'';
-  const commentsBlock=commentsEnabled?'<section class="article-comments" id="articleComments"><h2><i class="fa-regular fa-comments"></i> التعليقات</h2><p class="comments-intro">شارك برأيك حول هذا المقال. ستظهر التعليقات بعد مراجعتها واعتمادها.</p><div id="articleCommentsList" class="comments-list"><div class="comments-empty">جارٍ تحميل التعليقات...</div></div><form class="comment-form" onsubmit="submitArticleComment(event)"><input id="commentAuthor" name="author" type="text" maxlength="60" placeholder="اسمك" required autocomplete="name"><textarea id="commentBody" name="body" maxlength="2000" placeholder="اكتب تعليقك هنا..." required></textarea><button id="commentSubmit" type="submit"><i class="fa-regular fa-paper-plane"></i> إرسال التعليق</button><div id="commentStatus" class="comment-status" role="status" aria-live="polite"></div></form></section>':'';
+  const commentsBlock=commentsEnabled?'<section class="article-comments" id="articleComments"><div class="comments-heading"><i class="fa-regular fa-comments"></i><h2>التعليقات</h2><span id="commentsCount" class="comments-count">(0)</span></div><p class="comments-intro">شارك برأيك. سيظهر تعليقك بعد مراجعة الإدارة.</p><div id="articleCommentsList" class="comments-list"><div class="comments-empty">جارٍ تحميل التعليقات...</div></div><form class="comment-form" onsubmit="submitArticleComment(event)"><input id="commentAuthor" name="author" type="text" maxlength="60" placeholder="اسمك" required autocomplete="name"><textarea id="commentBody" name="body" maxlength="500" rows="3" placeholder="اكتب تعليقك هنا..." required oninput="updateCommentCounter()"></textarea><div class="comment-form-meta"><span>سيظهر تعليقك بعد مراجعة الإدارة</span><span id="commentCounter">0/500</span></div><button id="commentSubmit" type="submit"><i class="fa-regular fa-paper-plane"></i> إرسال التعليق</button><div id="commentStatus" class="comment-status" role="status" aria-live="polite"></div></form></section>':'';
   $('articleBody').innerHTML = `<span class="cat">${catNames[a.cat]||''}</span><h1>${richTitle(a.title)}</h1><div class="meta"><span><i class="fa-regular fa-user"></i>${esc(a.author||'')}</span><span><i class="fa-regular fa-calendar"></i>${esc(a.date||'')}</span></div>${img}<div class="content">${body}</div>${commentsBlock}`;
   formatRenderedContent($('articleBody'));
   if(commentsEnabled) loadArticleComments(currentCommentSlug);
@@ -1603,32 +1629,55 @@ function openNews(idx, fromRoute=false){
 }
 
 
+function formatCommentDate(value){
+ if(value===null||value===undefined||value==='')return '';
+ let date;
+ if(typeof value==='number'||/^\\d{9,13}$/.test(String(value).trim())){
+  let stamp=Number(value);if(String(Math.trunc(stamp)).length<=10)stamp*=1000;date=new Date(stamp);
+ }else date=new Date(value);
+ if(Number.isNaN(date.getTime()))return '';
+ const now=Date.now(),diff=Math.max(0,now-date.getTime()),mins=Math.floor(diff/60000);
+ if(mins<1)return 'الآن';
+ if(mins<60)return 'منذ '+mins+' دقيقة';
+ const hours=Math.floor(mins/60);if(hours<24)return 'منذ '+hours+' ساعة';
+ const days=Math.floor(hours/24);if(days<7)return 'منذ '+days+' أيام';
+ return new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',year:date.getFullYear()===new Date().getFullYear()?undefined:'numeric'}).format(date);
+}
+function updateCommentCounter(){
+ const body=$('commentBody'),counter=$('commentCounter');if(body&&counter)counter.textContent=body.value.length+'/500';
+}
 async function loadArticleComments(slug){
- const list=$('articleCommentsList');if(!list||!slug)return;
+ const list=$('articleCommentsList'),count=$('commentsCount');if(!list||!slug)return;
  list.innerHTML='<div class="comments-empty">جارٍ تحميل التعليقات...</div>';
  try{
   const response=await fetch('/api/comments?slug='+encodeURIComponent(slug),{headers:{'Accept':'application/json'}});
   if(!response.ok)throw new Error('تعذر تحميل التعليقات');
-  const comments=await response.json();
-  if(!Array.isArray(comments)||!comments.length){list.innerHTML='<div class="comments-empty">لا توجد تعليقات منشورة حتى الآن. كن أول من يعلّق.</div>';return;}
-  list.innerHTML=comments.map(c=>'<article class="comment-item"><strong>'+esc(c.author||'زائر')+'</strong><p>'+esc(c.body||'')+'</p>'+(c.created_at?'<time class="comment-date">'+esc(String(c.created_at))+'</time>':'')+'</article>').join('');
- }catch(error){list.innerHTML='<div class="comments-empty">تعذر تحميل التعليقات حالياً. يرجى المحاولة لاحقاً.</div>';}
+  const comments=await response.json(),published=Array.isArray(comments)?comments:[];
+  if(count)count.textContent='('+published.length+')';
+  if(!published.length){list.innerHTML='<div class="comments-empty">لا توجد تعليقات بعد — كن أول من يشارك برأيه.</div>';return;}
+  list.innerHTML=published.map(c=>{
+   const author=String(c.author||'زائر').trim()||'زائر',initial=Array.from(author)[0]||'ز';
+   const date=formatCommentDate(c.created_at);
+   return '<article class="comment-item"><div class="comment-avatar" aria-hidden="true">'+esc(initial)+'</div><div class="comment-content"><div class="comment-head"><strong>'+esc(author)+'</strong>'+(date?'<time class="comment-date">'+esc(date)+'</time>':'')+'</div><p>'+esc(String(c.body||''))+'</p></div></article>';
+  }).join('');
+ }catch(error){if(count)count.textContent='(—)';list.innerHTML='<div class="comments-empty">تعذر تحميل التعليقات حالياً. يرجى المحاولة لاحقاً.</div>';}
 }
 async function submitArticleComment(event){
  event.preventDefault();
  const author=$('commentAuthor'),body=$('commentBody'),button=$('commentSubmit'),status=$('commentStatus');
- if(!currentCommentSlug||!author||!body||!button)return;
+ if(!currentCommentSlug||!author||!body||!button||button.disabled)return;
  const name=author.value.trim(),message=body.value.trim();
  if(!name||!message){if(status)status.textContent='يرجى كتابة الاسم والتعليق.';return;}
- button.disabled=true;if(status)status.textContent='جارٍ إرسال تعليقك...';
+ if(message.length>500){if(status)status.textContent='الحد الأقصى للتعليق 500 حرف.';return;}
+ button.disabled=true;button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> جارٍ الإرسال...';if(status)status.textContent='جارٍ إرسال تعليقك...';
  try{
   const response=await fetch('/api/comments',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({post_slug:currentCommentSlug,author:name,body:message})});
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'تعذر إرسال التعليق');
-  body.value='';
+  body.value='';updateCommentCounter();
   if(status)status.textContent='تم استلام تعليقك، وسيظهر بعد مراجعته واعتماده.';
  }catch(error){if(status)status.textContent=error.message||'حدث خطأ أثناء إرسال التعليق. حاول مجدداً.';}
- finally{button.disabled=false;}
+ finally{button.disabled=false;button.innerHTML='<i class="fa-regular fa-paper-plane"></i> إرسال التعليق';}
 }
 
 function renderGreats(){
