@@ -1518,7 +1518,7 @@ function renderCategory(cat){
 }
 
 function openItem(type,idx){
-  if(type==='fiqh'){const q=fiqh[idx];if(q){setDeepRoute('fiqh',q);showView('fiqh');fiqhFilter='all';fiqhSearchQuery='';renderFiqh();setTimeout(()=>$('fiqh-item-'+idx)?.scrollIntoView({behavior:'smooth',block:'center'}),100);}}
+  if(type==='fiqh'){const q=fiqh[idx];if(q){setDeepRoute('fiqh',q);showView('fiqh',false);fiqhFilter='all';fiqhSearchQuery='';renderFiqh();setTimeout(()=>$('fiqh-item-'+idx)?.scrollIntoView({behavior:'smooth',block:'center'}),100);}}
   else if(type==='tafsir'){ showView('tafsir'); setTimeout(()=>openTafsirEpisode(idx),80); }
   else if(type==='tafsir-series'){ showView('tafsir'); setTimeout(()=>{tafsirSeriesIndex=idx;renderTafsir();},80); }
   else if(type==='article') openArticle(idx);
