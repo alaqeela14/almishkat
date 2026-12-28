@@ -698,6 +698,57 @@ main.container{padding-bottom:8px!important}
   .week-card .actions{padding:9px 14px;gap:6px}
   .week-card .actions button{padding:6px 12px;font-size:.72rem;min-height:32px}
 }
+
+/* إصلاح نهائي لبطاقات الأدعية والزيارات واتجاه شريط الحديث */
+@media(max-width:768px){
+  #view-duas .duas-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:8px!important;
+    margin:12px 0 16px!important;
+  }
+  #view-duas .dua-card{
+    padding:10px 13px!important;
+    min-height:0!important;
+    border-right-width:3px!important;
+    border-radius:5px!important;
+  }
+  #view-duas .dua-card h3{
+    margin:0!important;
+    font-size:.98rem!important;
+    line-height:1.4!important;
+  }
+  #view-duas .dua-card .kind{display:none!important}
+}
+.daily-ticker{direction:rtl!important;overflow:hidden!important}
+.daily-ticker-track{
+  display:flex!important;
+  flex-direction:row-reverse!important;
+  direction:ltr!important;
+  width:max-content!important;
+  max-width:none!important;
+  margin:0!important;
+  animation:dailyTickerMove 34s linear infinite!important;
+  will-change:transform;
+}
+.daily-ticker-copy{
+  display:inline-flex!important;
+  flex-direction:row!important;
+  direction:rtl!important;
+  unicode-bidi:plaintext;
+  white-space:nowrap!important;
+}
+@keyframes dailyTickerMove{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-50%,0,0)}
+}
+@media(max-width:768px){
+  .daily-ticker{min-width:0!important;flex:1 1 0!important;height:38px!important;padding:0 6px 0 0!important;margin:0!important}
+  .daily-ticker-track{animation-duration:34s!important}
+  .daily-ticker-copy{font-size:.76rem!important;gap:8px!important;padding-inline-end:48px!important}
+  .daily-ticker-copy .ticker-source{font-size:.62rem!important}
+  .header-actions{flex:0 0 auto!important;z-index:4!important}
+}
+
 </style>
 </head>
 <body>
@@ -1658,7 +1709,7 @@ function renderDuas(){
   const grid=$('duasGrid'), empty=$('duasEmpty'); if(!grid||!empty)return;
   if(!duasVisits.length){grid.innerHTML='';empty.classList.remove('hidden');return;}
   empty.classList.add('hidden');
-  grid.innerHTML=duasVisits.map((item,i)=>'<article class="dua-card" onclick="openDua('+i+')"><h3>'+esc(item.title||'')+'</h3><span class="kind">'+esc(item.type||'دعاء أو زيارة')+'</span></article>').join('');
+  grid.innerHTML=duasVisits.map((item,i)=>'<article class="dua-card" onclick="openDua('+i+')"><h3>'+esc(item.title||'')+'</h3></article>').join('');
 }
 function openDua(index){
   const item=duasVisits[index]; if(!item)return;
