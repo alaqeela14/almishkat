@@ -53,6 +53,41 @@
       onInsert: ({ selectedText = '' } = {}) => ({ number: '1', text: selectedText }),
     });
 
+
+    const createFontSizeSpan = ({ size = 18, text = '' } = {}) => {
+      const span = document.createElement('span');
+      const safeSize = Math.max(8, Math.min(72, Number(size) || 18));
+      span.style.fontSize = safeSize + 'px';
+      span.textContent = text;
+      return span;
+    };
+
+    CMS.registerEditorComponent({
+      id: 'font-size',
+      label: 'حجم الخط',
+      icon: 'format_size',
+      trigger: 'button',
+      mode: 'dialog',
+      fields: [
+        { name: 'text', label: 'النص المحدد', widget: 'string' },
+        { name: 'size', label: 'حجم الخط (px)', widget: 'number', value_type: 'int', min: 8, max: 72, step: 1, default: 18 },
+      ],
+      pattern: /<span style="font-size:\s*(?<size>\d+(?:\.\d+)?)px;?">(?<text>[\s\S]*?)<\/span>/,
+      fromBlock: match => ({ size: Number(match.groups?.size) || 18, text: match.groups?.text || '' }),
+      toBlock: ({ size = 18, text = '' } = {}) => {
+        const safeSize = Math.max(8, Math.min(72, Number(size) || 18));
+        return '<span style="font-size: ' + safeSize + 'px;">' + escapeHTML(text) + '</span>';
+      },
+      htmlSelector: 'span[style*="font-size"]',
+      fromBlockHTML: element => ({
+        size: Number.parseFloat(element.style.fontSize) || 18,
+        text: element.textContent || '',
+      }),
+      toBlockHTML: createFontSizeSpan,
+      toPreview: createFontSizeSpan,
+      onInsert: ({ selectedText = '' } = {}) => ({ size: 18, text: selectedText }),
+    });
+
     CMS.init();
   </script>
 </body>
