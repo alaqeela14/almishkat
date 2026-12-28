@@ -503,6 +503,19 @@ body.dark .card-more{color:#e0e6ed;border-color:#2a3a52}
 body.dark .sr-item .title{color:#f5f0e1}
 body.dark .sr-item .exc{color:#9ca8bb}
 
+/* ضبط شريط الحديث والترويسة */
+.header{background:#fff!important;position:sticky;top:0;z-index:120}
+.header .inner{position:relative}
+.daily-ticker{flex:1 1 0;min-width:0;margin-inline-end:0;padding-inline-start:0;z-index:1}
+.daily-ticker-track{max-width:none}
+.header-actions{position:relative;z-index:3;flex:0 0 auto}
+.header-actions .daily,.header-actions .daily-ticker-copy{display:none!important}
+.daily{position:static!important;inset:auto!important;z-index:auto!important}
+/* قائمة الأدعية والزيارات */
+.weekly-item-card .tag,
+.weekly-item-card .type,
+.weekly-item-card span.tag{display:none!important}
+
 /* الجوال */
 @media(max-width:768px){
 .top-strip{padding:4px 0}
@@ -552,6 +565,17 @@ body.dark .sr-item .exc{color:#9ca8bb}
 .week-card .date{margin-top:4px;font-size:.75rem}
 .week-card .body{padding:16px 16px;font-size:.98rem;line-height:1.9}
 .drawer{width:280px}
+.weekly-items-list{gap:8px;margin-bottom:14px}
+.weekly-item-card{padding:10px 14px;min-height:auto;height:auto;display:flex;align-items:center;justify-content:space-between;border-radius:6px}
+.weekly-item-card>div{display:flex;align-items:center;gap:8px}
+.weekly-item-card h3{font-family:var(--font-serif);font-size:1.02rem;line-height:1.35;margin:0;font-weight:700}
+.weekly-item-card i.arrow{font-size:.78rem;color:var(--gold)}
+.header{background:#fff!important;z-index:120}
+.header .inner{gap:8px}
+.daily-ticker{height:38px;min-width:0;margin:0;padding:0;overflow:hidden}
+.daily-ticker-track{animation-duration:34s}
+.header-actions{flex-shrink:0;z-index:3}
+
 .form{padding:22px 20px}
 
 /* ضغط ترويسات صفحات التفاصيل والبطاقات على الجوال */
@@ -1532,7 +1556,7 @@ function renderWeekly(){
     list.innerHTML=`<div class="weekly-days-grid">${activeDays.map(d=>`<div class="weekly-day-card" onclick="weeklyGoItems('${esc(d)}')"><i class="fa-solid fa-calendar-day"></i><h3>${d.startsWith('أدعية')?esc(d):'يوم '+esc(d)}</h3></div>`).join('')}</div>`;
   } else if(weeklyView==='items'){
     const items=weekly.map((w,i)=>({w,i})).filter(o=>detectWeeklyDay(o.w)===weeklyDay);
-    list.innerHTML=`<div class="weekly-items-list">${items.map(o=>`<div class="weekly-item-card" onclick="weeklyOpenItem(${o.i})"><div><h3>${esc(weeklyTitle(o.w))}</h3><div class="tag">${esc(o.w.type||'دعاء وزيارة')}</div></div><i class="fa-solid fa-chevron-left arrow"></i></div>`).join('')}</div>`;
+    list.innerHTML=`<div class="weekly-items-list">${items.map(o=>`<div class="weekly-item-card" onclick="weeklyOpenItem(${o.i})"><div><h3>${esc(weeklyTitle(o.w))}</h3></div><i class="fa-solid fa-chevron-left arrow"></i></div>`).join('')}</div>`;
     if(!items.length) list.innerHTML='<div class="empty"><h3>لا توجد عناوين لهذا اليوم</h3></div>';
   } else if(weeklyView==='item'){
     const w=weekly[weeklyItemIdx]; if(!w){ weeklyView='items'; weeklyItemIdx=-1; renderWeekly(); return; }
