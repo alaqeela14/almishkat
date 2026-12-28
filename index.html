@@ -1292,6 +1292,7 @@ async function loadAll(){
       const data = articleResults[index];
       if(data && data.items) {
         data.items.forEach(item => articles.push({
+          id: item.id || item.slug || '',
           cat: fObj.cat,
           title: item.title_ar||'',
           author: item.author_ar||'',
@@ -1312,6 +1313,71 @@ async function loadAll(){
     showOfflineBanner(true,'تعذر الاتصال - يتم عرض البيانات المتاحة');
     $('homeLoading').innerHTML = 'تعذر الاتصال. يتم عرض آخر بيانات متاحة إن وجدت.';
   }
+}
+
+
+/* روابط دائمة وفريدة لعناصر المحتوى */
+function deepSlug(value){
+ return String(value||'').trim().toLowerCase().normalize('NFKD')
+ .replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'')||'item';
+}
+function deepId(item,type){
+ if(!item)return '';
+ const explicit=String(item.id||item.slug||item.uid||'').trim();
+ if(explicit)return deepSlug(explicit);
+ return deepSlug(item.title||item.title_ar||item.name||item.question||item.surah||item.series||item.date||type);
+}
+function setDeepRoute(type,item){
+ const id=deepId(item,type);if(!id)return;
+ const hash='#'+type+'/'+encodeURIComponent(id);
+ if(location.hash!==hash)history.pushState({deep:true,type,id},'',hash);
+}
+function setWeeklyDeepRoute(index){
+ const item=weekly[index];if(!item)return;
+ const day=detectWeeklyDay(item),id=deepId(item,'weekly');
+ history.pushState({deep:true,type:'weekly',id,day},'','#weekly/'+encodeURIComponent(day)+'/'+encodeURIComponent(id));
+}
+function findDeepIndex(list,id,type){return list.findIndex(item=>deepId(item,type)===id);}
+function showMissingDeepLink(){
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+ const view=$('view-article');
+ if(view){
+  $('articleBody').innerHTML='<div class="empty"><i class="fa-solid fa-circle-exclamation"></i><h3>المحتوى غير موجود أو تم حذفه</h3><p style="margin:12px 0 18px">قد يكون الرابط قديماً أو أن المحتوى لم يعد متاحاً.</p><button class="btn-primary" onclick="history.pushState({view:\'home\'},\'\',location.pathname);showView(\'home\',false)">العودة إلى الرئيسية</button></div>';
+  view.classList.add('active');
+ }else showView('home',false);
+ currentView='article';
+}
+function restoreDeepRoute(){
+ const raw=decodeURIComponent((location.hash||'').slice(1));
+ if(!raw||!raw.includes('/')){
+  const allowed=['home','tafsir','articles','greats','fiqh','courses','weekly','duas','videos','audios','news','library','family','about','contact','competitions'];
+  const view=allowed.includes(raw)?raw:'home';showView(view,false);
+  if(view==='weekly'){weeklyView='days';weeklyDay='';weeklyItemIdx=-1;renderWeekly();}
+  return;
+ }
+ const parts=raw.split('/'),type=parts[0],id=parts[parts.length-1];let idx=-1;
+ if(type==='article'){idx=findDeepIndex(articles,id,type);if(idx>=0)openArticle(idx,true);else showMissingDeepLink();}
+ else if(type==='news'){idx=findDeepIndex(news,id,type);if(idx>=0)openNews(idx,true);else showMissingDeepLink();}
+ else if(type==='great'){idx=findDeepIndex(greats,id,type);if(idx>=0)openGreat(idx,true);else showMissingDeepLink();}
+ else if(type==='duas'){idx=findDeepIndex(duasVisits,id,type);if(idx>=0)openDua(idx,true);else showMissingDeepLink();}
+ else if(type==='weekly'){
+  idx=findDeepIndex(weekly,id,type);
+  if(idx>=0){weeklyDay=parts.length>2?decodeURIComponent(parts[1]):detectWeeklyDay(weekly[idx]);showView('weekly',false);weeklyOpenItem(idx,true);}
+  else showMissingDeepLink();
+ }else if(type==='fiqh'){
+  idx=findDeepIndex(fiqh,id,type);
+  if(idx>=0){showView('fiqh',false);fiqhFilter='all';fiqhSearchQuery='';renderFiqh();setTimeout(()=>{const el=$('fiqh-item-'+idx);el?.scrollIntoView({block:'center'});if(el){el.style.boxShadow='0 0 0 3px var(--gold)';setTimeout(()=>el.style.boxShadow='',1800);}},120);}
+  else showMissingDeepLink();
+ }else if(type==='tafsir'){
+  idx=findDeepIndex(tafsirData.episodes,id,type);
+  if(idx>=0){showView('tafsir',false);setTimeout(()=>openTafsirEpisode(idx,true),80);}else showMissingDeepLink();
+ }else if(type==='video'){
+  idx=findDeepIndex(videos,id,type);
+  if(idx>=0){showView('videos',false);videosState='all';updateVTabs();renderVideosPage();setTimeout(()=>playVideo(idx,true),100);}else showMissingDeepLink();
+ }else if(type==='book'){
+  idx=findDeepIndex(books,id,type);
+  if(idx>=0){const b=books[idx];showView('library',false);$('libraryCategories')?.classList.add('hidden');$('libraryGrid')?.classList.remove('hidden');$('libraryEmpty')?.classList.add('hidden');$('libTitle').textContent=b.title||'الكتاب';$('libraryGrid').innerHTML='<div class="book-card"><div class="body"><h2>'+esc(b.title||'')+'</h2><p class="desc">'+esc(b.description||'')+'</p><div class="actions"><button class="btn" onclick="showDownload('+idx+')"><i class="fa-solid fa-download"></i>تحميل الكتاب</button></div></div></div>';}else showMissingDeepLink();
+ }else showMissingDeepLink();
 }
 
 function renderDaily(){
@@ -1463,8 +1529,9 @@ function openItem(type,idx){
   else if(type==='course') showView('courses');
 }
 
-function openArticle(idx){
+function openArticle(idx, fromRoute=false){
   const a=articles[idx]; if(!a) return;
+  if(!fromRoute) setDeepRoute('article',a);
   const img = a.image ? `<img src="${esc(a.image)}" class="cover" alt="${esc(a.title)}" onerror="this.style.display='none'">` : '';
   const body = a.body ? renderMarkdown(a.body) : `<p>${esc(a.excerpt||'')}</p>`;
   $('articleBody').innerHTML = `<span class="cat">${catNames[a.cat]||''}</span><h1>${richTitle(a.title)}</h1><div class="meta"><span><i class="fa-regular fa-user"></i>${esc(a.author||'')}</span><span><i class="fa-regular fa-calendar"></i>${esc(a.date||'')}</span></div>${img}<div class="content">${body}</div>`;
@@ -1476,8 +1543,9 @@ function openArticle(idx){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function openGreat(idx){
+function openGreat(idx, fromRoute=false){
   const g=greats[idx]; if(!g) return;
+  if(!fromRoute) setDeepRoute('great',g);
   const img=g.image?`<img src="${esc(g.image)}" class="cover" loading="lazy">`:'';
   const quote=g.quote?`<blockquote>"${esc(g.quote)}"</blockquote>`:'';
   $('articleBody').innerHTML = `${g.category?`<span class="cat">${esc(g.category)}</span>`:''}<h1>${esc(g.name)}</h1>${g.title?`<div class="meta"><span><i class="fa-solid fa-award"></i>${esc(g.title)}</span></div>`:''}${img}${quote}<div class="content">${g.body?renderMarkdown(g.body):''}</div>`;
@@ -1489,8 +1557,9 @@ function openGreat(idx){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function openNews(idx){
+function openNews(idx, fromRoute=false){
   const n=news[idx]; if(!n) return;
+  if(!fromRoute) setDeepRoute('news',n);
   let body='';
   if(n.image&&n.type!=='video') body += `<img src="${esc(n.image)}" class="cover" loading="lazy">`;
   if(n.type==='video'&&n.youtube_id) body += `<div style="position:relative;width:100%;padding-bottom:56.25%;margin-bottom:16px"><iframe src="https://www.youtube.com/embed/${n.youtube_id}" style="position:absolute;inset:0;width:100%;height:100%;border:none" allowfullscreen></iframe></div>`;
@@ -1621,9 +1690,9 @@ function weeklyGoItems(day){
   history.pushState({view:'weekly',weeklyView:'items',weeklyDay:day},'','#weekly-'+encodeURIComponent(day));
   renderWeekly(); window.scrollTo({top:0,behavior:'smooth'});
 }
-function weeklyOpenItem(idx){
+function weeklyOpenItem(idx,fromRoute=false){
   weeklyView='item'; weeklyItemIdx=idx;
-  history.pushState({view:'weekly',weeklyView:'item',weeklyDay:weeklyDay,weeklyItemIdx:idx},'','#weekly-item-'+idx);
+  if(!fromRoute) setWeeklyDeepRoute(idx);
   renderWeekly(); window.scrollTo({top:0,behavior:'smooth'});
 }
 function renderWeekly(){
@@ -1678,8 +1747,9 @@ function renderTafsir(){
 }
 function openTafsirSeries(index){tafsirSeriesIndex=index;if($('tafsirSearch'))$('tafsirSearch').value='';renderTafsir();}
 function backTafsir(){tafsirSeriesIndex=-1;if($('tafsirSearch'))$('tafsirSearch').value='';renderTafsir();}
-function openTafsirEpisode(index){
+function openTafsirEpisode(index,fromRoute=false){
  const e=tafsirData.episodes[index];if(!e||!tafsirPublished(e))return;
+ if(!fromRoute) setDeepRoute('tafsir',e);
  const player=$('tafsirPlayer'),media=$('tafsirPlayerMedia');if(!player||!media)return;
  const yt=extractYT(e.youtube_url||e.youtube_id||''),direct=e.video_url||e.video_file||'';let html='';
  if(direct)html='<video controls playsinline preload="metadata" poster="'+esc(e.poster||'')+'" src="'+esc(direct)+'"></video>';
@@ -1711,8 +1781,9 @@ function renderVideosPage(){
 function updateVTabs(){ document.querySelectorAll('#videosTabs .tab').forEach(b=>b.classList.toggle('active', b.dataset.vnav===videosState)); }
 function openSeries(name){ videosState='detail'; currentSeries=name; updateVTabs(); renderVideosPage(); window.scrollTo({top:0,behavior:'smooth'}); }
 function backToSeries(){ videosState='series'; currentSeries=''; updateVTabs(); renderVideosPage(); window.scrollTo({top:0,behavior:'smooth'}); }
-function playVideo(idx){ 
-  const v=videos[idx]; if(!v) return; 
+function playVideo(idx,fromRoute=false){ 
+  const v=videos[idx]; if(!v) return;
+  if(!fromRoute) setDeepRoute('video',v); 
   const item=$('vitem-'+idx); if(!item) return; 
   const type=v.source_type||(v.youtube_url||v.youtube_id?'youtube':(v.video_file?'upload':'external')); 
   let html=''; 
@@ -1747,8 +1818,9 @@ function renderDuas(){
   empty.classList.add('hidden');
   grid.innerHTML=duasVisits.map((item,i)=>'<article class="dua-card" onclick="openDua('+i+')"><h3>'+richTitle(item.title||'')+'</h3></article>').join('');
 }
-function openDua(index){
+function openDua(index,fromRoute=false){
   const item=duasVisits[index]; if(!item)return;
+  if(!fromRoute) setDeepRoute('duas',item);
   const body=item.body||item.text||'';
   $('articleBody').innerHTML='<span class="cat">'+esc(item.type||'دعاء وزيارة')+'</span><h1>'+richTitle(item.title||'')+'</h1><div class="content">'+renderMarkdown(body)+'</div>';
   formatRenderedContent($('articleBody'));
@@ -1852,14 +1924,8 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('fiqhModal') && !$('fiqhModal').classList.contains('hidden')) closeFiqhModal(); if(e.key==='Escape' && $('tafsirPlayer') && !$('tafsirPlayer').classList.contains('hidden')) closeTafsirPlayer(); });
 
-  window.addEventListener('popstate', (e)=>{
-    const st=e.state;
-    if(st && st.view==='weekly'){
-      showView('weekly',false);
-      weeklyRestoreState(st);
-    } else if(st && st.view && st.view!=='article') showView(st.view,false);
-    else showView('home',false);
-  });
+  window.addEventListener('popstate',()=>restoreDeepRoute());
+  window.addEventListener('hashchange',()=>restoreDeepRoute());
 
   function updateClock(){
     const n=new Date(); const d=String(n.getDate()).padStart(2,'0'), m=String(n.getMonth()+1).padStart(2,'0'), y=n.getFullYear();
@@ -1878,12 +1944,8 @@ document.addEventListener('DOMContentLoaded', async ()=>{
 
   await loadAll();
 
-  // استعادة القسم المفتوح عند تحديث الصفحة أو فتح رابط القسم مباشرة
-  const requestedView = decodeURIComponent((window.location.hash || '').replace(/^#/, ''));
-  const restorableViews = ['home','tafsir','articles','greats','fiqh','courses','weekly','duas','videos','audios','news','library','family','about','contact','competitions'];
-  const initialView = restorableViews.includes(requestedView) ? requestedView : 'home';
-  showView(initialView, false);
-  window.history.replaceState({view:initialView}, '', initialView === 'home' ? location.pathname : '#' + initialView);
+  // استعادة القسم أو العنصر المطلوب بعد اكتمال تحميل JSON.
+  restoreDeepRoute();
 });
 </script>
 </body>
