@@ -63,12 +63,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 /* 3. الترويسة (Header) */
 .header{background:var(--white);border-bottom:1px solid var(--border);padding:14px 0;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(30,58,95,.05)}
 .header .inner{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
-.daily-ticker{flex:1;min-width:0;height:40px;overflow:hidden;position:relative;display:flex;align-items:center;direction:ltr;z-index:1;margin-inline-end:-12px;padding-inline-start:12px}
-.daily-ticker-track{display:flex;flex-direction:row;align-items:center;width:max-content;white-space:nowrap;direction:ltr;margin-left:auto;animation:dailyTickerMove 34s linear infinite}
+.daily-ticker{flex:1 1 0;min-width:0;height:40px;overflow:hidden;position:relative;display:flex;align-items:center;direction:rtl;z-index:1;margin:0;padding:0 10px 0 0}
+.daily-ticker-track{display:flex;flex-direction:row;align-items:center;width:max-content;white-space:nowrap;direction:rtl;margin:0;flex:0 0 auto;animation:dailyTickerMove 34s linear infinite}
 .daily-ticker:hover .daily-ticker-track{animation-play-state:paused}
 .daily-ticker-copy{display:inline-flex;align-items:center;gap:12px;padding-inline-end:64px;font-family:var(--font-serif);font-size:.98rem;font-weight:700;color:var(--navy);direction:rtl}
 .daily-ticker-copy .ticker-source{font-family:var(--font-sans);font-size:.72rem;color:var(--gold);font-weight:700}
-@keyframes dailyTickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes dailyTickerMove{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .header .brand{display:none!important}
 .header-actions{margin-inline-start:auto}
 .brand{display:flex;align-items:center;gap:12px;cursor:pointer}
@@ -80,8 +80,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 
 /* الأيقونات في رأس الموقع */
 .header-actions{display:flex;gap:6px;align-items:center;position:relative;z-index:3;flex-shrink:0}
-@media(max-width:768px){.header .inner{padding:0 12px;gap:4px}.daily-ticker{height:40px;margin-inline-end:-8px;padding-inline-start:8px}.daily-ticker-copy{font-size:.83rem;gap:8px;padding-inline-end:48px}.daily-ticker-copy .ticker-source{font-size:.65rem}}
-@media(max-width:420px){.daily-ticker-copy{font-size:.76rem}.header-actions{gap:4px}.icon-btn{width:38px;height:38px}}
+@media(max-width:768px){.header .inner{padding:0 12px;gap:8px}.daily-ticker{height:40px;min-width:0;margin:0;padding:0 8px 0 0;overflow:hidden;direction:rtl}.daily-ticker-track{direction:rtl;margin:0;animation-duration:34s}.daily-ticker-copy{font-size:.83rem;gap:8px;padding-inline-end:48px}.daily-ticker-copy .ticker-source{font-size:.65rem}}
+@media(max-width:420px){.daily-ticker{padding-right:6px}.daily-ticker-copy{font-size:.76rem}.header-actions{gap:4px;flex:0 0 auto}.icon-btn{width:38px;height:38px}}
 .icon-btn{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--navy);font-size:1rem;border:1px solid var(--border);transition:.3s;background:var(--white);cursor:pointer;position:relative}
 .icon-btn:hover{background:var(--navy);color:var(--white);border-color:var(--navy)}
 .icon-btn.notify{color:var(--gold);border-color:var(--gold);background:var(--gold-light)}
