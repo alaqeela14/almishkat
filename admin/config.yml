@@ -59,7 +59,7 @@ collections:
             summary: "{{fields.title}} ({{fields.type}})"
             fields:
               - { label: "النوع", name: "type", widget: "select", options: ["دعاء", "زيارة", "حديث", "مناجاة"], default: "دعاء" }
-              - { label: "العنوان", name: "title", widget: "string" }
+              - { label: "العنوان", name: "title", widget: "richtext" }
               - { label: "النص الكامل", name: "body", widget: "richtext" }
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
 
@@ -77,7 +77,7 @@ collections:
             summary: "{{fields.title}} — {{fields.type}}"
             fields:
               - { label: "النوع", name: "type", widget: "select", options: ["دعاء", "زيارة", "مناجاة", "أخرى"], default: "دعاء" }
-              - { label: "العنوان", name: "title", widget: "string" }
+              - { label: "العنوان", name: "title", widget: "richtext" }
               - { label: "النص الكامل", name: "body", widget: "richtext" }
   - name: "greats"
     label: "عظماؤنا"
@@ -115,7 +115,7 @@ collections:
             summary: "{{fields.title_ar}}"
             fields:
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
-              - { label: "العنوان", name: "title_ar", widget: "string" }
+              - { label: "العنوان", name: "title_ar", widget: "richtext" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
@@ -132,7 +132,7 @@ collections:
             summary: "{{fields.title_ar}}"
             fields:
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
-              - { label: "العنوان", name: "title_ar", widget: "string" }
+              - { label: "العنوان", name: "title_ar", widget: "richtext" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
@@ -149,7 +149,7 @@ collections:
             summary: "{{fields.title_ar}}"
             fields:
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
-              - { label: "العنوان", name: "title_ar", widget: "string" }
+              - { label: "العنوان", name: "title_ar", widget: "richtext" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
@@ -166,7 +166,7 @@ collections:
             summary: "{{fields.title_ar}}"
             fields:
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
-              - { label: "العنوان", name: "title_ar", widget: "string" }
+              - { label: "العنوان", name: "title_ar", widget: "richtext" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
@@ -183,7 +183,7 @@ collections:
             summary: "{{fields.title_ar}}"
             fields:
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
-              - { label: "العنوان", name: "title_ar", widget: "string" }
+              - { label: "العنوان", name: "title_ar", widget: "richtext" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
@@ -200,7 +200,7 @@ collections:
             summary: "{{fields.title_ar}}"
             fields:
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
-              - { label: "العنوان", name: "title_ar", widget: "string" }
+              - { label: "العنوان", name: "title_ar", widget: "richtext" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
@@ -217,7 +217,7 @@ collections:
             summary: "{{fields.title_ar}}"
             fields:
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
-              - { label: "العنوان", name: "title_ar", widget: "string" }
+              - { label: "العنوان", name: "title_ar", widget: "richtext" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
@@ -235,7 +235,7 @@ collections:
             widget: "list"
             summary: "{{fields.order}} — {{fields.title}}"
             fields:
-              - { label: "اسم السورة أو السلسلة", name: "title", widget: "string" }
+              - { label: "اسم السورة أو السلسلة", name: "title", widget: "richtext" }
               - { label: "وصف مختصر", name: "description", widget: "text", required: false }
               - { label: "صورة السورة / السلسلة", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "رقم الترتيب", name: "order", widget: "number", value_type: "int", default: 0 }
@@ -252,7 +252,7 @@ collections:
             summary: "{{fields.order}} — {{fields.title}} ({{fields.series}})"
             fields:
               - { label: "اسم السورة أو السلسلة", name: "series", widget: "string", hint: "اكتب الاسم كما أُضيف في قائمة السور والسلاسل أعلاه." }
-              - { label: "عنوان الحلقة", name: "title", widget: "string" }
+              - { label: "عنوان الحلقة", name: "title", widget: "richtext" }
               - { label: "اسم المفسر أو الشيخ", name: "sheikh", widget: "string", required: false }
               - { label: "نطاق الآيات", name: "ayah_range", widget: "string", required: false }
               - { label: "رقم الجزء / الصفحة", name: "part_page", widget: "string", required: false }
@@ -285,7 +285,7 @@ collections:
             add_to_top: true
             summary: "{{fields.title}} — {{fields.status}}"
             fields:
-              - { label: "عنوان الدورة", name: "title", widget: "string" }
+              - { label: "عنوان الدورة", name: "title", widget: "richtext" }
               - { label: "المحاضر", name: "instructor", widget: "string", required: false }
               - { label: "الفئة المستهدفة", name: "age_group", widget: "string", required: false }
               - { label: "حالة التسجيل", name: "status", widget: "select", options: [{ label: "التسجيل مفتوح", value: "open" }, { label: "مغلق", value: "closed" }, { label: "قريباً", value: "coming" }], default: "coming" }
@@ -305,7 +305,7 @@ collections:
             summary: "{{fields.title}} ({{fields.category}})"
             fields:
               - { label: "تصنيف الكتاب", name: "category", widget: "select", options: ["كتب حول القرآن", "كتب عقائدية", "كتب فقهية", "كتب أخلاقية", "كتب اجتماعية", "كتب فكرية"] }
-              - { label: "عنوان الكتاب", name: "title", widget: "string" }
+              - { label: "عنوان الكتاب", name: "title", widget: "richtext" }
               - { label: "المؤلف", name: "author", widget: "string", required: false }
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
               - { label: "الوصف", name: "description", widget: "richtext", required: false }
@@ -327,7 +327,7 @@ collections:
             summary: "{{fields.title}} — {{fields.series}}"
             fields:
               - { label: "ملف الصوت (MP3)", name: "file", widget: "file", media_folder: "audios", public_folder: "/audios", accept: "audio/mpeg,audio/mp3" }
-              - { label: "عنوان المقطع", name: "title", widget: "string" }
+              - { label: "عنوان المقطع", name: "title", widget: "richtext" }
               - { label: "🎤 المحاضر / القارئ / المتحدث", name: "speaker", widget: "string", required: false, hint: "اسم الشخص الذي يتحدث في التسجيل" }
               - label: "📚 السلسلة / التصنيف"
                 name: "series"
@@ -350,7 +350,7 @@ collections:
             add_to_top: true
             summary: "{{fields.title}} — {{fields.channel}}"
             fields:
-              - { label: "عنوان الفيديو", name: "title", widget: "string" }
+              - { label: "عنوان الفيديو", name: "title", widget: "richtext" }
               - { label: "🎤 المحاضر / المتحدث", name: "channel", widget: "string", required: false, hint: "اسم الشخص الذي يتحدث في الفيديو" }
               - { label: "📚 السلسلة / التصنيف", name: "series", widget: "string", required: false, hint: "مثال: محاضرات حول الأخلاق، سلسلة العقائد" }
               - label: "نوع المصدر"
@@ -382,7 +382,7 @@ collections:
             fields:
               - { label: "نوع الخبر", name: "type", widget: "select", options: [{ label: "نصي", value: "text" }, { label: "فيديو", value: "video" }], default: "text" }
               - { label: "خبر عاجل؟", name: "urgent", widget: "boolean", default: false, hint: "سيظهر في تبويب الأخبار العاجلة" }
-              - { label: "العنوان", name: "title", widget: "string" }
+              - { label: "العنوان", name: "title", widget: "richtext" }
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
               - { label: "صورة الخبر", name: "image", widget: "image", required: false }
               - { label: "المقتطف", name: "excerpt", widget: "richtext", required: false }
