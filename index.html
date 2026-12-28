@@ -415,6 +415,29 @@ body.dark .weekly-day-card h3,body.dark .weekly-item-card h3,body.dark .weekly-b
 .sr-item .title{color:var(--navy);font-weight:700;font-size:1rem;margin-bottom:6px;font-family:var(--font-serif);line-height:1.5}
 .sr-item .exc{color:var(--muted);font-size:.82rem;line-height:1.7}
 
+/* تعليقات مقالات رؤى ومقالات */
+.article-comments{margin-top:30px;padding:22px;border:1px solid var(--border);border-top:3px solid var(--gold);border-radius:7px;background:var(--white)}
+.article-comments h2{font-family:var(--font-serif);font-size:1.25rem;color:var(--navy);margin:0 0 8px}
+.article-comments .comments-intro{color:var(--muted);font-size:.88rem;margin-bottom:16px}
+.comments-list{display:grid;gap:12px;margin:16px 0}
+.comment-item{padding:13px 15px;background:var(--cream);border:1px solid var(--border);border-radius:6px}
+.comment-item strong{display:block;color:var(--navy);margin-bottom:5px}
+.comment-item p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+.comment-date{display:block;color:var(--muted);font-size:.75rem;margin-top:7px}
+.comments-empty{padding:16px;text-align:center;color:var(--muted);background:var(--cream);border-radius:5px}
+.comment-form{display:grid;gap:10px;margin-top:18px}
+.comment-form input,.comment-form textarea{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:5px;background:var(--white);color:var(--ink);font:inherit;outline:none}
+.comment-form textarea{min-height:110px;resize:vertical}
+.comment-form input:focus,.comment-form textarea:focus{border-color:var(--gold)}
+.comment-form button{justify-self:start;padding:10px 18px;border:0;border-radius:5px;background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.comment-form button:disabled{opacity:.6;cursor:wait}
+.comment-status{font-size:.85rem;color:var(--muted);min-height:1.4em}
+body.dark .article-comments{background:#152437;border-color:#2a3a52}
+body.dark .article-comments h2,body.dark .comment-item strong{color:#f5f0e1}
+body.dark .comment-item,body.dark .comments-empty{background:#0d1a2b;border-color:#2a3a52}
+body.dark .comment-form input,body.dark .comment-form textarea{background:#0d1a2b;color:#e0e6ed;border-color:#2a3a52}
+@media(max-width:768px){.article-comments{padding:15px;margin-top:22px}.comment-form button{width:100%}}
+
 /* الفوتر */
 footer{background:var(--navy-dark);color:#c4cfe0;padding:44px 0 0;margin-top:60px;border-top:4px solid var(--gold)}
 footer .fbrand{text-align:center;margin-bottom:26px;font-family:var(--font-serif);font-size:1.8rem;font-weight:700;color:var(--white);letter-spacing:1px}
@@ -1150,6 +1173,7 @@ let tafsirSeriesIndex=-1;
 let videosState='all',currentSeries='',newsFilter='all',fiqhFilter='all',greatsFilter='all',audioSeries='all',coursesTab='lessons',homeFilter='all',articlesFilter='all';
 let fiqhSearchQuery='';
 let currentView='home';
+let currentCommentSlug='';
 const catNames={ahlulbayt:'أهل البيت (عليهم السلام)',insights:'رؤى وأفكار',doubts:'شبهات وردود',dialogues:'حوارات ومقابلات',family:'الأسرة والمجتمع',general:'مقالات عامة',rights:'حقوق'};
 const libNames={quran:'كتب حول القرآن',aqeedah:'كتب عقائدية',fiqh:'كتب فقهية',ethics:'كتب أخلاقية',social:'كتب اجتماعية',thought:'كتب فكرية'};
 const placeholderMeta={
@@ -1535,8 +1559,12 @@ function openArticle(idx, fromRoute=false){
   if(!fromRoute) setDeepRoute('article',a);
   const img = a.image ? `<img src="${esc(a.image)}" class="cover" alt="${esc(a.title)}" onerror="this.style.display='none'">` : '';
   const body = a.body ? renderMarkdown(a.body) : `<p>${esc(a.excerpt||'')}</p>`;
-  $('articleBody').innerHTML = `<span class="cat">${catNames[a.cat]||''}</span><h1>${richTitle(a.title)}</h1><div class="meta"><span><i class="fa-regular fa-user"></i>${esc(a.author||'')}</span><span><i class="fa-regular fa-calendar"></i>${esc(a.date||'')}</span></div>${img}<div class="content">${body}</div>`;
+  const commentsEnabled=a.cat!=='ahlulbayt';
+  currentCommentSlug=commentsEnabled?deepId(a,'article'):'';
+  const commentsBlock=commentsEnabled?'<section class="article-comments" id="articleComments"><h2><i class="fa-regular fa-comments"></i> التعليقات</h2><p class="comments-intro">شارك برأيك حول هذا المقال. ستظهر التعليقات بعد مراجعتها واعتمادها.</p><div id="articleCommentsList" class="comments-list"><div class="comments-empty">جارٍ تحميل التعليقات...</div></div><form class="comment-form" onsubmit="submitArticleComment(event)"><input id="commentAuthor" name="author" type="text" maxlength="60" placeholder="اسمك" required autocomplete="name"><textarea id="commentBody" name="body" maxlength="2000" placeholder="اكتب تعليقك هنا..." required></textarea><button id="commentSubmit" type="submit"><i class="fa-regular fa-paper-plane"></i> إرسال التعليق</button><div id="commentStatus" class="comment-status" role="status" aria-live="polite"></div></form></section>':'';
+  $('articleBody').innerHTML = `<span class="cat">${catNames[a.cat]||''}</span><h1>${richTitle(a.title)}</h1><div class="meta"><span><i class="fa-regular fa-user"></i>${esc(a.author||'')}</span><span><i class="fa-regular fa-calendar"></i>${esc(a.date||'')}</span></div>${img}<div class="content">${body}</div>${commentsBlock}`;
   formatRenderedContent($('articleBody'));
+  if(commentsEnabled) loadArticleComments(currentCommentSlug);
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   $('view-article').classList.add('active');
   /* الرابط الحالي يحتفظ بمعرّف المقال */
@@ -1572,6 +1600,35 @@ function openNews(idx, fromRoute=false){
   /* الرابط الحالي يحتفظ بمعرّف الخبر */
   currentView='article';
   window.scrollTo({top:0,behavior:'smooth'});
+}
+
+
+async function loadArticleComments(slug){
+ const list=$('articleCommentsList');if(!list||!slug)return;
+ list.innerHTML='<div class="comments-empty">جارٍ تحميل التعليقات...</div>';
+ try{
+  const response=await fetch('/api/comments?slug='+encodeURIComponent(slug),{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('تعذر تحميل التعليقات');
+  const comments=await response.json();
+  if(!Array.isArray(comments)||!comments.length){list.innerHTML='<div class="comments-empty">لا توجد تعليقات منشورة حتى الآن. كن أول من يعلّق.</div>';return;}
+  list.innerHTML=comments.map(c=>'<article class="comment-item"><strong>'+esc(c.author||'زائر')+'</strong><p>'+esc(c.body||'')+'</p>'+(c.created_at?'<time class="comment-date">'+esc(String(c.created_at))+'</time>':'')+'</article>').join('');
+ }catch(error){list.innerHTML='<div class="comments-empty">تعذر تحميل التعليقات حالياً. يرجى المحاولة لاحقاً.</div>';}
+}
+async function submitArticleComment(event){
+ event.preventDefault();
+ const author=$('commentAuthor'),body=$('commentBody'),button=$('commentSubmit'),status=$('commentStatus');
+ if(!currentCommentSlug||!author||!body||!button)return;
+ const name=author.value.trim(),message=body.value.trim();
+ if(!name||!message){if(status)status.textContent='يرجى كتابة الاسم والتعليق.';return;}
+ button.disabled=true;if(status)status.textContent='جارٍ إرسال تعليقك...';
+ try{
+  const response=await fetch('/api/comments',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({post_slug:currentCommentSlug,author:name,body:message})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'تعذر إرسال التعليق');
+  body.value='';
+  if(status)status.textContent='تم استلام تعليقك، وسيظهر بعد مراجعته واعتماده.';
+ }catch(error){if(status)status.textContent=error.message||'حدث خطأ أثناء إرسال التعليق. حاول مجدداً.';}
+ finally{button.disabled=false;}
 }
 
 function renderGreats(){
