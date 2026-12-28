@@ -1387,7 +1387,7 @@ function renderHome(){
       ${getCardImage(it)}
       <div class="card-body">
         <span class="card-cat">${it.label}</span>
-        <h3 class="card-title">${esc(it.title)}</h3>
+        <h3 class="card-title">${richTitle(it.title)}</h3>
         ${it.excerpt&&!excerptIsRedundant(it.title,it.excerpt)?`<p class="card-excerpt">${esc(it.excerpt)}</p>`:'' }
         <div class="card-meta">
           <span><i class="fa-regular fa-user"></i>${esc(it.author||'مشكاة')}</span>
@@ -1490,7 +1490,7 @@ function openNews(idx){
   if(n.image&&n.type!=='video') body += `<img src="${esc(n.image)}" class="cover" loading="lazy">`;
   if(n.type==='video'&&n.youtube_id) body += `<div style="position:relative;width:100%;padding-bottom:56.25%;margin-bottom:16px"><iframe src="https://www.youtube.com/embed/${n.youtube_id}" style="position:absolute;inset:0;width:100%;height:100%;border:none" allowfullscreen></iframe></div>`;
   else body += n.body ? renderMarkdown(n.body) : (n.excerpt||'');
-  $('articleBody').innerHTML = `${n.urgent?`<span class="cat" style="background:var(--red);color:var(--white)">عاجل</span>`:''}<h1>${esc(n.title)}</h1><div class="meta"><span><i class="fa-regular fa-calendar"></i>${esc(n.date||'')}</span></div><div class="content">${body}</div>`;
+  $('articleBody').innerHTML = `${n.urgent?`<span class="cat" style="background:var(--red);color:var(--white)">عاجل</span>`:''}<h1>${richTitle(n.title)}</h1><div class="meta"><span><i class="fa-regular fa-calendar"></i>${esc(n.date||'')}</span></div><div class="content">${body}</div>`;
   formatRenderedContent($('articleBody'));
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   $('view-article').classList.add('active');
@@ -1692,7 +1692,7 @@ function videoCardHTML(v,idx){
   if(type==='youtube'){ const id = extractYT(v.youtube_url||v.youtube_id||''); if(id && id.length === 11) thumbSrc = `https://img.youtube.com/vi/${id}/mqdefault.jpg`; }
   if(thumbSrc) { thumb = `<img src="${thumbSrc}" class="thumb" alt="${esc(v.title)}" loading="lazy">`; }
   else { thumb = `<div class="thumb-ph"><i class="fa-solid fa-play-circle"></i></div>`; }
-  return `<div class="video-card" id="vitem-${idx}" onclick="playVideo(${idx})">${thumb}<div class="body">${v.series?`<span class="card-cat">${esc(v.series)}</span>`:''}<h3>${esc(v.title)}</h3><div class="meta">${v.channel?`<span><i class="fa-solid fa-user-tie"></i>${esc(v.channel)}</span>`:''}${v.date?`<span><i class="fa-regular fa-calendar"></i>${esc(v.date)}</span>`:''}</div><button class="play-btn"><i class="fa-solid fa-play"></i>تشغيل</button></div></div>`;
+  return `<div class="video-card" id="vitem-${idx}" onclick="playVideo(${idx})">${thumb}<div class="body">${v.series?`<span class="card-cat">${esc(v.series)}</span>`:''}<h3>${richTitle(v.title)}</h3><div class="meta">${v.channel?`<span><i class="fa-solid fa-user-tie"></i>${esc(v.channel)}</span>`:''}${v.date?`<span><i class="fa-regular fa-calendar"></i>${esc(v.date)}</span>`:''}</div><button class="play-btn"><i class="fa-solid fa-play"></i>تشغيل</button></div></div>`;
 }
 
 function renderVideosPage(){
@@ -1752,7 +1752,7 @@ function openDua(index){
   window.history.pushState({view:'article'},'','#duas'); currentView='article'; window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function renderNews(){ const list=$('newsList'), empty=$('newsEmpty'); if(!list) return; let items=news; if(newsFilter==='urgent') items=news.filter(n=>n.urgent===true); else if(newsFilter==='normal') items=news.filter(n=>!n.urgent); if(!items.length){ list.innerHTML=''; empty.classList.remove('hidden'); return; } empty.classList.add('hidden'); list.innerHTML = items.map(n=>{ const idx=news.indexOf(n); return `<div class="news-item ${n.urgent?'urgent':''}">${n.urgent?`<div class="badges"><span class="badge urgent">عاجل</span></div>`:''}<h3>${esc(n.title)}</h3><div class="date"><i class="fa-regular fa-calendar"></i>${esc(n.date||'')}</div>${n.excerpt&&!excerptIsRedundant(n.title,n.excerpt)?`<p class="exc">${esc(n.excerpt)}</p>`:''}<button class="more" onclick="openNews(${idx})">اقرأ المزيد <i class="fa-solid fa-arrow-left"></i></button></div>`; }).join(''); }
+function renderNews(){ const list=$('newsList'), empty=$('newsEmpty'); if(!list) return; let items=news; if(newsFilter==='urgent') items=news.filter(n=>n.urgent===true); else if(newsFilter==='normal') items=news.filter(n=>!n.urgent); if(!items.length){ list.innerHTML=''; empty.classList.remove('hidden'); return; } empty.classList.add('hidden'); list.innerHTML = items.map(n=>{ const idx=news.indexOf(n); return `<div class="news-item ${n.urgent?'urgent':''}">${n.urgent?`<div class="badges"><span class="badge urgent">عاجل</span></div>`:''}<h3>${richTitle(n.title)}</h3><div class="date"><i class="fa-regular fa-calendar"></i>${esc(n.date||'')}</div>${n.excerpt&&!excerptIsRedundant(n.title,n.excerpt)?`<p class="exc">${esc(n.excerpt)}</p>`:''}<button class="more" onclick="openNews(${idx})">اقرأ المزيد <i class="fa-solid fa-arrow-left"></i></button></div>`; }).join(''); }
 
 function renderLibraryCategories(){
   const cats=$('libraryCategories'), grid=$('libraryGrid'), empty=$('libraryEmpty'), back=$('libraryBackBtn');
