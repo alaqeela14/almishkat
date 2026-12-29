@@ -1189,7 +1189,7 @@ const esc = s => String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;'
 const titlePlain = value => {
   const node=document.createElement('div');
   node.innerHTML=String(value||'');
-  return (node.textContent||'').replace(/\\s+/g,' ').trim();
+  return (node.textContent||'').replace(/\s+/g,' ').trim();
 };
 function richTitle(value){
   const source=document.createElement('template');
@@ -1729,7 +1729,7 @@ async function submitArticleComment(event){
  if(!currentCommentSlug||!author||!email||!body||!button||button.disabled)return;
  const name=author.value.trim(),address=email.value.trim(),message=body.value.trim();
  if(!name||!address||!message){if(status)status.textContent='يرجى كتابة الاسم والبريد الإلكتروني والتعليق.';return;}
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(address)){if(status)status.textContent='يرجى إدخال بريد إلكتروني صحيح، مثل name@example.com.';email.focus();return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(address)){if(status)status.textContent='يرجى إدخال بريد إلكتروني صحيح، مثل name@example.com.';email.focus();return;}
  if(message.length>500){if(status)status.textContent='الحد الأقصى للتعليق 500 حرف.';return;}
  if(trap&&trap.value.trim())return;
  button.disabled=true;button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> جارٍ الإرسال...';if(status)status.textContent='جارٍ إرسال تعليقك...';
