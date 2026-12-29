@@ -139,6 +139,10 @@
       document.getElementById('login-error').style.display = 'none';
     }
 
+    function escapeCommentHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
     async function loadComments(status, tabElement) {
       currentStatus = status;
       if (tabElement) {
@@ -176,12 +180,13 @@
           <div class="comment-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
               <div>
-                <strong style="color:#1a2b4a;">${c.author}</strong>
+                <strong style="color:#1a2b4a;">${escapeCommentHtml(c.author)}</strong>
+                ${c.email ? `<div class="meta" dir="ltr" style="text-align:right;margin-top:3px;">${escapeCommentHtml(c.email)}</div>` : ''}
                 <span class="meta"> — ${new Date(c.created_at * 1000).toLocaleString('ar-EG')}</span>
               </div>
               <span class="status-badge status-${c.status}">${statusText[c.status] || c.status}</span>
             </div>
-            <div class="body">${c.body}</div>
+            <div class="body">${escapeCommentHtml(c.body)}</div>
             <div class="meta"><i class="fa-solid fa-link"></i> المقال: ${decodeURIComponent(c.post_slug)}</div>
             <div class="actions">
               ${c.status !== 'approved' ? `<button class="btn-approve" onclick="updateStatus(${c.id}, 'approved')"><i class="fa-solid fa-check"></i> موافقة</button>` : ''}
