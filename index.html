@@ -383,10 +383,12 @@ body.dark .weekly-day-card h3,body.dark .weekly-item-card h3,body.dark .weekly-b
 .drawer-head{padding:22px 24px;border-bottom:1px solid rgba(184,134,11,.2);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--navy);z-index:5}
 .drawer-head strong{color:var(--gold);font-size:1.15rem;font-family:var(--font-serif);letter-spacing:.5px}
 .drawer-head button{color:var(--gold);font-size:1.4rem;cursor:pointer}
-.drawer ul li > a{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem;color:#d8e0ec;cursor:pointer;transition:.3s;font-family:var(--font-sans);font-weight:500}
+.drawer ul li > a{display:flex;align-items:center;justify-content:flex-start;gap:0;padding:14px 22px;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem;color:#d8e0ec;cursor:pointer;transition:.3s;font-family:var(--font-sans);font-weight:500}
+.drawer-bullet{width:7px;height:7px;min-width:7px;height:7px;background:#cfa034;border-radius:1px;display:inline-block;flex-shrink:0;margin-left:11px;transition:opacity .25s,box-shadow .25s}
+.drawer-label{display:inline-block;min-width:0}
+.drawer ul li > a:hover .drawer-bullet{opacity:.78;box-shadow:0 0 7px rgba(207,160,52,.55)}
 .drawer ul li > a:hover{background:rgba(184,134,11,.1);color:var(--gold);padding-right:28px}
 .drawer ul li > a.active{background:rgba(184,134,11,.15);color:var(--gold);border-right:3px solid var(--gold)}
-.drawer ul li > a i:first-child{color:var(--gold);width:22px;margin-left:10px;font-size:.9rem}
 .drawer ul li > a i:last-child{font-size:.7rem;color:var(--gold);transition:.3s}
 .drawer ul li > a.open i:last-child{transform:rotate(90deg)}
 .drawer .submenu{display:none;background:rgba(0,0,0,.2)}
@@ -695,7 +697,7 @@ main.container{padding-bottom:8px!important}
   .drawer-head strong{font-size:1rem}
   .drawer-head button{font-size:1.2rem}
   .drawer ul li > a{padding:8px 16px;font-size:.82rem;line-height:1.4}
-  .drawer ul li > a i:first-child{width:18px;margin-left:8px;font-size:.8rem}
+  .drawer-bullet{margin-left:8px}
   .drawer ul li > a i:last-child{font-size:.65rem}
   .drawer .submenu li a{padding:7px 36px 7px 16px;font-size:.76rem}
   .drawer .submenu li a::before{right:18px}
@@ -1143,22 +1145,22 @@ main.container{padding-bottom:8px!important}
     <button onclick="closeDrawer()" aria-label="إغلاق"><i class="fa-solid fa-times"></i></button>
   </div>
   <ul>
-    <li><a onclick="showView('home')"><span><i class="fa-solid fa-house"></i>الرئيسية</span></a></li>
-    <li><a onclick="showView('tafsir')"><span>تفسير القرآن</span></a></li>
-    <li><a onclick="showView('duas')"><span><i class="fa-solid fa-hands-praying"></i>أدعية وزيارات</span></a></li>
-    <li><a onclick="showView('weekly')"><span><i class="fa-solid fa-hands-praying"></i>نور الأسبوع</span></a></li>
-    <li><a onclick="showView('fiqh')"><span><i class="fa-solid fa-scale-balanced"></i>مسائل فقهية</span></a></li>
-    <li><a onclick="showView('articles')"><span><i class="fa-solid fa-lightbulb"></i>رؤى ومقالات</span></a></li>
-    <li><a onclick="showView('library')"><span><i class="fa-solid fa-book"></i>المكتبة</span></a></li>
-    <li><a onclick="showView('videos')"><span><i class="fa-solid fa-video"></i>المرئيات</span></a></li>
-    <li><a onclick="showView('audios')"><span><i class="fa-solid fa-headphones"></i>الصوتيات</span></a></li>
-    <li><a onclick="showView('news')"><span><i class="fa-regular fa-newspaper"></i>الأخبار</span></a></li>
-    <li><a onclick="showView('greats')"><span><i class="fa-solid fa-star"></i>عظماؤنا</span></a></li>
-    <li><a onclick="showView('courses')"><span><i class="fa-solid fa-graduation-cap"></i>دورات تعليمية</span></a></li>
-    <li><a onclick="showView('competitions')"><span><i class="fa-solid fa-trophy"></i>مسابقات</span></a></li>
-    <li><a onclick="showView('family')"><span><i class="fa-solid fa-handshake-angle"></i>انضم إلينا</span></a></li>
-    <li><a onclick="showView('about')"><span><i class="fa-solid fa-circle-info"></i>عن المنصة</span></a></li>
-    <li><a onclick="showView('contact')"><span><i class="fa-solid fa-address-book"></i>تواصل معنا</span></a></li>
+    <li><a onclick="showView('home')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">الرئيسية</span></a></li>
+    <li><a onclick="showView('tafsir')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">تفسير القرآن</span></a></li>
+    <li><a onclick="showView('duas')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">أدعية وزيارات</span></a></li>
+    <li><a onclick="showView('weekly')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">نور الأسبوع</span></a></li>
+    <li><a onclick="showView('fiqh')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">مسائل فقهية</span></a></li>
+    <li><a onclick="showView('articles')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">رؤى ومقالات</span></a></li>
+    <li><a onclick="showView('library')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">المكتبة</span></a></li>
+    <li><a onclick="showView('videos')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">المرئيات</span></a></li>
+    <li><a onclick="showView('audios')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">الصوتيات</span></a></li>
+    <li><a onclick="showView('news')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">الأخبار</span></a></li>
+    <li><a onclick="showView('greats')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">عظماؤنا</span></a></li>
+    <li><a onclick="showView('courses')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">دورات تعليمية</span></a></li>
+    <li><a onclick="showView('competitions')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">مسابقات</span></a></li>
+    <li><a onclick="showView('family')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">انضم إلينا</span></a></li>
+    <li><a onclick="showView('about')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">عن المنصة</span></a></li>
+    <li><a onclick="showView('contact')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">تواصل معنا</span></a></li>
   </ul>
 </nav>
 <div class="overlay" id="overlay" onclick="closeDrawer()"></div>
