@@ -1341,69 +1341,45 @@ function extractYT(input){
 // التحميل المتوازي لتسريع الموقع
 async function loadAll(){
   window.__mishkatUsingBackup=false;
+  const loading=$('homeLoading');
+  if(loading){loading.style.display='block';loading.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل أحدث الإضافات...';}
   articles=[]; books=[]; audios=[]; videos=[]; news=[]; daily=null; fiqh=[]; weekly=[]; greats=[]; courses=[]; duasVisits=[]; tafsirData={series:[],episodes:[]};
   try {
-    const [      d, fq, apiFq, w, g, c, b, a, v, n, tafsir, dv, ...articleResults
-    ] = await Promise.all([
-      fetchJSON('daily.json'),
-      fetchJSON('fiqh-qa.json'),
-      fetchJSON('/api/fiqh'),
-      fetchJSON('weekly.json'),
-      fetchJSON('greats.json'),
-      fetchJSON('courses.json'),
-      fetchJSON('books.json'),
-      fetchJSON('audios.json'),
-      fetchJSON('videos.json'),
-      fetchJSON('news.json'),
-      fetchJSON('quran-tafsir.json'),
-      fetchJSON('duas-visits.json'),
+    const [d, fq, apiFq, w, g, c, b, a, v, n, tafsir, dv, ...articleResults] = await Promise.all([
+      fetchJSON('daily.json'), fetchJSON('fiqh-qa.json'), fetchJSON('/api/fiqh'),
+      fetchJSON('weekly.json'), fetchJSON('greats.json'), fetchJSON('courses.json'),
+      fetchJSON('books.json'), fetchJSON('audios.json'), fetchJSON('videos.json'),
+      fetchJSON('news.json'), fetchJSON('quran-tafsir.json'), fetchJSON('duas-visits.json'),
       ...ARTICLE_FILES.map(f => fetchJSON(f.file))
     ]);
-
-    if(d && d.text) daily = d;
-    if(fq && fq.items) fiqh = fq.items;
-    if(apiFq && apiFq.success && Array.isArray(apiFq.questions)) {
-      fiqh = apiFq.questions.map(q=>({
-        question: q.question,
-        answer: q.answer||'',
-        category: q.category||'',
-        date: (q.answered_at||q.created_at||'').split(' ')[0]
-      })).concat(fiqh);
-    }
-    if(w && w.items) weekly = w.items;
-    if(g && g.items) greats = g.items;
-    if(c && c.items) courses = c.items;
-    if(b && b.items) books = b.items;
-    if(a && a.items) audios = a.items;
-    if(v && v.items) videos = v.items;
-    if(n && n.items) news = n.items;
+    if(d && d.text) daily=d;
+    if(fq && fq.items) fiqh=fq.items;
+    if(apiFq && apiFq.success && Array.isArray(apiFq.questions)) fiqh=apiFq.questions.map(q=>({question:q.question,answer:q.answer||'',category:q.category||'',date:(q.answered_at||q.created_at||'').split(' ')[0]})).concat(fiqh);
+    if(w && w.items) weekly=w.items;
+    if(g && g.items) greats=g.items;
+    if(c && c.items) courses=c.items;
+    if(b && b.items) books=b.items;
+    if(a && a.items) audios=a.items;
+    if(v && v.items) videos=v.items;
+    if(n && n.items) news=n.items;
     if(tafsir && typeof tafsir==='object') tafsirData={series:Array.isArray(tafsir.series)?tafsir.series:[],episodes:Array.isArray(tafsir.episodes)?tafsir.episodes:[]};
     if(dv && Array.isArray(dv.items)) duasVisits=dv.items;
-
-    ARTICLE_FILES.forEach((fObj, index) => {
-      const data = articleResults[index];
-      if(data && data.items) {
-        data.items.forEach(item => articles.push({
-          id: item.id || item.slug || '',
-          cat: fObj.cat,
-          title: item.title_ar||'',
-          author: item.author_ar||'',
-          date: item.date||'',
-          excerpt: item.excerpt_ar||'',
-          image: item.image||'',
-          body: item.body_ar||''
-        }));
-      }
+    ARTICLE_FILES.forEach((fObj,index)=>{
+      const data=articleResults[index];
+      if(data && Array.isArray(data.items)) data.items.forEach(item=>articles.push({id:item.id||item.slug||'',cat:fObj.cat,title:item.title_ar||'',author:item.author_ar||'',date:item.date||'',excerpt:item.excerpt_ar||'',image:item.image||'',body:item.body_ar||''}));
     });
-
-    renderDaily();
+    try{renderDaily();}catch(renderError){console.error('تعذر تحديث المحتوى اليومي:',renderError);}
     if(!window.__mishkatUsingBackup && navigator.onLine) showOfflineBanner(false);
-    $('homeLoading').style.display = 'none';
-    renderHome();
   } catch(err) {
-    console.error("خطأ في تحميل البيانات:", err);
+    console.error('خطأ في تحميل البيانات:',err);
     showOfflineBanner(true,'تعذر الاتصال - يتم عرض البيانات المتاحة');
-    $('homeLoading').innerHTML = 'تعذر الاتصال. يتم عرض آخر بيانات متاحة إن وجدت.';
+    if(loading) loading.innerHTML='تعذر تحميل بعض البيانات. <button type="button" onclick="loadAll()" style="margin:12px auto;padding:9px 18px;border:1px solid var(--gold);border-radius:20px;background:transparent;color:var(--gold);font:inherit;cursor:pointer">إعادة المحاولة</button>';
+  } finally {
+    if(loading && !loading.innerHTML.includes('إعادة المحاولة')) loading.style.display='none';
+    try{renderHome();}catch(renderError){
+      console.error('تعذر عرض أحدث الإضافات:',renderError);
+      if(loading){loading.style.display='block';loading.textContent='تعذر عرض أحدث الإضافات. يرجى إعادة تحميل الصفحة.';}
+    }
   }
 }
 
