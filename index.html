@@ -825,6 +825,14 @@ main.container{padding-bottom:8px!important}
   .header-actions{flex:0 0 auto!important;z-index:4!important}
 }
 
+
+/* واجهة الأقسام المغلقة */
+.section-maintenance-overlay{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:28px 18px;text-align:center;background:var(--cream);color:var(--navy);border:1px solid var(--border);border-radius:8px;min-height:220px}
+body.dark .section-maintenance-overlay{background:#182437;color:#f4ead4;border-color:#34445b}
+.section-maintenance-overlay .maintenance-icon{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold-light);color:var(--gold);font-size:1.5rem}
+.section-maintenance-overlay h2{font-family:var(--font-serif);font-size:1.35rem;margin:0}
+.section-maintenance-overlay p{font-size:.9rem;color:var(--muted);margin:0;line-height:1.8}
+
 </style>
 </head>
 <body>
@@ -1258,6 +1266,22 @@ function formatContentFootnotes(container){
 function formatRenderedContent(root=document){root.querySelectorAll('.article .content,.week-card .body,.fiqh .a,.md-content').forEach(formatContentFootnotes);}
 
 
+
+let sectionLocks=[];
+function sectionLockEntry(key){return sectionLocks.find(x=>String(x.key||'').trim()===String(key||'').trim());}
+function setMaintenanceOverlay(containerId,key,label){
+ const el=typeof containerId==='string'?$(containerId):containerId;if(!el)return false;
+ let overlay=el.querySelector(':scope > .section-maintenance-overlay');
+ const entry=sectionLockEntry(key),locked=!!(entry&&entry.locked===true);
+ if(!locked){if(overlay)overlay.remove();return false;}
+ if(!overlay){overlay=document.createElement('div');overlay.className='section-maintenance-overlay';el.appendChild(overlay);}
+ el.style.position='relative';
+ overlay.innerHTML='<span class="maintenance-icon"><i class="fa-solid fa-lock"></i></span><h2>هذا القسم تحت الصيانة</h2><p>نعمل على تجهيزه ونأمل زيارتكم قريباً.</p>';
+ overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');
+ return true;
+}
+function guardSubsection(key,containerId,label){return setMaintenanceOverlay(containerId,key,label);}
+
 function showView(id, push=true){
   const banner=document.querySelector('.banner'); if(banner) banner.style.display=id==='home'?'block':'none';
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
@@ -1267,6 +1291,7 @@ function showView(id, push=true){
   closeDrawer();
   if(push && id!==currentView){ window.history.pushState({view:id},'',id==='home'?location.pathname:'#'+id); }
   currentView=id;
+  if(setMaintenanceOverlay('view-'+id,id,id)) return;
   if(id==='home') renderHome();
   if(id==='tafsir'){ tafsirSeriesIndex=-1; if($('tafsirSearch')) $('tafsirSearch').value=''; renderTafsir(); }
   if(id==='articles') renderArticlesView(articlesFilter);
@@ -1353,6 +1378,8 @@ async function loadAll(){
       fetchJSON('news.json'), fetchJSON('quran-tafsir.json'), fetchJSON('duas-visits.json'),
       ...ARTICLE_FILES.map(f => fetchJSON(f.file))
     ]);
+    const lockConfig=await fetchJSON('section-locks.json');
+    sectionLocks=lockConfig&&Array.isArray(lockConfig.items)?lockConfig.items:[];
     if(d && d.text) daily=d;
     if(fq && fq.items) fiqh=fq.items;
     if(apiFq && apiFq.success && Array.isArray(apiFq.questions)) fiqh=apiFq.questions.map(q=>({question:q.question,answer:q.answer||'',category:q.category||'',date:(q.answered_at||q.created_at||'').split(' ')[0]})).concat(fiqh);
@@ -1838,6 +1865,7 @@ function weeklyGoDays(){
   renderWeekly(); window.scrollTo({top:0,behavior:'smooth'});
 }
 function weeklyGoItems(day){
+  if(guardSubsection('weekly:day:'+day,'weeklyList','يوم '+day))return;
   weeklyView='items'; weeklyDay=day; weeklyItemIdx=-1;
   history.pushState({view:'weekly',weeklyView:'items',weeklyDay:day},'','#weekly-'+encodeURIComponent(day));
   renderWeekly(); window.scrollTo({top:0,behavior:'smooth'});
@@ -1897,7 +1925,7 @@ function renderTafsir(){
  if(!visible.length){area.innerHTML='<div class="empty"><i class="fa-solid fa-book-quran"></i><h3>لا توجد حلقات تفسيرية منشورة حالياً</h3><p>ستظهر السور والدروس هنا عند إضافتها من لوحة التحكم.</p></div>';return;}
  area.innerHTML='<div class="grid tafsir-series-grid">'+visible.map(x=>{const idx=series.indexOf(x),name=x.title||x.name||'',count=episodes.filter(e=>tafsirSeriesName(e)===name).length;const cover=x.image?'<img class="card-img" src="'+esc(x.image)+'" alt="'+esc(name)+'">':'<span class="tafsir-series-placeholder"><i class="fa-solid fa-book-quran"></i></span>';return '<button class="card tafsir-series-card" onclick="openTafsirSeries('+idx+')">'+cover+'<span class="card-body"><strong class="card-title">'+esc(name)+'</strong><span class="card-excerpt">'+esc(cleanExcerpt(x.description||''))+'</span><span class="card-meta"><span><i class="fa-solid fa-play-circle"></i> '+count+' حلقة</span></span></span></button>';}).join('')+'</div>';
 }
-function openTafsirSeries(index){tafsirSeriesIndex=index;if($('tafsirSearch'))$('tafsirSearch').value='';renderTafsir();}
+function openTafsirSeries(index){const series=tafsirSorted(tafsirData.series.filter(tafsirPublished))[index];if(series&&guardSubsection('tafsir:series:'+(series.title||series.name||''),'tafsirArea',series.title||series.name))return;tafsirSeriesIndex=index;if($('tafsirSearch'))$('tafsirSearch').value='';renderTafsir();}
 function backTafsir(){tafsirSeriesIndex=-1;if($('tafsirSearch'))$('tafsirSearch').value='';renderTafsir();}
 let currentTafsirEpisodeIndex=-1,tafsirLoadTimer=null;
 function tafsirYoutubeId(e){return extractYT(e.youtube_url)||extractYT(e.youtube_id)||extractYT(e.youtube)||'';}
@@ -1979,7 +2007,7 @@ function renderVideosPage(){
   else { const items = videos.map((v,i)=>({v,i})).filter(o=>(o.v.series||'')===currentSeries); area.innerHTML = `<div style="background:#fff;border:1px solid var(--border);border-radius:5px;padding:16px 20px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><strong style="color:var(--navy);font-size:1.05rem;font-family:var(--font-serif)">${esc(currentSeries)}</strong><div style="font-size:.82rem;color:var(--muted)">${items.length} مقطع</div></div><button class="back-btn" style="margin:0" onclick="backToSeries()"><i class="fa-solid fa-arrow-right"></i>رجوع</button></div><div class="grid">${items.map(o=>videoCardHTML(o.v,o.i)).join('')}</div>`; }
 }
 function updateVTabs(){ document.querySelectorAll('#videosTabs .tab').forEach(b=>b.classList.toggle('active', b.dataset.vnav===videosState)); }
-function openSeries(name){ videosState='detail'; currentSeries=name; updateVTabs(); renderVideosPage(); window.scrollTo({top:0,behavior:'smooth'}); }
+function openSeries(name){ if(guardSubsection('videos:series:'+name,'videosArea',name))return; videosState='detail'; currentSeries=name; updateVTabs(); renderVideosPage(); window.scrollTo({top:0,behavior:'smooth'}); }
 function backToSeries(){ videosState='series'; currentSeries=''; updateVTabs(); renderVideosPage(); window.scrollTo({top:0,behavior:'smooth'}); }
 function playVideo(idx,fromRoute=false){ 
   const v=videos[idx]; if(!v) return;
@@ -2008,7 +2036,7 @@ function playVideo(idx,fromRoute=false){
   item.innerHTML = html + '<div class="body"><h3>'+esc(v.title)+'</h3></div>'; 
 }
 
-function buildAudioTabs(){ const tabs=$('audiosTabs'); if(!tabs) return; const series=[...new Set(audios.map(a=>a.series).filter(Boolean))]; if(!series.length){ tabs.innerHTML=''; tabs.style.display='none'; return; } tabs.style.display='flex'; tabs.innerHTML = `<button class="tab ${audioSeries==='all'?'active':''}" data-audio="all">كل الصوتيات</button>` + series.map(s=>`<button class="tab ${audioSeries===s?'active':''}" data-audio="${esc(s)}">${esc(s)}</button>`).join(''); tabs.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ audioSeries=b.dataset.audio; buildAudioTabs(); renderAudios(); })); }
+function buildAudioTabs(){ const tabs=$('audiosTabs'); if(!tabs) return; const series=[...new Set(audios.map(a=>a.series).filter(Boolean))]; if(!series.length){ tabs.innerHTML=''; tabs.style.display='none'; return; } tabs.style.display='flex'; tabs.innerHTML = `<button class="tab ${audioSeries==='all'?'active':''}" data-audio="all">كل الصوتيات</button>` + series.map(s=>`<button class="tab ${audioSeries===s?'active':''}" data-audio="${esc(s)}">${esc(s)}</button>`).join(''); tabs.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ if(guardSubsection('audios:series:'+b.dataset.audio,'audiosList',b.dataset.audio))return; audioSeries=b.dataset.audio; buildAudioTabs(); renderAudios(); })); }
 
 function openAudio(i,fromRoute=false){const a=audios[i];if(!a)return;if(!fromRoute)setDeepRoute('audio',a);showView('audios',false);const list=$('audiosList');if(list)list.innerHTML='<div class="audio-card"><h2>'+richTitle(a.title||'')+'</h2>'+(a.speaker?'<p>'+esc(a.speaker)+'</p>':'')+'<audio controls autoplay preload="metadata" style="width:100%"><source src="/audios/'+esc(a.file||'')+'" type="audio/mpeg"></audio></div>';}
 function renderAudios(){ const list=$('audiosList'), empty=$('audiosEmpty'); if(!list) return; let items=audios; if(audioSeries!=='all') items=audios.filter(a=>a.series===audioSeries); if(!items.length){ list.innerHTML=''; empty.classList.remove('hidden'); return; } empty.classList.add('hidden'); list.innerHTML = items.map(a=>{ const src='/audios/'+a.file; return `<div class="audio-card">${a.series?`<span class="card-cat">${esc(a.series)}</span>`:''}<h3>${richTitle(a.title)}</h3><div class="meta">${a.speaker?`<span><i class="fa-solid fa-microphone"></i>${esc(a.speaker)}</span>`:''}${a.date?`<span><i class="fa-regular fa-calendar"></i>${esc(a.date)}</span>`:''}</div><audio controls preload="none"><source src="${src}" type="audio/mpeg"></audio></div>`; }).join(''); }
@@ -2051,7 +2079,7 @@ function renderBooks(filter){
   empty.classList.add('hidden');
   grid.innerHTML=items.map(b=>{const idx=books.indexOf(b);const cover=b.cover?`<img src="${esc(b.cover)}" class="cover" loading="lazy">`:`<div class="cover-ph"><i class="fa-solid fa-book"></i></div>`;return `<div class="book-card">${cover}<div class="body"><h3>${richTitle(b.title)}</h3>${b.author?`<div class="author"><i class="fa-solid fa-user-pen"></i>${esc(b.author)}</div>`:''}<p class="desc">${b.description&&!excerptIsRedundant(b.title,b.description)?esc(cleanExcerpt(b.description)):''}</p><div class="actions"><button class="btn" onclick="showDownload(${idx})"><i class="fa-solid fa-download"></i>تحميل</button></div></div></div>`;}).join('');
 }
-function openLibCat(cat){ closeDrawer(); showView('library'); renderBooks(cat); }
+function openLibCat(cat){ closeDrawer(); showView('library'); if(guardSubsection('library:'+cat,'libraryGrid',libNames[cat]||cat))return; renderBooks(cat); }
 function openBook(i,fromRoute=false){const b=books[i];if(!b)return;if(!fromRoute)setDeepRoute('book',b);showView('library',false);$('libraryCategories')?.classList.add('hidden');$('libraryGrid')?.classList.remove('hidden');$('libraryEmpty')?.classList.add('hidden');$('libTitle').textContent=b.title||'الكتاب';$('libraryGrid').innerHTML='<div class="book-card"><div class="body"><h2>'+esc(b.title||'')+'</h2>'+(b.author?'<p>'+esc(b.author)+'</p>':'')+'<p class="desc">'+esc(cleanExcerpt(b.description||''))+'</p><div class="actions"><button class="btn" onclick="showDownload('+i+')"><i class="fa-solid fa-download"></i>تحميل الكتاب</button></div></div></div>';}
 function showDownload(i){ const b=books[i]; if(!b) return; setDeepRoute('book',b); if(b.pdf_url) window.open(b.pdf_url,'_blank'); else if(b.word_url) window.open(b.word_url,'_blank'); else alert('⚠️ الملف غير متوفر'); }
 
