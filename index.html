@@ -417,6 +417,8 @@ body.dark .weekly-day-card h3,body.dark .weekly-item-card h3,body.dark .weekly-b
 .sr-item .title{color:var(--navy);font-weight:700;font-size:1rem;margin-bottom:6px;font-family:var(--font-serif);line-height:1.5}
 .sr-item .exc{color:var(--muted);font-size:.82rem;line-height:1.7}
 
+mark.search-hit{background:#f5d78e;color:#1a1a1a;padding:1px 3px;border-radius:3px;font-weight:700;scroll-margin-top:90px}
+body.dark mark.search-hit{background:rgba(184,134,11,.45);color:#fff}
 /* تعليقات مقالات رؤى ومقالات */
 .article-comments{margin-top:24px;padding:16px;border:1px solid var(--border);border-top:3px solid var(--gold);border-radius:7px;background:var(--white);font-family:var(--font-sans)}
 .article-comments .comments-heading{display:flex;align-items:center;gap:8px;margin:0 0 5px;color:var(--navy)}
@@ -2040,7 +2042,105 @@ function openLibCat(cat){ closeDrawer(); showView('library'); renderBooks(cat); 
 function openBook(i,fromRoute=false){const b=books[i];if(!b)return;if(!fromRoute)setDeepRoute('book',b);showView('library',false);$('libraryCategories')?.classList.add('hidden');$('libraryGrid')?.classList.remove('hidden');$('libraryEmpty')?.classList.add('hidden');$('libTitle').textContent=b.title||'الكتاب';$('libraryGrid').innerHTML='<div class="book-card"><div class="body"><h2>'+esc(b.title||'')+'</h2>'+(b.author?'<p>'+esc(b.author)+'</p>':'')+'<p class="desc">'+esc(b.description||'')+'</p><div class="actions"><button class="btn" onclick="showDownload('+i+')"><i class="fa-solid fa-download"></i>تحميل الكتاب</button></div></div></div>';}
 function showDownload(i){ const b=books[i]; if(!b) return; setDeepRoute('book',b); if(b.pdf_url) window.open(b.pdf_url,'_blank'); else if(b.word_url) window.open(b.word_url,'_blank'); else alert('⚠️ الملف غير متوفر'); }
 
-function doSearch(q){ q=(q||'').trim().toLowerCase(); const box=$('searchResults'); if(q.length<2){ box.innerHTML=''; return; } const r=[]; articles.forEach((a,i)=>{ if((a.title+a.excerpt+a.body+a.author).toLowerCase().includes(q)) r.push({type:'article',label:'مقال',idx:i,title:a.title,excerpt:a.excerpt}); }); greats.forEach((g,i)=>{ if((g.name+(g.excerpt||'')+(g.body||'')).toLowerCase().includes(q)) r.push({type:'great',label:'عظيم',idx:i,title:g.name,excerpt:g.excerpt||''}); }); books.forEach((b,i)=>{ if((b.title+(b.description||'')+(b.author||'')).toLowerCase().includes(q)) r.push({type:'book',label:'كتاب',idx:i,title:b.title,excerpt:b.description||''}); }); audios.forEach((a,i)=>{ if((a.title+(a.speaker||'')).toLowerCase().includes(q)) r.push({type:'audio',label:'صوتي',idx:i,title:a.title,excerpt:a.description||''}); }); videos.forEach((v,i)=>{ if((v.title+(v.channel||'')).toLowerCase().includes(q)) r.push({type:'video',label:'مرئي',idx:i,title:v.title,excerpt:v.description||''}); }); news.forEach((n,i)=>{ if((n.title+(n.excerpt||'')).toLowerCase().includes(q)) r.push({type:'news',label:'خبر',idx:i,title:n.title,excerpt:n.excerpt||''}); }); fiqh.forEach((f,i)=>{ if((f.question+(f.answer||'')).toLowerCase().includes(q)) r.push({type:'fiqh',label:'فقهي',idx:i,title:f.question,excerpt:f.answer||''}); }); tafsirData.episodes.forEach((e,i)=>{if(!tafsirPublished(e))return;const h=[e.title,e.sheikh,e.interpreter,e.series,e.surah,e.ayah_range,e.part_page,e.description].join(' ').toLowerCase();if(h.includes(q))r.push({type:'tafsir',label:'تفسير القرآن',idx:i,title:e.title||'حلقة تفسيرية',excerpt:[tafsirSeriesName(e),e.sheikh||e.interpreter,e.ayah_range||e.part_page].filter(Boolean).join(' • ')});}); tafsirSorted(tafsirData.series.filter(tafsirPublished)).forEach((x,i)=>{const name=x.title||x.name||'';if(name.toLowerCase().includes(q))r.push({type:'tafsir-series',label:'سورة / سلسلة',idx:i,title:name,excerpt:x.description||''});}); if(!r.length){ box.innerHTML='<p style="color:var(--muted);text-align:center;padding:20px">لا توجد نتائج</p>'; return; } box.innerHTML = r.slice(0,15).map(x=>`<div class="sr-item" onclick="closeSearch();openItem('${x.type}',${x.idx})"><div class="type">${x.label}</div><div class="title">${esc(x.title)}</div><div class="exc">${esc(x.excerpt).slice(0,80)}...</div></div>`).join(''); }
+
+/* أدوات البحث الذكي وتمييز التطابقات العربية */
+let activeSearchQuery='';
+function searchPlainText(value){
+ const box=document.createElement('div');
+ box.innerHTML=String(value||'').replace(/<br\s*\/?\s*>/gi,' ').replace(/<\/(p|div|li|h[1-6])\s*>/gi,' ');
+ return (box.textContent||'').replace(/\u00a0/g,' ').replace(/&nbsp;/gi,' ').replace(/\s+/g,' ').trim();
+}
+function normalizeSearchText(value){
+ return String(value||'').normalize('NFD').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/[ة]/g,'ه').replace(/[ى]/g,'ي').toLowerCase();
+}
+function findSearchMatch(text,query){
+ const source=String(text||''), q=normalizeSearchText(query);
+ if(!q)return -1;
+ const normalized=normalizeSearchText(source);
+ return normalized.indexOf(q);
+}
+function smartSearchSnippet(title,excerpt,body,query){
+ const cleanBody=searchPlainText(body), cleanExcerpt=searchPlainText(excerpt), cleanTitle=searchPlainText(title);
+ const source=cleanBody||cleanExcerpt;
+ const at=findSearchMatch(source,query);
+ if(at>=0){
+   const qlen=normalizeSearchText(query).length;
+   const start=Math.max(0,at-50), end=Math.min(source.length,at+qlen+70);
+   return (start>0?'...':'')+source.slice(start,end)+(end<source.length?'...':'');
+ }
+ if(findSearchMatch(cleanTitle,query)>=0)return (source||cleanExcerpt||cleanTitle).slice(0,120);
+ return (cleanExcerpt||source||cleanTitle).slice(0,120);
+}
+function highlightTextNodes(root,query){
+ if(!root||!query)return null;
+ const q=normalizeSearchText(query);
+ if(!q)return null;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){
+   if(!node.nodeValue||!node.nodeValue.trim()||node.parentElement?.closest('mark,script,style'))return NodeFilter.FILTER_REJECT;
+   return NodeFilter.FILTER_ACCEPT;
+ }});
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ let first=null;
+ nodes.forEach(node=>{
+   const original=node.nodeValue, normalized=normalizeSearchText(original);
+   let from=0, ranges=[];
+   while(from<normalized.length){
+     const at=normalized.indexOf(q,from);if(at<0)break;
+     ranges.push([at,at+q.length]);from=at+q.length;
+   }
+   if(!ranges.length)return;
+   /* المطابقة المعتادة مع الحفاظ على النص الأصلي؛ الفهارس بعد حذف التشكيل تُعاد إلى مواضع النص */
+   const map=[];let clean='';
+   for(let i=0;i<original.length;i++){
+     const part=normalizeSearchText(original[i]);
+     for(let j=0;j<part.length;j++){clean+=part[j];map.push(i);}
+   }
+   const frag=document.createDocumentFragment();let cursor=0;
+   ranges.forEach(([a,b])=>{
+     const start=map[a], end=(map[b-1]??start)+1;
+     if(start<cursor)return;
+     frag.appendChild(document.createTextNode(original.slice(cursor,start)));
+     const mark=document.createElement('mark');mark.className='search-hit';mark.textContent=original.slice(start,end);frag.appendChild(mark);
+     if(!first)first=mark;cursor=end;
+   });
+   frag.appendChild(document.createTextNode(original.slice(cursor)));
+   node.parentNode?.replaceChild(frag,node);
+ });
+ return first;
+}
+function highlightSearchContent(root,query){
+ if(!root||!query)return null;
+ const first=highlightTextNodes(root,query);
+ if(first){first.scrollIntoView({behavior:'smooth',block:'center'});}
+ return first;
+}
+function scrollToSearchMatch(root,query){
+ if(!query){window.scrollTo({top:0,behavior:'smooth'});return;}
+ requestAnimationFrame(()=>{const first=highlightSearchContent(root,query);if(!first)root?.scrollIntoView({behavior:'smooth',block:'start'});});
+}
+
+
+function doSearch(q){
+ activeSearchQuery=String(q||'').trim();
+ const query=activeSearchQuery, nq=normalizeSearchText(query), box=$('searchResults');
+ if(nq.length<2){box.innerHTML='';return;}
+ const results=[];
+ const add=(type,label,idx,title,excerpt,haystack)=>{
+   if(findSearchMatch(haystack,query)>=0)results.push({type,label,idx,title:searchPlainText(title),excerpt:smartSearchSnippet(title,excerpt,haystack,query)});
+ };
+ articles.forEach((a,i)=>add('article','مقال',i,a.title,a.excerpt,[a.title,a.excerpt,a.body,a.author].join(' ')));
+ greats.forEach((g,i)=>add('great','عظيم',i,g.name,g.excerpt||'',[g.name,g.title,g.quote,g.excerpt,g.body].join(' ')));
+ books.forEach((b,i)=>add('book','كتاب',i,b.title,b.description||'', [b.title,b.description,b.author].join(' ')));
+ audios.forEach((a,i)=>add('audio','صوتي',i,a.title,a.description||'', [a.title,a.speaker,a.description].join(' ')));
+ videos.forEach((v,i)=>add('video','مرئي',i,v.title,v.description||'', [v.title,v.channel,v.description].join(' ')));
+ news.forEach((n,i)=>add('news','خبر',i,n.title,n.excerpt||'', [n.title,n.excerpt,n.body].join(' ')));
+ fiqh.forEach((f,i)=>add('fiqh','فقهي',i,f.question,f.answer||'', [f.question,f.answer,f.category].join(' ')));
+ tafsirData.episodes.forEach((e,i)=>{if(!tafsirPublished(e))return;const h=[e.title,e.sheikh,e.interpreter,e.series,e.surah,e.ayah_range,e.part_page,e.description].join(' ');if(findSearchMatch(h,query)>=0)results.push({type:'tafsir',label:'تفسير القرآن',idx:i,title:searchPlainText(e.title||'حلقة تفسيرية'),excerpt:searchPlainText([tafsirSeriesName(e),e.sheikh||e.interpreter,e.ayah_range||e.part_page].filter(Boolean).join(' • '))});});
+ tafsirSorted(tafsirData.series.filter(tafsirPublished)).forEach((x,i)=>{const name=x.title||x.name||'';if(findSearchMatch(name+' '+(x.description||''),query)>=0)results.push({type:'tafsir-series',label:'سورة / سلسلة',idx:i,title:searchPlainText(name),excerpt:searchPlainText(x.description||'').slice(0,120)});});
+ if(!results.length){box.innerHTML='<p style="color:var(--muted);text-align:center;padding:20px">لا توجد نتائج</p>';return;}
+ box.innerHTML=results.slice(0,15).map(x=>`<div class="sr-item" onclick="closeSearch();openItem('${x.type}',${x.idx},${JSON.stringify(query).replace(/</g,'\\u003c')})"><div class="type">${esc(x.label)}</div><div class="title">${esc(x.title)}</div><div class="exc">${esc(x.excerpt)}</div></div>`).join('');
+ box.querySelectorAll('.sr-item').forEach(item=>{highlightTextNodes(item.querySelector('.title'),query);highlightTextNodes(item.querySelector('.exc'),query);});
+}
 
 function copyLink(e){ e.stopPropagation(); navigator.clipboard?.writeText(location.href); const b=e.currentTarget; const o=b.innerHTML; b.innerHTML='<i class="fa-solid fa-check"></i>'; setTimeout(()=>b.innerHTML=o,1500); }
 async function nativeShare(){ const title=document.querySelector('.article h1')?.textContent||document.title; if(navigator.share){ try{ await navigator.share({title,url:location.href}); return; }catch(e){} } navigator.clipboard?.writeText(location.href); alert('✅ تم النسخ'); }
