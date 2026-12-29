@@ -2066,23 +2066,32 @@ function searchPlainText(value){
 function normalizeSearchText(value){
  return String(value||'').normalize('NFD').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/[ة]/g,'ه').replace(/[ى]/g,'ي').toLowerCase();
 }
-function findSearchMatch(text,query){
+function findSearchRange(text,query){
  const source=String(text||''), q=normalizeSearchText(query);
- if(!q)return -1;
- const normalized=normalizeSearchText(source);
- return normalized.indexOf(q);
+ if(!q)return null;
+ let normalized='',map=[];
+ for(let i=0;i<source.length;i++){
+   const part=normalizeSearchText(source[i]);
+   for(let j=0;j<part.length;j++){normalized+=part[j];map.push(i);}
+ }
+ const at=normalized.indexOf(q);
+ if(at<0)return null;
+ return [map[at],(map[at+q.length-1]??map[at])+1];
+}
+function findSearchMatch(text,query){
+ const range=findSearchRange(text,query);
+ return range?range[0]:-1;
 }
 function smartSearchSnippet(title,excerpt,body,query){
  const cleanBody=searchPlainText(body), cleanExcerpt=searchPlainText(excerpt), cleanTitle=searchPlainText(title);
- const source=cleanBody||cleanExcerpt;
- const at=findSearchMatch(source,query);
- if(at>=0){
-   const qlen=normalizeSearchText(query).length;
-   const start=Math.max(0,at-50), end=Math.min(source.length,at+qlen+70);
+ let source=cleanBody, range=findSearchRange(cleanBody,query);
+ if(!range&&findSearchRange(cleanExcerpt,query)){source=cleanExcerpt;range=findSearchRange(cleanExcerpt,query);}
+ if(range){
+   const start=Math.max(0,range[0]-50), end=Math.min(source.length,range[1]+70);
    return (start>0?'...':'')+source.slice(start,end)+(end<source.length?'...':'');
  }
- if(findSearchMatch(cleanTitle,query)>=0)return (source||cleanExcerpt||cleanTitle).slice(0,120);
- return (cleanExcerpt||source||cleanTitle).slice(0,120);
+ if(findSearchRange(cleanTitle,query))return (cleanBody||cleanExcerpt||cleanTitle).slice(0,120);
+ return (cleanExcerpt||cleanBody||cleanTitle).slice(0,120);
 }
 function highlightTextNodes(root,query){
  if(!root||!query)return null;
