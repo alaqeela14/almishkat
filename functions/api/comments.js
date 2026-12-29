@@ -33,7 +33,7 @@ export async function onRequest(context) {
             const message = String(text || '').trim();
             if (!slug || !name || !address || !message) return json({ error: 'يرجى إكمال جميع الحقول المطلوبة' }, 400, corsOrigin);
             if (name.length > 60 || address.length > 254 || message.length > 500) return json({ error: 'تجاوز أحد الحقول الحد المسموح' }, 400, corsOrigin);
-            if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(address)) return json({ error: 'صيغة البريد الإلكتروني غير صحيحة' }, 400, corsOrigin);
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(address)) return json({ error: 'صيغة البريد الإلكتروني غير صحيحة' }, 400, corsOrigin);
 
             // إضافة عمود البريد تلقائياً لقواعد البيانات القديمة، دون كشفه في واجهة الزوار.
             const columns = await env.DB.prepare("PRAGMA table_info(comments)").all();
@@ -48,7 +48,7 @@ export async function onRequest(context) {
 
             await env.DB.prepare(
                 "INSERT INTO comments (post_slug, author, email, body, status) VALUES (?, ?, ?, ?, 'pending')"
-            ).bind(slug, name, address, message.replace(/<\\/?[a-z][^>]*>/gi, '')).run();
+            ).bind(slug, name, address, message.replace(/<\/?[a-z][^>]*>/gi, '')).run();
             return json({ message: 'ok' }, 201, corsOrigin);
         } catch (e) {
             return json({ error: 'تعذر حفظ التعليق حالياً. يرجى المحاولة لاحقاً.' }, 500, corsOrigin);
