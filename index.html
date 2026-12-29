@@ -2061,7 +2061,7 @@ let activeSearchQuery='';
 function searchPlainText(value){
  const box=document.createElement('div');
  box.innerHTML=String(value||'').replace(/<br\s*\/?\s*>/gi,' ').replace(/<\/(p|div|li|h[1-6])\s*>/gi,' ');
- return (box.textContent||'').replace(/\u00a0/g,' ').replace(/&nbsp;/gi,' ').replace(/\s+/g,' ').trim();
+ return (box.textContent||'').replace(/\u00a0/g,' ').replace(/!\\[([^\\]]*)\\]\\([^)]*\\)/g,'$1').replace(/\\[([^\\]]+)\\]\\([^)]*\\)/g,'$1').replace(/[`*_~>#]/g,' ').replace(/\\s+/g,' ').trim();
 }
 function normalizeSearchText(value){
  return String(value||'').normalize('NFD').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/[ة]/g,'ه').replace(/[ى]/g,'ي').toLowerCase();
@@ -2141,13 +2141,13 @@ function doSearch(q){
  const add=(type,label,idx,title,excerpt,haystack)=>{
    if(findSearchMatch(haystack,query)>=0)results.push({type,label,idx,title:searchPlainText(title),excerpt:smartSearchSnippet(title,excerpt,haystack,query)});
  };
- articles.forEach((a,i)=>add('article','مقال',i,a.title,a.excerpt,[a.title,a.excerpt,a.body,a.author].join(' ')));
- greats.forEach((g,i)=>add('great','عظيم',i,g.name,g.excerpt||'',[g.name,g.title,g.quote,g.excerpt,g.body].join(' ')));
- books.forEach((b,i)=>add('book','كتاب',i,b.title,b.description||'', [b.title,b.description,b.author].join(' ')));
- audios.forEach((a,i)=>add('audio','صوتي',i,a.title,a.description||'', [a.title,a.speaker,a.description].join(' ')));
- videos.forEach((v,i)=>add('video','مرئي',i,v.title,v.description||'', [v.title,v.channel,v.description].join(' ')));
- news.forEach((n,i)=>add('news','خبر',i,n.title,n.excerpt||'', [n.title,n.excerpt,n.body].join(' ')));
- fiqh.forEach((f,i)=>add('fiqh','فقهي',i,f.question,f.answer||'', [f.question,f.answer,f.category].join(' ')));
+ articles.forEach((a,i)=>add('article','مقال',i,a.title,a.excerpt,a.body,[a.title,a.excerpt,a.body,a.author].join(' ')));
+ greats.forEach((g,i)=>add('great','عظيم',i,g.name,g.excerpt||'',g.body||g.quote,[g.name,g.title,g.quote,g.excerpt,g.body].join(' ')));
+ books.forEach((b,i)=>add('book','كتاب',i,b.title,b.description||'',b.description||'', [b.title,b.description,b.author].join(' ')));
+ audios.forEach((a,i)=>add('audio','صوتي',i,a.title,a.description||'',a.description||'', [a.title,a.speaker,a.description].join(' ')));
+ videos.forEach((v,i)=>add('video','مرئي',i,v.title,v.description||'',v.description||'', [v.title,v.channel,v.description].join(' ')));
+ news.forEach((n,i)=>add('news','خبر',i,n.title,n.excerpt,n.body||'', [n.title,n.excerpt,n.body].join(' ')));
+ fiqh.forEach((f,i)=>add('fiqh','فقهي',i,f.question,f.answer||'',f.answer||'', [f.question,f.answer,f.category].join(' ')));
  tafsirData.episodes.forEach((e,i)=>{if(!tafsirPublished(e))return;const h=[e.title,e.sheikh,e.interpreter,e.series,e.surah,e.ayah_range,e.part_page,e.description].join(' ');if(findSearchMatch(h,query)>=0)results.push({type:'tafsir',label:'تفسير القرآن',idx:i,title:searchPlainText(e.title||'حلقة تفسيرية'),excerpt:searchPlainText([tafsirSeriesName(e),e.sheikh||e.interpreter,e.ayah_range||e.part_page].filter(Boolean).join(' • '))});});
  tafsirSorted(tafsirData.series.filter(tafsirPublished)).forEach((x,i)=>{const name=x.title||x.name||'';if(findSearchMatch(name+' '+(x.description||''),query)>=0)results.push({type:'tafsir-series',label:'سورة / سلسلة',idx:i,title:searchPlainText(name),excerpt:searchPlainText(x.description||'').slice(0,120)});});
  if(!results.length){box.innerHTML='<p style="color:var(--muted);text-align:center;padding:20px">لا توجد نتائج</p>';return;}
