@@ -101,6 +101,54 @@
       "label": "كتب فكرية",
       "parent": "المكتبة",
       "locked": false
+    },
+    {
+      "key": "competitions",
+      "label": "المسابقات",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "family",
+      "label": "انضم إلينا",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "about",
+      "label": "عن المنصة",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "contact",
+      "label": "تواصل معنا",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "tafsir:series:",
+      "label": "سلاسل التفسير (أضف اسم السلسلة إلى المعرّف)",
+      "parent": "تفسير القرآن",
+      "locked": false
+    },
+    {
+      "key": "weekly:day:",
+      "label": "أيام الأسبوع (أضف اسم اليوم إلى المعرّف)",
+      "parent": "نور الأسبوع",
+      "locked": false
+    },
+    {
+      "key": "videos:series:",
+      "label": "سلاسل المرئيات (أضف اسم السلسلة إلى المعرّف)",
+      "parent": "المرئيات",
+      "locked": false
+    },
+    {
+      "key": "audios:series:",
+      "label": "سلاسل الصوتيات (أضف اسم السلسلة إلى المعرّف)",
+      "parent": "الصوتيات",
+      "locked": false
     }
   ]
 }
