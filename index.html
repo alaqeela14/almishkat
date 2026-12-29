@@ -1871,7 +1871,7 @@ function renderTafsir(){
   const items=episodes.filter(e=>tafsirSeriesName(e)===name);
   const found=items.filter(e=>!q||[e.title,e.sheikh,e.interpreter,e.ayah_range,e.part_page,name].join(' ').toLowerCase().includes(q));
   let html='<div class="tafsir-series-head"><h3>'+richTitle(name)+'</h3><span>'+items.length+' حلقة</span></div>';
-  if(found.length)html+='<div class="tafsir-episodes">'+found.map(e=>{const idx=tafsirData.episodes.indexOf(e),yt=extractYT(e.youtube_url||e.youtube_id||''),poster=e.poster|| (yt?'https://img.youtube.com/vi/'+yt+'/mqdefault.jpg':'');const thumb=poster?'<img src="'+esc(poster)+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><span class="thumb-fallback" style="display:none"><i class="fa-solid fa-book-quran"></i></span>':'<span class="thumb-fallback"><i class="fa-solid fa-book-quran"></i></span>';const meta=[e.ayah_range||e.part_page,e.duration].filter(Boolean).map(esc).join(' • ');return '<button class="tafsir-episode" onclick="openTafsirEpisode('+idx+')"><span class="tafsir-episode-thumb">'+thumb+'<span class="thumb-play"><i class="fa-solid fa-play"></i></span></span><span class="tafsir-episode-body"><strong>'+richTitle(e.title||'حلقة تفسيرية')+'</strong><span>'+esc(e.sheikh||e.interpreter||'')+'</span><small>'+meta+'</small></span></button>';}).join('')+'</div>';
+  if(found.length)html+='<div class="tafsir-episodes">'+found.map(e=>{const idx=tafsirData.episodes.indexOf(e),yt=tafsirYoutubeId(e),poster=e.poster|| (yt?'https://img.youtube.com/vi/'+yt+'/mqdefault.jpg':'');const thumb=poster?'<img src="'+esc(poster)+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><span class="thumb-fallback" style="display:none"><i class="fa-solid fa-book-quran"></i></span>':'<span class="thumb-fallback"><i class="fa-solid fa-book-quran"></i></span>';const meta=[e.ayah_range||e.part_page,e.duration].filter(Boolean).map(esc).join(' • ');return '<button class="tafsir-episode" onclick="openTafsirEpisode('+idx+')"><span class="tafsir-episode-thumb">'+thumb+'<span class="thumb-play"><i class="fa-solid fa-play"></i></span></span><span class="tafsir-episode-body"><strong>'+richTitle(e.title||'حلقة تفسيرية')+'</strong><span>'+esc(e.sheikh||e.interpreter||'')+'</span><small>'+meta+'</small></span></button>';}).join('')+'</div>';
   else html+='<div class="empty"><h3>لا توجد حلقات مطابقة لهذا البحث</h3></div>';
   area.innerHTML=html;return;
  }
@@ -1883,8 +1883,9 @@ function renderTafsir(){
 function openTafsirSeries(index){tafsirSeriesIndex=index;if($('tafsirSearch'))$('tafsirSearch').value='';renderTafsir();}
 function backTafsir(){tafsirSeriesIndex=-1;if($('tafsirSearch'))$('tafsirSearch').value='';renderTafsir();}
 let currentTafsirEpisodeIndex=-1,tafsirLoadTimer=null;
+function tafsirYoutubeId(e){return extractYT(e.youtube_url)||extractYT(e.youtube_id)||extractYT(e.youtube)||'';}
 function tafsirEpisodeSource(e){
- const yt=extractYT(e.youtube_url||e.youtube_id||'');
+ const yt=tafsirYoutubeId(e);
  if(yt)return {type:'youtube',url:'https://www.youtube.com/embed/'+yt+'?rel=0&playsinline=1&autoplay=1',external:'https://www.youtube.com/watch?v='+yt};
  let direct=String(e.video_url||e.video_file||'').trim();
  if(direct){if(/^http:\/\//i.test(direct))direct=direct.replace(/^http:\/\//i,'https://');return {type:'video',url:direct,external:direct};}
