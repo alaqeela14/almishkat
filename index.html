@@ -1402,6 +1402,7 @@ async function loadAll(){
       const data=articleResults[index];
       if(data && Array.isArray(data.items)) data.items.forEach(item=>articles.push({id:item.id||item.slug||'',cat:fObj.cat,title:item.title_ar||'',author:item.author_ar||'',date:item.date||'',excerpt:item.excerpt_ar||'',image:item.image||'',body:item.body_ar||''}));
     });
+    [[articles,'article'],[news,'news'],[greats,'great'],[duasVisits,'duas'],[weekly,'weekly'],[fiqh,'fiqh'],[tafsirData.episodes,'tafsir'],[videos,'video'],[books,'book'],[audios,'audio']].forEach(([list,type])=>assignStableDeepIds(list,type));
     try{renderDaily();}catch(renderError){console.error('تعذر تحديث المحتوى اليومي:',renderError);}
     if(!window.__mishkatUsingBackup && navigator.onLine) showOfflineBanner(false);
   } catch(err) {
@@ -1433,6 +1434,16 @@ function deepId(item,type){
  const title=item.title||item.title_ar||item.name||item.question||item.surah||item.series||type;
  const context=item.date||item.author||item.speaker||item.channel||item.category||item.part_page||item.ayah_range||'';
  return deepSlug(title)+(context?'-'+deepSlug(context):'');
+}
+function assignStableDeepIds(list,type){
+ if(!Array.isArray(list))return;
+ const used=new Set(list.map(item=>String(item&& (item.id||item.slug||item.uid)||'').trim()).filter(Boolean).map(deepSlug));
+ list.forEach(item=>{
+  if(!item||String(item.id||item.slug||item.uid||'').trim())return;
+  const base=deepId(item,type);let candidate=base,n=2;
+  while(used.has(candidate))candidate=base+'-'+n++;
+  item.id=candidate;used.add(candidate);
+ });
 }
 function setDeepRoute(type,item){
  const id=deepId(item,type);if(!id)return;
