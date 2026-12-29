@@ -436,6 +436,10 @@ body.dark mark.search-hit{background:rgba(184,134,11,.45);color:#fff}
 .comment-item p{margin:6px 0 0;color:var(--ink);font-family:var(--font-serif);font-size:.94rem;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:1.75}
 .comments-empty{padding:13px 10px;text-align:center;color:var(--muted);background:var(--cream);border-radius:5px;font-size:.82rem}
 .comment-form{display:grid;gap:8px;margin-top:12px}
+.comment-fields-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.comment-field{display:grid;gap:4px;min-width:0;color:var(--navy);font-size:.76rem;font-weight:700}
+.comment-field small{font-size:.67rem;line-height:1.5;color:var(--muted);font-weight:400}
+.comment-honeypot{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .comment-form input,.comment-form textarea{box-sizing:border-box;width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:5px;background:var(--white);color:var(--ink);font:inherit;font-size:.86rem;outline:none}
 .comment-form input{height:39px}
 .comment-form textarea{min-height:82px;max-height:120px;resize:vertical;line-height:1.6}
@@ -462,10 +466,14 @@ body.dark .comment-form input,body.dark .comment-form textarea{background:#0d1a2
  .comment-item strong{font-size:.82rem}
  .comment-date{font-size:.64rem}
  .comment-item p{font-size:.87rem;line-height:1.65;margin-top:4px}
- .comment-form{gap:7px;margin-top:9px}
- .comment-form input{height:36px}
+ .comment-form{gap:7px;margin-top:9px;padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px))}
+ .comment-fields-row{grid-template-columns:1fr;gap:7px}
+ .comment-field{gap:3px}
+ .comment-form input{height:38px}
  .comment-form textarea{min-height:72px;max-height:104px}
- .comment-form button{width:100%;padding:8px 12px}
+ .comment-form button{width:100%;padding:10px 12px;min-height:44px}
+ .article-comments{padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px))}
+ #view-article{padding-bottom:calc(28px + env(safe-area-inset-bottom, 0px))}
 }
 
 /* الفوتر */
@@ -1628,7 +1636,7 @@ function openArticle(idx, queryOrRoute='', fromRoute=false){
   const searchExcerpt=query&&a.body&&findSearchMatch(a.excerpt,query)>=0&&findSearchMatch(a.body,query)<0?`<p>${renderMarkdown(a.excerpt)}</p>`:'';
   const commentsEnabled=a.cat!=='ahlulbayt';
   currentCommentSlug=commentsEnabled?deepId(a,'article'):'';
-  const commentsBlock=commentsEnabled?'<section class="article-comments" id="articleComments"><div class="comments-heading"><i class="fa-regular fa-comments"></i><h2>التعليقات</h2><span id="commentsCount" class="comments-count">(0)</span></div><p class="comments-intro">شارك برأيك. سيظهر تعليقك بعد مراجعة الإدارة.</p><div id="articleCommentsList" class="comments-list"><div class="comments-empty">جارٍ تحميل التعليقات...</div></div><form class="comment-form" onsubmit="submitArticleComment(event)"><input id="commentAuthor" name="author" type="text" maxlength="60" placeholder="اسمك" required autocomplete="name"><textarea id="commentBody" name="body" maxlength="500" rows="3" placeholder="اكتب تعليقك هنا..." required oninput="updateCommentCounter()"></textarea><div class="comment-form-meta"><span>سيظهر تعليقك بعد مراجعة الإدارة</span><span id="commentCounter">0/500</span></div><button id="commentSubmit" type="submit"><i class="fa-regular fa-paper-plane"></i> إرسال التعليق</button><div id="commentStatus" class="comment-status" role="status" aria-live="polite"></div></form></section>':'';
+  const commentsBlock=commentsEnabled?'<section class="article-comments" id="articleComments"><div class="comments-heading"><i class="fa-regular fa-comments"></i><h2>التعليقات</h2><span id="commentsCount" class="comments-count">(0)</span></div><p class="comments-intro">شارك برأيك. سيظهر تعليقك بعد مراجعة الإدارة.</p><div id="articleCommentsList" class="comments-list"><div class="comments-empty">جارٍ تحميل التعليقات...</div></div><form class="comment-form" onsubmit="submitArticleComment(event)" novalidate><div class="comment-fields-row"><label class="comment-field"><span>الاسم</span><input id="commentAuthor" name="author" type="text" maxlength="60" placeholder="اسمك" required autocomplete="name"></label><label class="comment-field"><span>البريد الإلكتروني</span><input id="commentEmail" name="email" type="email" maxlength="254" placeholder="name@example.com" required autocomplete="email" inputmode="email" dir="ltr"><small>بريدك لن يُنشر، ويُستخدم فقط لإشعارك عند الرد أو اعتماد التعليق</small></label></div><label class="comment-honeypot" aria-hidden="true">اترك هذا الحقل فارغاً<input id="commentWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></label><label class="comment-field"><span>نص التعليق</span><textarea id="commentBody" name="body" maxlength="500" rows="3" placeholder="اكتب تعليقك هنا..." required oninput="updateCommentCounter()"></textarea></label><div class="comment-form-meta"><span>سيظهر تعليقك بعد مراجعة الإدارة</span><span id="commentCounter">0/500</span></div><button id="commentSubmit" type="submit"><i class="fa-regular fa-paper-plane"></i> إرسال التعليق</button><div id="commentStatus" class="comment-status" role="status" aria-live="polite"></div></form></section>':'';
   $('articleBody').innerHTML = `<span class="cat">${catNames[a.cat]||''}</span><h1>${richTitle(a.title)}</h1><div class="meta"><span><i class="fa-regular fa-user"></i>${esc(a.author||'')}</span><span><i class="fa-regular fa-calendar"></i>${esc(a.date||'')}</span></div>${img}<div class="content">${searchExcerpt}${body}</div>${commentsBlock}`;
   formatRenderedContent($('articleBody'));
   if(commentsEnabled) loadArticleComments(currentCommentSlug);
@@ -1697,31 +1705,37 @@ async function loadArticleComments(slug){
  const list=$('articleCommentsList'),count=$('commentsCount');if(!list||!slug)return;
  list.innerHTML='<div class="comments-empty">جارٍ تحميل التعليقات...</div>';
  try{
-  const response=await fetch('/api/comments?slug='+encodeURIComponent(slug),{headers:{'Accept':'application/json'}});
+  const response=await fetch('/api/comments?slug='+encodeURIComponent(slug),{method:'GET',headers:{'Accept':'application/json'},cache:'no-store'});
   if(!response.ok)throw new Error('تعذر تحميل التعليقات');
-  const comments=await response.json(),published=Array.isArray(comments)?comments:[];
-  if(count)count.textContent='('+published.length+')';
-  if(!published.length){list.innerHTML='<div class="comments-empty">لا توجد تعليقات بعد — كن أول من يشارك برأيه.</div>';return;}
-  list.innerHTML=published.map(c=>{
+  const comments=await response.json();
+  if(!Array.isArray(comments))throw new Error('استجابة غير صالحة من الخادم');
+  if(count)count.textContent='('+comments.length+')';
+  if(!comments.length){list.innerHTML='<div class="comments-empty">لا توجد تعليقات بعد — كن أول من يشارك برأيه.</div>';return;}
+  list.innerHTML=comments.map(c=>{
    const author=String(c.author||'زائر').trim()||'زائر',initial=Array.from(author)[0]||'ز';
    const date=formatCommentDate(c.created_at);
    return '<article class="comment-item"><div class="comment-avatar" aria-hidden="true">'+esc(initial)+'</div><div class="comment-content"><div class="comment-head"><strong>'+esc(author)+'</strong>'+(date?'<time class="comment-date">'+esc(date)+'</time>':'')+'</div><p>'+esc(String(c.body||''))+'</p></div></article>';
   }).join('');
- }catch(error){if(count)count.textContent='(—)';list.innerHTML='<div class="comments-empty">تعذر تحميل التعليقات حالياً. يرجى المحاولة لاحقاً.</div>';}
+ }catch(error){
+  if(count)count.textContent='(—)';
+  list.innerHTML='<div class="comments-empty">تعذر تحميل التعليقات حالياً. يرجى التحقق من الاتصال والمحاولة مجدداً.<br><button type="button" class="comment-retry" onclick="loadArticleComments(decodeURIComponent(\''+encodeURIComponent(slug)+'\'))">إعادة المحاولة</button></div>';
+ }
 }
 async function submitArticleComment(event){
  event.preventDefault();
- const author=$('commentAuthor'),body=$('commentBody'),button=$('commentSubmit'),status=$('commentStatus');
- if(!currentCommentSlug||!author||!body||!button||button.disabled)return;
- const name=author.value.trim(),message=body.value.trim();
- if(!name||!message){if(status)status.textContent='يرجى كتابة الاسم والتعليق.';return;}
+ const author=$('commentAuthor'),email=$('commentEmail'),body=$('commentBody'),trap=$('commentWebsite'),button=$('commentSubmit'),status=$('commentStatus');
+ if(!currentCommentSlug||!author||!email||!body||!button||button.disabled)return;
+ const name=author.value.trim(),address=email.value.trim(),message=body.value.trim();
+ if(!name||!address||!message){if(status)status.textContent='يرجى كتابة الاسم والبريد الإلكتروني والتعليق.';return;}
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(address)){if(status)status.textContent='يرجى إدخال بريد إلكتروني صحيح، مثل name@example.com.';email.focus();return;}
  if(message.length>500){if(status)status.textContent='الحد الأقصى للتعليق 500 حرف.';return;}
+ if(trap&&trap.value.trim())return;
  button.disabled=true;button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> جارٍ الإرسال...';if(status)status.textContent='جارٍ إرسال تعليقك...';
  try{
-  const response=await fetch('/api/comments',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({post_slug:currentCommentSlug,author:name,body:message})});
+  const response=await fetch('/api/comments',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({post_slug:currentCommentSlug,author:name,email:address,body:message,website:trap?trap.value:''})});
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'تعذر إرسال التعليق');
-  body.value='';updateCommentCounter();
+  author.value='';email.value='';body.value='';updateCommentCounter();
   if(status)status.textContent='تم استلام تعليقك، وسيظهر بعد مراجعته واعتماده.';
  }catch(error){if(status)status.textContent=error.message||'حدث خطأ أثناء إرسال التعليق. حاول مجدداً.';}
  finally{button.disabled=false;button.innerHTML='<i class="fa-regular fa-paper-plane"></i> إرسال التعليق';}
