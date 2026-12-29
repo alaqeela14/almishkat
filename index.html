@@ -1236,6 +1236,7 @@ let tafsirSeriesIndex=-1;
 let videosState='all',currentSeries='',newsFilter='all',fiqhFilter='all',greatsFilter='all',audioSeries='all',coursesTab='lessons',homeFilter='all',articlesFilter='all';
 let fiqhSearchQuery='';
 let currentView='home';
+let deepRouteReady=false;
 let currentCommentSlug='';
 const catNames={ahlulbayt:'أهل البيت (عليهم السلام)',insights:'رؤى وأفكار',doubts:'شبهات وردود',dialogues:'حوارات ومقابلات',family:'الأسرة والمجتمع',general:'مقالات عامة',rights:'حقوق'};
 const libNames={quran:'كتب حول القرآن',aqeedah:'كتب عقائدية',fiqh:'كتب فقهية',ethics:'كتب أخلاقية',social:'كتب اجتماعية',thought:'كتب فكرية'};
@@ -1369,13 +1370,14 @@ function extractYT(input){
 
 // التحميل المتوازي لتسريع الموقع
 async function loadAll(){
+  deepRouteReady=false;
   window.__mishkatUsingBackup=false;
   const loading=$('homeLoading');
   if(loading){loading.style.display='block';loading.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل أحدث الإضافات...';}
   articles=[]; books=[]; audios=[]; videos=[]; news=[]; daily=null; fiqh=[]; weekly=[]; greats=[]; courses=[]; duasVisits=[]; tafsirData={series:[],episodes:[]};
   try {
     const [d, fq, apiFq, w, g, c, b, a, v, n, tafsir, dv, ...articleResults] = await Promise.all([
-      fetchJSON('daily.json'), fetchJSON('fiqh-qa.json'), fetchJSON('/api/fiqh'),
+      fetchJSON('daily.json'), fetchJSON('fiqh-qa.json'), fetchJSON('/api/fiqh').catch(()=>null),
       fetchJSON('weekly.json'), fetchJSON('greats.json'), fetchJSON('courses.json'),
       fetchJSON('books.json'), fetchJSON('audios.json'), fetchJSON('videos.json'),
       fetchJSON('news.json'), fetchJSON('quran-tafsir.json'), fetchJSON('duas-visits.json'),
@@ -1411,6 +1413,8 @@ async function loadAll(){
       console.error('تعذر عرض أحدث الإضافات:',renderError);
       if(loading){loading.style.display='block';loading.textContent='تعذر عرض أحدث الإضافات. يرجى إعادة تحميل الصفحة.';}
     }
+    deepRouteReady=true;
+    try{restoreDeepRoute();}catch(routeError){console.error('تعذر استعادة الرابط المباشر:',routeError);showMissingDeepLink();}
   }
 }
 
@@ -1438,7 +1442,11 @@ function setWeeklyDeepRoute(index){
  const day=detectWeeklyDay(item),id=deepId(item,'weekly');
  history.pushState({deep:true,type:'weekly',id,day},'','#weekly/'+encodeURIComponent(day)+'/'+encodeURIComponent(id));
 }
-function findDeepIndex(list,id,type){return list.findIndex(item=>deepId(item,type)===id);}
+function safeDecodeRoutePart(value){try{return decodeURIComponent(value);}catch(e){return String(value||'');}}
+function findDeepIndex(list,id,type){
+ const wanted=deepSlug(safeDecodeRoutePart(id));
+ return (Array.isArray(list)?list:[]).findIndex(item=>deepId(item,type)===wanted);
+}
 function showMissingDeepLink(){
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
  const view=$('view-article');
@@ -1449,7 +1457,9 @@ function showMissingDeepLink(){
  currentView='article';
 }
 function restoreDeepRoute(){
- const raw=decodeURIComponent((location.hash||'').slice(1));
+ if(!deepRouteReady)return;
+ const rawParts=(location.hash||'').slice(1).split('/').map(safeDecodeRoutePart);
+ const raw=rawParts.join('/');
  if(!raw||!raw.includes('/')){
   const allowed=['home','tafsir','articles','greats','fiqh','courses','weekly','duas','videos','audios','news','library','family','about','contact','competitions'];
   const view=allowed.includes(raw)?raw:'home';showView(view,false);
@@ -1464,14 +1474,14 @@ function restoreDeepRoute(){
   else if(view==='tafsir'){tafsirSeriesIndex=-1;renderTafsir();}
   return;
  }
- const parts=raw.split('/'),type=parts[0],id=parts[parts.length-1];let idx=-1;
+ const parts=rawParts,type=parts[0],id=parts[parts.length-1];let idx=-1;
  if(type==='article'){idx=findDeepIndex(articles,id,type);if(idx>=0)openArticle(idx,true);else showMissingDeepLink();}
  else if(type==='news'){idx=findDeepIndex(news,id,type);if(idx>=0)openNews(idx,true);else showMissingDeepLink();}
  else if(type==='great'){idx=findDeepIndex(greats,id,type);if(idx>=0)openGreat(idx,true);else showMissingDeepLink();}
  else if(type==='duas'){idx=findDeepIndex(duasVisits,id,type);if(idx>=0)openDua(idx,true);else showMissingDeepLink();}
  else if(type==='weekly'){
   idx=findDeepIndex(weekly,id,type);
-  if(idx>=0){weeklyDay=parts.length>2?decodeURIComponent(parts[1]):detectWeeklyDay(weekly[idx]);showView('weekly',false);weeklyOpenItem(idx,true);}
+  if(idx>=0){weeklyDay=parts.length>2?parts[1]:detectWeeklyDay(weekly[idx]);showView('weekly',false);weeklyOpenItem(idx,true);}
   else showMissingDeepLink();
  }else if(type==='fiqh'){
   idx=findDeepIndex(fiqh,id,type);
@@ -2297,12 +2307,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   window.addEventListener('popstate',()=>restoreDeepRoute());
   window.addEventListener('hashchange',()=>restoreDeepRoute());
 
-
-
-  // تحميل البيانات مستقل عن تهيئة بقية عناصر DOM.
-
-  // استعادة القسم أو العنصر المطلوب بعد اكتمال تحميل JSON.
-  restoreDeepRoute();
+  // تتم استعادة الروابط العميقة بعد اكتمال loadAll وجلب ملفات JSON.
 });
 </script>
 <script>
