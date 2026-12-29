@@ -2275,9 +2275,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 });
 </script>
 <script>
-// تشغيل الساعة وبدء تحميل البيانات بصورة مستقلة عن بقية تهيئة الصفحة.
-try{updateClock();}catch(clockError){console.error('تعذر تشغيل الساعة:',clockError);}
-window.setInterval(()=>{try{updateClock();}catch(clockError){console.error('تعذر تحديث الساعة:',clockError);}},1000);
+// بدء تحميل البيانات مستقلاً عن بقية تهيئة الصفحة.
 window.addEventListener('DOMContentLoaded',()=>{
   loadAll().catch(err=>{
     console.error('فشل بدء تحميل الموقع:',err);
