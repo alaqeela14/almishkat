@@ -1598,20 +1598,29 @@ function renderCategory(cat){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function openItem(type,idx){
-  if(type==='fiqh'){const q=fiqh[idx];if(q){setDeepRoute('fiqh',q);showView('fiqh',false);fiqhFilter='all';fiqhSearchQuery='';renderFiqh();setTimeout(()=>$('fiqh-item-'+idx)?.scrollIntoView({behavior:'smooth',block:'center'}),100);}}
+function openItem(type,idx,query=''){
+  if(type==='fiqh')openFiqh(idx,query);
   else if(type==='tafsir'){ showView('tafsir'); setTimeout(()=>openTafsirEpisode(idx),80); }
   else if(type==='tafsir-series'){ showView('tafsir'); setTimeout(()=>{tafsirSeriesIndex=idx;renderTafsir();},80); }
-  else if(type==='article') openArticle(idx);
-  else if(type==='news') openNews(idx);
-  else if(type==='great') openGreat(idx);
+  else if(type==='article') openArticle(idx,query);
+  else if(type==='news') openNews(idx,query);
+  else if(type==='great') openGreat(idx,query);
   else if(type==='book') openBook(idx);
   else if(type==='audio') openAudio(idx);
   else if(type==='video'){showView('videos');videosState='all';updateVTabs();renderVideosPage();setTimeout(()=>playVideo(idx),100);}
   else if(type==='course') showView('courses');
 }
+function openFiqh(idx,query=''){
+ const item=fiqh[idx];if(!item)return;
+ setDeepRoute('fiqh',item);showView('fiqh',false);fiqhFilter='all';fiqhSearchQuery='';renderFiqh();
+ const card=$('fiqh-item-'+idx);
+ if(query){setTimeout(()=>{highlightSearchContent(card,query);},100);}
+ else setTimeout(()=>card?.scrollIntoView({behavior:'smooth',block:'center'}),100);
+}
 
-function openArticle(idx, fromRoute=false){
+function openArticle(idx, queryOrRoute='', fromRoute=false){
+  const query=typeof queryOrRoute==='string'?queryOrRoute:'';
+  if(typeof queryOrRoute==='boolean')fromRoute=queryOrRoute;
   const a=articles[idx]; if(!a) return;
   if(!fromRoute) setDeepRoute('article',a);
   const img = a.image ? `<img src="${esc(a.image)}" class="cover" alt="${esc(a.title)}" onerror="this.style.display='none'">` : '';
@@ -1626,10 +1635,12 @@ function openArticle(idx, fromRoute=false){
   $('view-article').classList.add('active');
   /* الرابط الحالي يحتفظ بمعرّف المقال */
   currentView='article';
-  window.scrollTo({top:0,behavior:'smooth'});
+  scrollToSearchMatch($('articleBody'),query);
 }
 
-function openGreat(idx, fromRoute=false){
+function openGreat(idx, queryOrRoute='', fromRoute=false){
+  const query=typeof queryOrRoute==='string'?queryOrRoute:'';
+  if(typeof queryOrRoute==='boolean')fromRoute=queryOrRoute;
   const g=greats[idx]; if(!g) return;
   if(!fromRoute) setDeepRoute('great',g);
   const img=g.image?`<img src="${esc(g.image)}" class="cover" loading="lazy">`:'';
@@ -1640,10 +1651,12 @@ function openGreat(idx, fromRoute=false){
   $('view-article').classList.add('active');
   /* الرابط الحالي يحتفظ بمعرّف الشخصية */
   currentView='article';
-  window.scrollTo({top:0,behavior:'smooth'});
+  scrollToSearchMatch($('articleBody'),query);
 }
 
-function openNews(idx, fromRoute=false){
+function openNews(idx, queryOrRoute='', fromRoute=false){
+  const query=typeof queryOrRoute==='string'?queryOrRoute:'';
+  if(typeof queryOrRoute==='boolean')fromRoute=queryOrRoute;
   const n=news[idx]; if(!n) return;
   if(!fromRoute) setDeepRoute('news',n);
   let body='';
@@ -1656,7 +1669,7 @@ function openNews(idx, fromRoute=false){
   $('view-article').classList.add('active');
   /* الرابط الحالي يحتفظ بمعرّف الخبر */
   currentView='article';
-  window.scrollTo({top:0,behavior:'smooth'});
+  scrollToSearchMatch($('articleBody'),query);
 }
 
 
@@ -2138,7 +2151,7 @@ function doSearch(q){
  tafsirData.episodes.forEach((e,i)=>{if(!tafsirPublished(e))return;const h=[e.title,e.sheikh,e.interpreter,e.series,e.surah,e.ayah_range,e.part_page,e.description].join(' ');if(findSearchMatch(h,query)>=0)results.push({type:'tafsir',label:'تفسير القرآن',idx:i,title:searchPlainText(e.title||'حلقة تفسيرية'),excerpt:searchPlainText([tafsirSeriesName(e),e.sheikh||e.interpreter,e.ayah_range||e.part_page].filter(Boolean).join(' • '))});});
  tafsirSorted(tafsirData.series.filter(tafsirPublished)).forEach((x,i)=>{const name=x.title||x.name||'';if(findSearchMatch(name+' '+(x.description||''),query)>=0)results.push({type:'tafsir-series',label:'سورة / سلسلة',idx:i,title:searchPlainText(name),excerpt:searchPlainText(x.description||'').slice(0,120)});});
  if(!results.length){box.innerHTML='<p style="color:var(--muted);text-align:center;padding:20px">لا توجد نتائج</p>';return;}
- box.innerHTML=results.slice(0,15).map(x=>`<div class="sr-item" onclick="closeSearch();openItem('${x.type}',${x.idx},${JSON.stringify(query).replace(/</g,'\\u003c')})"><div class="type">${esc(x.label)}</div><div class="title">${esc(x.title)}</div><div class="exc">${esc(x.excerpt)}</div></div>`).join('');
+ box.innerHTML=results.slice(0,15).map(x=>`<div class="sr-item" onclick="closeSearch();openItem('${x.type}',${x.idx},decodeURIComponent('${encodeURIComponent(query)}'))"><div class="type">${esc(x.label)}</div><div class="title">${esc(x.title)}</div><div class="exc">${esc(x.excerpt)}</div></div>`).join('');
  box.querySelectorAll('.sr-item').forEach(item=>{highlightTextNodes(item.querySelector('.title'),query);highlightTextNodes(item.querySelector('.exc'),query);});
 }
 
