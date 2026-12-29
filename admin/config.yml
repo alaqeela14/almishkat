@@ -409,3 +409,22 @@ collections:
               - { label: "الوصف المختصر", name: "description", widget: "richtext", required: false }
               - { label: "الأيقونة", name: "icon", widget: "string", required: false, default: "fa-globe", hint: "مثال: fa-book, fa-mosque, fa-graduation-cap" }
               - { label: "التصنيف", name: "category", widget: "select", required: false, options: ["مراجع دينية", "مكتبات", "مراكز بحثية", "أدوات", "أخرى"], default: "مراجع دينية" }
+
+
+  - name: "section_locks"
+    label: "أقفال الأقسام والصيانة"
+    files:
+      - name: "section-locks-file"
+        label: "إدارة الأقسام والأقفال"
+        file: "section-locks.json"
+        fields:
+          - label: "الأقسام والأقسام الفرعية"
+            name: "items"
+            widget: "list"
+            add_to_top: true
+            summary: "{{fields.label}} — {{fields.locked | ternary('مغلق','مفتوح')}}"
+            fields:
+              - { label: "معرّف القسم (key)", name: "key", widget: "string", hint: "معرّف ثابت مثل tafsir أو library:quran. لا تغيّره بعد استخدامه." }
+              - { label: "اسم القسم", name: "label", widget: "string" }
+              - { label: "القسم الرئيسي / المجموعة", name: "parent", widget: "string", required: false }
+              - { label: "إغلاق القسم (تحت الصيانة)", name: "locked", widget: "boolean", default: false }
