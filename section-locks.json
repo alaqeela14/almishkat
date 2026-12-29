@@ -1,0 +1,106 @@
+{
+  "items": [
+    {
+      "key": "tafsir",
+      "label": "تفسير القرآن",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "duas",
+      "label": "أدعية وزيارات",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "weekly",
+      "label": "نور الأسبوع",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "fiqh",
+      "label": "مسائل فقهية",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "articles",
+      "label": "رؤى ومقالات",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "greats",
+      "label": "عظماؤنا",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "library",
+      "label": "المكتبة",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "videos",
+      "label": "المرئيات",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "audios",
+      "label": "الصوتيات",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "news",
+      "label": "الأخبار",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "courses",
+      "label": "الدورات التعليمية",
+      "parent": "الأقسام الرئيسية",
+      "locked": false
+    },
+    {
+      "key": "library:quran",
+      "label": "كتب القرآن",
+      "parent": "المكتبة",
+      "locked": false
+    },
+    {
+      "key": "library:aqeedah",
+      "label": "كتب العقائد",
+      "parent": "المكتبة",
+      "locked": false
+    },
+    {
+      "key": "library:fiqh",
+      "label": "كتب الفقه",
+      "parent": "المكتبة",
+      "locked": false
+    },
+    {
+      "key": "library:ethics",
+      "label": "كتب الأخلاق",
+      "parent": "المكتبة",
+      "locked": false
+    },
+    {
+      "key": "library:social",
+      "label": "كتب اجتماعية",
+      "parent": "المكتبة",
+      "locked": false
+    },
+    {
+      "key": "library:thought",
+      "label": "كتب فكرية",
+      "parent": "المكتبة",
+      "locked": false
+    }
+  ]
+}
