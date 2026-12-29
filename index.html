@@ -1182,6 +1182,11 @@ main.container{padding-bottom:8px!important}
 <script>
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 OneSignalDeferred.push(async function(OneSignal){ try{ await OneSignal.init({appId:"YOUR_ONESIGNAL_APP_ID",allowLocalhostAsSecureOrigin:true,notifyButton:{enable:false}}); }catch(e){} });
+
+// بدء الساعة وتحميل المحتوى خارج معالج DOMContentLoaded حتى لا يعطلهما خطأ في تهيئة عنصر آخر.
+try{updateClock();}catch(clockError){console.error('تعذر تشغيل الساعة:',clockError);}
+window.setInterval(()=>{try{updateClock();}catch(clockError){console.error('تعذر تحديث الساعة:',clockError);}},1000);
+window.addEventListener('DOMContentLoaded',()=>{loadAll().catch(err=>{console.error('فشل بدء تحميل الموقع:',err);const el=document.getElementById('homeLoading');if(el){el.style.display='block';el.innerHTML='تعذر تحميل البيانات. <button type="button" onclick="loadAll()">إعادة المحاولة</button>';}});},{once:true});
 </script>
 <script>
 const $ = id => document.getElementById(id);
@@ -2178,7 +2183,31 @@ function syncHeaderHeight(){
   if(h) document.documentElement.style.setProperty('--header-h', h.offsetHeight+'px');
 }
 
-document.addEventListener('DOMContentLoaded', async ()=>{
+window.addEventListener('error',e=>console.error('Mishkat JS error:',e.message,e.filename,e.lineno));
+window.addEventListener('unhandledrejection',e=>console.error('Mishkat async error:',e.reason));
+
+function updateClock(){
+  const n=new Date();
+  const dayName = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', {
+    weekday: 'long', timeZone: 'Asia/Riyadh'
+  }).format(n);
+  const d=String(n.getDate()).padStart(2,'0'), m=String(n.getMonth()+1).padStart(2,'0'), y=n.getFullYear();
+  $('gregorianDate').textContent = `${d}/${m}/${y}م`;
+  try {
+    const hijriDate = new Date(n.getTime() - 86400000);
+    const hijriParts = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
+      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Riyadh'
+    }).format(hijriDate);
+    $('hijriDate').textContent = `${dayName}، ${hijriParts}`;
+  } catch(e) {}
+  let h=n.getHours(); const p = h>=12?'م':'ص'; h = h%12||12;
+  $('liveClock').textContent = `${h}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
+  $('clockPeriod').textContent = p;
+  }
+updateClock();
+window.setInterval(updateClock,1000);
+
+document.addEventListener('DOMContentLoaded', ()=>{
   if('serviceWorker' in navigator){
     navigator.serviceWorker.getRegistrations().then(regs=>{
       regs.forEach(reg=>{
@@ -2240,27 +2269,9 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   window.addEventListener('popstate',()=>restoreDeepRoute());
   window.addEventListener('hashchange',()=>restoreDeepRoute());
 
-  function updateClock(){
-    const n=new Date();
-    const dayName = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', {
-      weekday: 'long', timeZone: 'Asia/Riyadh'
-    }).format(n);
-    const d=String(n.getDate()).padStart(2,'0'), m=String(n.getMonth()+1).padStart(2,'0'), y=n.getFullYear();
-    $('gregorianDate').textContent = `${d}/${m}/${y}م`;
-    try {
-      const hijriDate = new Date(n.getTime() - 86400000);
-      const hijriParts = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
-        day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Riyadh'
-      }).format(hijriDate);
-      $('hijriDate').textContent = `${dayName}، ${hijriParts}`;
-    } catch(e) {}
-    let h=n.getHours(); const p = h>=12?'م':'ص'; h = h%12||12;
-    $('liveClock').textContent = `${h}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
-    $('clockPeriod').textContent = p;
-  }
-  updateClock(); setInterval(updateClock, 1000);
 
-  await loadAll();
+
+  // تحميل البيانات مستقل عن تهيئة بقية عناصر DOM.
 
   // استعادة القسم أو العنصر المطلوب بعد اكتمال تحميل JSON.
   restoreDeepRoute();
