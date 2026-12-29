@@ -827,11 +827,13 @@ main.container{padding-bottom:8px!important}
 
 
 /* واجهة الأقسام المغلقة */
-.section-maintenance-overlay{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:28px 18px;text-align:center;background:var(--cream);color:var(--navy);border:1px solid var(--border);border-radius:8px;min-height:220px}
+.view.section-is-locked>:not(.section-maintenance-overlay){display:none!important}
+.section-maintenance-overlay{position:relative;inset:auto;z-index:1;box-sizing:border-box;width:min(100%,760px);min-height:clamp(280px,48vh,440px);margin:24px auto 30px;padding:38px 22px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;background:var(--cream);color:var(--navy);border:1px solid var(--border);border-radius:12px;box-shadow:0 3px 18px rgba(20,35,55,.06)}
 body.dark .section-maintenance-overlay{background:#182437;color:#f4ead4;border-color:#34445b}
-.section-maintenance-overlay .maintenance-icon{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold-light);color:var(--gold);font-size:1.5rem}
-.section-maintenance-overlay h2{font-family:var(--font-serif);font-size:1.35rem;margin:0}
-.section-maintenance-overlay p{font-size:.9rem;color:var(--muted);margin:0;line-height:1.8}
+.section-maintenance-overlay .maintenance-icon{width:62px;height:62px;flex:0 0 62px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold-light);color:var(--gold);font-size:1.5rem}
+.section-maintenance-overlay h2{font-family:var(--font-serif);font-size:clamp(1.2rem,4vw,1.5rem);line-height:1.5;margin:0}
+.section-maintenance-overlay p{font-size:clamp(.92rem,3.4vw,1.05rem);color:var(--muted);margin:0;line-height:1.9}
+@media(max-width:600px){.section-maintenance-overlay{min-height:clamp(260px,42vh,360px);margin:16px auto 24px;padding:30px 16px;border-radius:10px}}
 
 </style>
 </head>
@@ -1273,7 +1275,8 @@ function setMaintenanceOverlay(containerId,key,label){
  const el=typeof containerId==='string'?$(containerId):containerId;if(!el)return false;
  let overlay=el.querySelector(':scope > .section-maintenance-overlay');
  const entry=sectionLockEntry(key),locked=!!(entry&&entry.locked===true);
- if(!locked){if(overlay)overlay.remove();return false;}
+ if(!locked){if(overlay)overlay.remove();el.classList.remove('section-is-locked');return false;}
+ el.classList.add('section-is-locked');
  if(!overlay){overlay=document.createElement('div');overlay.className='section-maintenance-overlay';el.appendChild(overlay);}
  el.style.position='relative';
  overlay.innerHTML='<span class="maintenance-icon"><i class="fa-solid fa-lock"></i></span><h2>هذا القسم تحت الصيانة</h2><p>نعمل على تجهيزه ونأمل زيارتكم قريباً.</p>';
