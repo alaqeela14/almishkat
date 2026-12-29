@@ -1636,7 +1636,7 @@ function openArticle(idx, queryOrRoute='', fromRoute=false){
   const a=articles[idx]; if(!a) return;
   if(!fromRoute) setDeepRoute('article',a);
   const img = a.image ? `<img src="${esc(a.image)}" class="cover" alt="${esc(a.title)}" onerror="this.style.display='none'">` : '';
-  const body = a.body ? renderMarkdown(a.body) : `<p>${esc(a.excerpt||'')}</p>`;
+  const body = a.body ? renderMarkdown(a.body) : `<p>${esc(cleanExcerpt(a.excerpt||''))}</p>`;
   const searchExcerpt=query&&a.body&&findSearchMatch(a.excerpt,query)>=0&&findSearchMatch(a.body,query)<0?`<p>${renderMarkdown(a.excerpt)}</p>`:'';
   const commentsEnabled=a.cat!=='ahlulbayt';
   currentCommentSlug=commentsEnabled?deepId(a,'article'):'';
