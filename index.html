@@ -1630,6 +1630,7 @@ function openFiqh(idx,query=''){
 }
 
 function openArticle(idx, queryOrRoute='', fromRoute=false){
+  const banner=document.querySelector('.banner'); if(banner) banner.style.display='none';
   const query=typeof queryOrRoute==='string'?queryOrRoute:'';
   if(typeof queryOrRoute==='boolean')fromRoute=queryOrRoute;
   const a=articles[idx]; if(!a) return;
@@ -1651,6 +1652,7 @@ function openArticle(idx, queryOrRoute='', fromRoute=false){
 }
 
 function openGreat(idx, queryOrRoute='', fromRoute=false){
+  const banner=document.querySelector('.banner'); if(banner) banner.style.display='none';
   const query=typeof queryOrRoute==='string'?queryOrRoute:'';
   if(typeof queryOrRoute==='boolean')fromRoute=queryOrRoute;
   const g=greats[idx]; if(!g) return;
@@ -1668,6 +1670,7 @@ function openGreat(idx, queryOrRoute='', fromRoute=false){
 }
 
 function openNews(idx, queryOrRoute='', fromRoute=false){
+  const banner=document.querySelector('.banner'); if(banner) banner.style.display='none';
   const query=typeof queryOrRoute==='string'?queryOrRoute:'';
   if(typeof queryOrRoute==='boolean')fromRoute=queryOrRoute;
   const n=news[idx]; if(!n) return;
@@ -2086,9 +2089,8 @@ function searchPlainText(value){
 
 function cleanExcerpt(value){
   const box=document.createElement('div');
-  box.innerHTML=String(value||'').replace(/<script[\\s\\S]*?<\\/script>/gi,' ').replace(/<style[\\s\\S]*?<\\/style>/gi,' ');
-  return (box.textContent||box.innerText||'').replace(/\\s+/g,' ').trim();
-}
+  box.innerHTML=String(value||'');
+  return (box.textContent||box.innerText||'').replace(/\s+/g,' ').trim();
 function normalizeSearchText(value){
  return String(value||'').normalize('NFD').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/[ة]/g,'ه').replace(/[ى]/g,'ي').toLowerCase();
 }
