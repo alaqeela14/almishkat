@@ -2061,7 +2061,7 @@ let activeSearchQuery='';
 function searchPlainText(value){
  const box=document.createElement('div');
  box.innerHTML=String(value||'').replace(/<br\s*\/?\s*>/gi,' ').replace(/<\/(p|div|li|h[1-6])\s*>/gi,' ');
- return (box.textContent||'').replace(/\u00a0/g,' ').replace(/!\\[([^\\]]*)\\]\\([^)]*\\)/g,'$1').replace(/\\[([^\\]]+)\\]\\([^)]*\\)/g,'$1').replace(/[`*_~>#]/g,' ').replace(/\\s+/g,' ').trim();
+ return (box.textContent||'').replace(/\u00a0/g,' ').replace(/!\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[`*_~>#]/g,' ').replace(/\s+/g,' ').trim();
 }
 function normalizeSearchText(value){
  return String(value||'').normalize('NFD').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/[ة]/g,'ه').replace(/[ى]/g,'ي').toLowerCase();
@@ -2138,8 +2138,8 @@ function doSearch(q){
  const query=activeSearchQuery, nq=normalizeSearchText(query), box=$('searchResults');
  if(nq.length<2){box.innerHTML='';return;}
  const results=[];
- const add=(type,label,idx,title,excerpt,haystack)=>{
-   if(findSearchMatch(haystack,query)>=0)results.push({type,label,idx,title:searchPlainText(title),excerpt:smartSearchSnippet(title,excerpt,haystack,query)});
+ const add=(type,label,idx,title,excerpt,body,haystack)=>{
+   if(findSearchMatch(haystack,query)>=0)results.push({type,label,idx,title:searchPlainText(title),excerpt:smartSearchSnippet(title,excerpt,body,query)});
  };
  articles.forEach((a,i)=>add('article','مقال',i,a.title,a.excerpt,a.body,[a.title,a.excerpt,a.body,a.author].join(' ')));
  greats.forEach((g,i)=>add('great','عظيم',i,g.name,g.excerpt||'',g.body||g.quote,[g.name,g.title,g.quote,g.excerpt,g.body].join(' ')));
