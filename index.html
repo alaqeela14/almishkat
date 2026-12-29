@@ -2256,16 +2256,25 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   window.addEventListener('hashchange',()=>restoreDeepRoute());
 
   function updateClock(){
-    const n=new Date(); const d=String(n.getDate()).padStart(2,'0'), m=String(n.getMonth()+1).padStart(2,'0'), y=n.getFullYear();
-    $('gregorianDate').textContent = `${d}/${m}/${y}م`;
+    const now=new Date();
+    // نعتمد تاريخ اليوم الحالي نفسه لحساب اسم اليوم، دون إزاحة أو قيمة ثابتة.
+    const calendarDate=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
+    const dayName=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{
+      weekday:'long',
+      timeZone:'UTC'
+    }).format(calendarDate);
+    const d=String(now.getDate()).padStart(2,'0'), m=String(now.getMonth()+1).padStart(2,'0'), y=now.getFullYear();
+    $('gregorianDate').textContent = `${dayName} ${d}/${m}/${y}م`;
     try {
-      const hijriDate = new Date(n.getTime() - 86400000);
-      $('hijriDate').textContent = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
-        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      // تبقى إزاحة التاريخ الهجري كما كانت لضمان توافق رقم اليوم الهجري المعتمد في الموقع.
+      const hijriDate = new Date(calendarDate.getTime() - 86400000);
+      const hijriParts = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
+        day:'numeric', month:'long', year:'numeric', timeZone:'UTC'
       }).format(hijriDate);
+      $('hijriDate').textContent = `${dayName} ${hijriParts}`;
     } catch(e) {}
-    let h=n.getHours(); const p = h>=12?'م':'ص'; h = h%12||12;
-    $('liveClock').textContent = `${h}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
+    let h=now.getHours(); const p = h>=12?'م':'ص'; h = h%12||12;
+    $('liveClock').textContent = `${h}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
     $('clockPeriod').textContent = p;
   }
   updateClock(); setInterval(updateClock, 1000);
