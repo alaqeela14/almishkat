@@ -4,13 +4,13 @@
       "key": "tafsir",
       "label": "تفسير القرآن",
       "parent": "الأقسام الرئيسية",
-      "locked": false
+      "locked": true
     },
     {
       "key": "duas",
       "label": "أدعية وزيارات",
       "parent": "الأقسام الرئيسية",
-      "locked": false
+      "locked": true
     },
     {
       "key": "weekly",
