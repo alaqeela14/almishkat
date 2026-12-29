@@ -1183,10 +1183,6 @@ main.container{padding-bottom:8px!important}
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 OneSignalDeferred.push(async function(OneSignal){ try{ await OneSignal.init({appId:"YOUR_ONESIGNAL_APP_ID",allowLocalhostAsSecureOrigin:true,notifyButton:{enable:false}}); }catch(e){} });
 
-// بدء الساعة وتحميل المحتوى خارج معالج DOMContentLoaded حتى لا يعطلهما خطأ في تهيئة عنصر آخر.
-try{updateClock();}catch(clockError){console.error('تعذر تشغيل الساعة:',clockError);}
-window.setInterval(()=>{try{updateClock();}catch(clockError){console.error('تعذر تحديث الساعة:',clockError);}},1000);
-window.addEventListener('DOMContentLoaded',()=>{loadAll().catch(err=>{console.error('فشل بدء تحميل الموقع:',err);const el=document.getElementById('homeLoading');if(el){el.style.display='block';el.innerHTML='تعذر تحميل البيانات. <button type="button" onclick="loadAll()">إعادة المحاولة</button>';}});},{once:true});
 </script>
 <script>
 const $ = id => document.getElementById(id);
@@ -2276,6 +2272,18 @@ document.addEventListener('DOMContentLoaded', ()=>{
   // استعادة القسم أو العنصر المطلوب بعد اكتمال تحميل JSON.
   restoreDeepRoute();
 });
+</script>
+<script>
+// تشغيل الساعة وبدء تحميل البيانات بصورة مستقلة عن بقية تهيئة الصفحة.
+try{updateClock();}catch(clockError){console.error('تعذر تشغيل الساعة:',clockError);}
+window.setInterval(()=>{try{updateClock();}catch(clockError){console.error('تعذر تحديث الساعة:',clockError);}},1000);
+window.addEventListener('DOMContentLoaded',()=>{
+  loadAll().catch(err=>{
+    console.error('فشل بدء تحميل الموقع:',err);
+    const el=document.getElementById('homeLoading');
+    if(el){el.style.display='block';el.innerHTML='تعذر تحميل البيانات. <button type="button" onclick="loadAll()">إعادة المحاولة</button>';}
+  });
+},{once:true});
 </script>
 </body>
 </html>
