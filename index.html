@@ -1625,10 +1625,11 @@ function openArticle(idx, queryOrRoute='', fromRoute=false){
   if(!fromRoute) setDeepRoute('article',a);
   const img = a.image ? `<img src="${esc(a.image)}" class="cover" alt="${esc(a.title)}" onerror="this.style.display='none'">` : '';
   const body = a.body ? renderMarkdown(a.body) : `<p>${esc(a.excerpt||'')}</p>`;
+  const searchExcerpt=query&&a.body&&findSearchMatch(a.excerpt,query)>=0&&findSearchMatch(a.body,query)<0?`<p>${renderMarkdown(a.excerpt)}</p>`:'';
   const commentsEnabled=a.cat!=='ahlulbayt';
   currentCommentSlug=commentsEnabled?deepId(a,'article'):'';
   const commentsBlock=commentsEnabled?'<section class="article-comments" id="articleComments"><div class="comments-heading"><i class="fa-regular fa-comments"></i><h2>التعليقات</h2><span id="commentsCount" class="comments-count">(0)</span></div><p class="comments-intro">شارك برأيك. سيظهر تعليقك بعد مراجعة الإدارة.</p><div id="articleCommentsList" class="comments-list"><div class="comments-empty">جارٍ تحميل التعليقات...</div></div><form class="comment-form" onsubmit="submitArticleComment(event)"><input id="commentAuthor" name="author" type="text" maxlength="60" placeholder="اسمك" required autocomplete="name"><textarea id="commentBody" name="body" maxlength="500" rows="3" placeholder="اكتب تعليقك هنا..." required oninput="updateCommentCounter()"></textarea><div class="comment-form-meta"><span>سيظهر تعليقك بعد مراجعة الإدارة</span><span id="commentCounter">0/500</span></div><button id="commentSubmit" type="submit"><i class="fa-regular fa-paper-plane"></i> إرسال التعليق</button><div id="commentStatus" class="comment-status" role="status" aria-live="polite"></div></form></section>':'';
-  $('articleBody').innerHTML = `<span class="cat">${catNames[a.cat]||''}</span><h1>${richTitle(a.title)}</h1><div class="meta"><span><i class="fa-regular fa-user"></i>${esc(a.author||'')}</span><span><i class="fa-regular fa-calendar"></i>${esc(a.date||'')}</span></div>${img}<div class="content">${body}</div>${commentsBlock}`;
+  $('articleBody').innerHTML = `<span class="cat">${catNames[a.cat]||''}</span><h1>${richTitle(a.title)}</h1><div class="meta"><span><i class="fa-regular fa-user"></i>${esc(a.author||'')}</span><span><i class="fa-regular fa-calendar"></i>${esc(a.date||'')}</span></div>${img}<div class="content">${searchExcerpt}${body}</div>${commentsBlock}`;
   formatRenderedContent($('articleBody'));
   if(commentsEnabled) loadArticleComments(currentCommentSlug);
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
@@ -1645,7 +1646,8 @@ function openGreat(idx, queryOrRoute='', fromRoute=false){
   if(!fromRoute) setDeepRoute('great',g);
   const img=g.image?`<img src="${esc(g.image)}" class="cover" loading="lazy">`:'';
   const quote=g.quote?`<blockquote>"${esc(g.quote)}"</blockquote>`:'';
-  $('articleBody').innerHTML = `${g.category?`<span class="cat">${esc(g.category)}</span>`:''}<h1>${esc(g.name)}</h1>${g.title?`<div class="meta"><span><i class="fa-solid fa-award"></i>${esc(g.title)}</span></div>`:''}${img}${quote}<div class="content">${g.body?renderMarkdown(g.body):''}</div>`;
+  const searchExcerpt=query&&g.excerpt&&findSearchMatch(g.excerpt,query)>=0&&findSearchMatch(g.body,query)<0?`<p>${renderMarkdown(g.excerpt)}</p>`:'';
+  $('articleBody').innerHTML = `${g.category?`<span class="cat">${esc(g.category)}</span>`:''}<h1>${esc(g.name)}</h1>${g.title?`<div class="meta"><span><i class="fa-solid fa-award"></i>${esc(g.title)}</span></div>`:''}${img}${quote}<div class="content">${searchExcerpt}${g.body?renderMarkdown(g.body):''}</div>`;
   formatRenderedContent($('articleBody'));
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   $('view-article').classList.add('active');
@@ -1663,7 +1665,8 @@ function openNews(idx, queryOrRoute='', fromRoute=false){
   if(n.image&&n.type!=='video') body += `<img src="${esc(n.image)}" class="cover" loading="lazy">`;
   if(n.type==='video'&&n.youtube_id) body += `<div style="position:relative;width:100%;padding-bottom:56.25%;margin-bottom:16px"><iframe src="https://www.youtube.com/embed/${n.youtube_id}" style="position:absolute;inset:0;width:100%;height:100%;border:none" allowfullscreen></iframe></div>`;
   else body += n.body ? renderMarkdown(n.body) : (n.excerpt||'');
-  $('articleBody').innerHTML = `${n.urgent?`<span class="cat" style="background:var(--red);color:var(--white)">عاجل</span>`:''}<h1>${richTitle(n.title)}</h1><div class="meta"><span><i class="fa-regular fa-calendar"></i>${esc(n.date||'')}</span></div><div class="content">${body}</div>`;
+  const searchExcerpt=query&&n.body&&findSearchMatch(n.excerpt,query)>=0&&findSearchMatch(n.body,query)<0?`<p>${renderMarkdown(n.excerpt)}</p>`:'';
+  $('articleBody').innerHTML = `${n.urgent?`<span class="cat" style="background:var(--red);color:var(--white)">عاجل</span>`:''}<h1>${richTitle(n.title)}</h1><div class="meta"><span><i class="fa-regular fa-calendar"></i>${esc(n.date||'')}</span></div><div class="content">${searchExcerpt}${body}</div>`;
   formatRenderedContent($('articleBody'));
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   $('view-article').classList.add('active');
