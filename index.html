@@ -1268,7 +1268,7 @@ function formatRenderedContent(root=document){root.querySelectorAll('.article .c
 
 
 let sectionLocks=[];
-function sectionLockEntry(key){return sectionLocks.find(x=>String(x.key||'').trim()===String(key||'').trim());}
+function sectionLockEntry(key){const wanted=String(key||'').trim();return sectionLocks.find(x=>String(x.key||'').trim()===wanted)||sectionLocks.find(x=>String(x.key||'').trim().endsWith(':')&&wanted.startsWith(String(x.key).trim()));}
 function setMaintenanceOverlay(containerId,key,label){
  const el=typeof containerId==='string'?$(containerId):containerId;if(!el)return false;
  let overlay=el.querySelector(':scope > .section-maintenance-overlay');
