@@ -1825,6 +1825,7 @@ function openItem(type,idx,query=''){
  else if(type==='video'){showView('videos');videosState='all';updateVTabs();renderVideosPage();setTimeout(()=>playVideo(idx),100);}
  else if(type==='course'){const item=courses[idx];if(item){showView('courses');coursesTab='all';renderCourses();}}
  else if(type==='word'){const item=wordVolumes[idx];if(item){showView('word');openWordVolume(item.id);}}
+ else if(type==='word-topic'){if(wordCurrentVolume&&wordCurrentTopics[idx])openWordTopic(idx);}
 }
 function openFiqh(idx,query=''){
  const item=fiqh[idx];if(!item)return;
@@ -2389,6 +2390,7 @@ function doSearch(q){
  articles.forEach((a,i)=>add('article','مقال',i,a.title,a.excerpt,a.body,[a.title,a.excerpt,a.body,a.author].join(' ')));
  greats.forEach((g,i)=>add('great','عظيم',i,g.name,g.excerpt||'',g.body||g.quote,[g.name,g.title,g.quote,g.excerpt,g.body].join(' ')));
  wordVolumes.forEach((v,i)=>add('word','موسوعة الكلمة',i,v.title,v.description||'',v.description||'',[v.title,v.description,v.number].join(' ')));
+ wordCurrentTopics.forEach((t,i)=>add('word-topic','موضوع من موسوعة الكلمة',i,t.title,t.text||'',t.text||'',[t.title,t.text,t.keywords].join(' ')));
  books.forEach((b,i)=>add('book','كتاب',i,b.title,b.description||'',b.description||'', [b.title,b.description,b.author].join(' ')));
  audios.forEach((a,i)=>add('audio','صوتي',i,a.title,a.description||'',a.description||'', [a.title,a.speaker,a.description].join(' ')));
  videos.forEach((v,i)=>add('video','مرئي',i,v.title,v.description||'',v.description||'', [v.title,v.channel,v.description].join(' ')));
