@@ -1472,6 +1472,7 @@ function showView(id, push=true){
   if(id==='audios'){ buildAudioTabs(); renderAudios(); }
   if(id==='news'){ newsFilter='all'; document.querySelectorAll('#newsTabs .tab').forEach((b,i)=>b.classList.toggle('active',i===0)); renderNews(); }
   if(id==='library') renderLibraryCategories();
+  if(id==='word'){wordCurrentVolume=null;wordCurrentTopicIndex=-1;renderWordBreadcrumb(null,null);renderWordVolumes($('wordSearch')?.value||'');}
   if(id==='word') renderWordVolumes();
 }
 function openDrawer(){ $('drawer').classList.add('open'); $('overlay').classList.add('show'); }
@@ -1548,7 +1549,7 @@ async function loadAll(){
       fetchJSON('news.json'), fetchJSON('quran-tafsir.json'), fetchJSON('duas-visits.json'), fetchJSON('word-volumes.json'),
       ...ARTICLE_FILES.map(f => fetchJSON(f.file))
     ]);
-    deepRouteDataAvailable=[d,fq,w,g,c,b,a,v,n,tafsir,dv,...articleResults].every(value=>value!==null);
+    deepRouteDataAvailable=[d,fq,w,g,c,b,a,v,n,tafsir,dv,wordData,...articleResults].every(value=>value!==null);
     const lockConfig=await fetchJSON('section-locks.json');
     sectionLocks=lockConfig&&Array.isArray(lockConfig.items)?lockConfig.items:[];
     if(d && d.text) daily=d;
@@ -1827,7 +1828,7 @@ function openItem(type,idx,query=''){
  else if(type==='audio')openAudio(idx);
  else if(type==='video'){showView('videos');videosState='all';updateVTabs();renderVideosPage();setTimeout(()=>playVideo(idx),100);}
  else if(type==='course'){const item=courses[idx];if(item){showView('courses');coursesTab='all';renderCourses();}}
- else if(type==='word'){const item=window.wordItems?.[idx]||window.wordData?.items?.[idx];if(item){if(typeof window.openWord==='function')window.openWord(idx);else showView('word');}}
+ else if(type==='word'){const item=wordVolumes[idx];if(item){showView('word');openWordVolume(item.id);}}
 }
 function openFiqh(idx,query=''){
  const item=fiqh[idx];if(!item)return;
@@ -2411,6 +2412,7 @@ function doSearch(q){
  };
  articles.forEach((a,i)=>add('article','مقال',i,a.title,a.excerpt,a.body,[a.title,a.excerpt,a.body,a.author].join(' ')));
  greats.forEach((g,i)=>add('great','عظيم',i,g.name,g.excerpt||'',g.body||g.quote,[g.name,g.title,g.quote,g.excerpt,g.body].join(' ')));
+ wordVolumes.forEach((v,i)=>add('word','موسوعة الكلمة',i,v.title,v.description||'',v.description||'',[v.title,v.description,v.number].join(' ')));
  books.forEach((b,i)=>add('book','كتاب',i,b.title,b.description||'',b.description||'', [b.title,b.description,b.author].join(' ')));
  audios.forEach((a,i)=>add('audio','صوتي',i,a.title,a.description||'',a.description||'', [a.title,a.speaker,a.description].join(' ')));
  videos.forEach((v,i)=>add('video','مرئي',i,v.title,v.description||'',v.description||'', [v.title,v.channel,v.description].join(' ')));
