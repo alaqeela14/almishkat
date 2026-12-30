@@ -1676,6 +1676,11 @@ function restoreDeepRoute(){
   idx=findDeepIndex(books,id,type);if(idx>=0)openBook(idx,true);else showMissingDeepLink();
  }else if(type==='audio'){
   idx=findDeepIndex(audios,id,type);if(idx>=0)openAudio(idx,true);else showMissingDeepLink();
+ }else if(type==='word'){
+  const volumeId=parts[1],topicId=parts[2],volume=wordVolumeById(volumeId);
+  if(!volume){showMissingDeepLink();return;}
+  showView('word',false);
+  openWordVolume(volumeId,true).then(()=>{if(topicId){const ti=wordCurrentTopics.findIndex(t=>String(t.id||'')===topicId);if(ti>=0)openWordTopic(ti,true);else showMissingDeepLink();}});
  }else showMissingDeepLink();
 }
 
