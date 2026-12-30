@@ -1293,6 +1293,7 @@ let fiqhSearchQuery='';
 let currentView='home';
 let deepRouteReady=false,deepRouteDataAvailable=false;
 let wordVolumes=[],wordTopicsCache=new Map(),wordCurrentVolume=null,wordCurrentTopicIndex=-1,wordCurrentTopics=[],wordFontSize=1.18,wordAudio=null,wordCurrentAudioTopic=null,wordFavorites=new Set();
+try{wordFavorites=new Set(JSON.parse(localStorage.getItem('mishkat_word_favorites')||'[]'));}catch(e){}
 let currentCommentSlug='';
 const catNames={ahlulbayt:'أهل البيت (عليهم السلام)',insights:'رؤى وأفكار',doubts:'شبهات وردود',dialogues:'حوارات ومقابلات',family:'الأسرة والمجتمع',general:'مقالات عامة',rights:'حقوق'};
 const libNames={quran:'كتب حول القرآن',aqeedah:'كتب عقائدية',fiqh:'كتب فقهية',ethics:'كتب أخلاقية',social:'كتب اجتماعية',thought:'كتب فكرية'};
@@ -1365,7 +1366,7 @@ function renderWordBreadcrumb(volume,topic){
 }
 function showWordVolumes(fromRoute=false){
  wordCurrentVolume=null;wordCurrentTopicIndex=-1;renderWordBreadcrumb(null,null);
- if($('wordSearch'))$('wordSearch').classList.remove('hidden');
+ $('wordSearch')?.closest('.word-search')?.classList.remove('hidden');
  renderWordVolumes($('wordSearch')?.value||'');
  if(!fromRoute)setWordRoute();
 }
@@ -1381,7 +1382,7 @@ async function openWordVolume(volumeId,fromRoute=false){
  const volume=wordVolumeById(volumeId);if(!volume){showMissingDeepLink();return;}
  wordCurrentVolume=volume;wordCurrentTopicIndex=-1;
  renderWordBreadcrumb(volume,null);
- if($('wordSearch'))$('wordSearch').classList.add('hidden');
+ $('wordSearch')?.closest('.word-search')?.classList.add('hidden');
  const box=$('wordContent');box.innerHTML='<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><h3>جاري تحميل مواضيع المجلد...</h3></div>';
  if(!fromRoute)setWordRoute(volumeId);
  try{
@@ -1433,7 +1434,7 @@ async function openWordTopic(index,fromRoute=false){
  const favoriteKey=volume.id+'/'+(topic.id||index);
  const isFav=wordFavorites.has(favoriteKey);
  const box=$('wordContent');
- box.innerHTML='<article class="word-reader"><h2>'+wordEsc(topic.title)+'</h2><div class="word-player"><button id="wordAudioPlay" onclick="toggleWordAudio()" aria-label="تشغيل"><i class="fa-solid fa-play"></i></button><button onclick="skipWordAudio(-10)" aria-label="تأخير 10 ثوان">−10</button><button onclick="skipWordAudio(10)" aria-label="تقديم 10 ثوان">+10</button><input id="wordAudioProgress" type="range" min="0" max="100" value="0" oninput="seekWordAudio(this.value)"><span id="wordAudioTime">0:00 / 0:00</span><select id="wordAudioSpeed" onchange="ensureWordAudio().playbackRate=Number(this.value)"><option value="1">1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></div><div class="word-reader-actions"><button onclick="copyWordText()"><i class="fa-regular fa-copy"></i> نسخ النص</button><button onclick="shareWordTopic()"><i class="fa-solid fa-share-nodes"></i> مشاركة الرابط</button><button onclick="changeWordFont(-0.1)">− تصغير</button><button onclick="changeWordFont(0.1)">+ تكبير</button><button id="wordFavoriteBtn" class="'+(isFav?'active':'')+'" onclick="toggleWordFavorite()"><i class="fa-solid fa-bookmark"></i> '+(isFav?'محفوظ في المفضلة':'حفظ في المفضلة')+'</button></div><div id="wordReaderText" class="word-reader-text" style="font-size:'+wordFontSize+'rem">'+(topic.text||'').replace(/\n/g,'<br>')+'</div><div class="word-prev-next"><button class="word-action" '+(index<=0?'disabled':'')+' onclick="openWordTopic('+Math.max(0,index-1)+')">الموضوع السابق</button><button class="word-action primary" '+(index>=wordCurrentTopics.length-1?'disabled':'')+' onclick="openWordTopic('+Math.min(wordCurrentTopics.length-1,index+1)+')">الموضوع التالي</button></div></article>';
+ box.innerHTML='<article class="word-reader"><h2>'+wordEsc(topic.title)+'</h2><div class="word-player"><button id="wordAudioPlay" onclick="toggleWordAudio()" aria-label="تشغيل"><i class="fa-solid fa-play"></i></button><button onclick="skipWordAudio(-10)" aria-label="تأخير 10 ثوان">−10</button><button onclick="skipWordAudio(10)" aria-label="تقديم 10 ثوان">+10</button><input id="wordAudioProgress" type="range" min="0" max="100" value="0" oninput="seekWordAudio(this.value)"><span id="wordAudioTime">0:00 / 0:00</span><select id="wordAudioSpeed" onchange="ensureWordAudio().playbackRate=Number(this.value)"><option value="1">1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></div><div class="word-reader-actions"><button onclick="copyWordText()"><i class="fa-regular fa-copy"></i> نسخ النص</button><button onclick="shareWordTopic()"><i class="fa-solid fa-share-nodes"></i> مشاركة الرابط</button><button onclick="changeWordFont(-0.1)">− تصغير</button><button onclick="changeWordFont(0.1)">+ تكبير</button><button id="wordFavoriteBtn" class="'+(isFav?'active':'')+'" onclick="toggleWordFavorite()"><i class="fa-solid fa-bookmark"></i> '+(isFav?'محفوظ في المفضلة':'حفظ في المفضلة')+'</button></div><div id="wordReaderText" class="word-reader-text" style="font-size:'+wordFontSize+'rem">'+renderMarkdown(topic.text||'')+'</div><div class="word-prev-next"><button class="word-action" '+(index<=0?'disabled':'')+' onclick="openWordTopic('+Math.max(0,index-1)+')">الموضوع السابق</button><button class="word-action primary" '+(index>=wordCurrentTopics.length-1?'disabled':'')+' onclick="openWordTopic('+Math.min(wordCurrentTopics.length-1,index+1)+')">الموضوع التالي</button></div></article>';
  if(topic.audio_url){
   const a=ensureWordAudio();
   if(wordCurrentAudioTopic?.audio_url!==topic.audio_url){a.pause();a.src=topic.audio_url;a.load();}
