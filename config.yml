@@ -383,6 +383,7 @@ collections:
           - { label: "عنوان الموضوع", name: "title", widget: "string" }
           - { label: "النص الكامل", name: "text", widget: "richtext" }
           - { label: "رابط MP3 مباشر", name: "audio_url", widget: "string", required: false }
+          - { label: "رفع ملف MP3", name: "audio_file", widget: "file", required: false, media_folder: "assets/audio/word", public_folder: "/assets/audio/word", accept: "audio/mpeg,audio/mp3" }
           - { label: "المدة", name: "duration", widget: "string", required: false }
           - { label: "كلمات مفتاحية", name: "keywords", widget: "string", required: false }
           - { label: "الترتيب", name: "order", widget: "number", value_type: "int", default: 0 }
