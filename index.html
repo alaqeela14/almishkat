@@ -1288,6 +1288,7 @@ let videosState='all',currentSeries='',newsFilter='all',fiqhFilter='all',greatsF
 let fiqhSearchQuery='';
 let currentView='home';
 let deepRouteReady=false,deepRouteDataAvailable=false;
+let wordVolumes=[],wordTopicsCache=new Map(),wordCurrentVolume=null,wordCurrentTopicIndex=-1,wordCurrentTopics=[],wordFontSize=1.18,wordAudio=null,wordCurrentAudioTopic=null,wordFavorites=new Set();
 let currentCommentSlug='';
 const catNames={ahlulbayt:'أهل البيت (عليهم السلام)',insights:'رؤى وأفكار',doubts:'شبهات وردود',dialogues:'حوارات ومقابلات',family:'الأسرة والمجتمع',general:'مقالات عامة',rights:'حقوق'};
 const libNames={quran:'كتب حول القرآن',aqeedah:'كتب عقائدية',fiqh:'كتب فقهية',ethics:'كتب أخلاقية',social:'كتب اجتماعية',thought:'كتب فكرية'};
@@ -1336,6 +1337,114 @@ function setMaintenanceOverlay(containerId,key,label){
  return true;
 }
 function guardSubsection(key,containerId,label){return setMaintenanceOverlay(containerId,key,label);}
+
+
+/* موسوعة الكلمة: تحميل المجلدات والمواضيع عند الطلب */
+function wordEsc(value){return esc(value==null?'':String(value));}
+function wordVolumeById(id){return wordVolumes.find(v=>String(v.id)===String(id));}
+function setWordRoute(volumeId='',topicId=''){
+ const hash=topicId?'#word/'+encodeURIComponent(volumeId)+'/'+encodeURIComponent(topicId):volumeId?'#word/'+encodeURIComponent(volumeId):'#word';
+ if(location.hash!==hash)history.pushState({word:true,volumeId,topicId},'',hash);
+}
+function renderWordVolumes(query=''){
+ const box=$('wordContent');if(!box)return;
+ const q=normalizeSearchText(query);
+ const list=wordVolumes.filter(v=>v.is_published!==false&&(!q||findSearchMatch([v.title,v.description,v.number].join(' '),query)>=0));
+ if(!list.length){box.innerHTML='<div class="empty"><h3>لا توجد مجلدات مطابقة</h3></div>';return;}
+ box.innerHTML='<div class="word-volume-grid">'+list.sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(v=>'<article class="word-volume-card" role="button" tabindex="0" onclick="openWordVolume(\''+wordEsc(v.id)+'\')" onkeydown="if(event.key===\'Enter\')openWordVolume(\''+wordEsc(v.id)+'\')"><span class="word-volume-no">المجلد '+String(v.number||'')+'</span><h3>'+wordEsc(v.title)+'</h3><p>'+wordEsc(cleanExcerpt(v.description||'مؤلفات السيد حسن الشيرازي قدس سره'))+'</p><span class="word-volume-count">'+Number(v.topics_count||0)+' موضوعاً</span></article>').join('')+'</div>';
+}
+function renderWordBreadcrumb(volume,topic){
+ const el=$('wordBreadcrumb');if(!el)return;
+ if(!volume){el.classList.add('hidden');el.innerHTML='';return;}
+ el.classList.remove('hidden');
+ el.innerHTML='<button onclick="showWordVolumes()">المجلدات</button><span>‹</span><button onclick="openWordVolume(\''+wordEsc(volume.id)+'\',true)">'+wordEsc(volume.title)+'</button>'+(topic?'<span>‹</span><span>'+wordEsc(topic.title)+'</span>':'');
+}
+function showWordVolumes(fromRoute=false){
+ wordCurrentVolume=null;wordCurrentTopicIndex=-1;renderWordBreadcrumb(null,null);
+ if($('wordSearch'))$('wordSearch').classList.remove('hidden');
+ renderWordVolumes($('wordSearch')?.value||'');
+ if(!fromRoute)setWordRoute();
+}
+async function loadWordVolume(volumeId){
+ if(wordTopicsCache.has(volumeId))return wordTopicsCache.get(volumeId);
+ const data=await fetchJSON('word-topics/'+encodeURIComponent(volumeId)+'.json');
+ if(!data||!Array.isArray(data.items))throw new Error('تعذر تحميل مواضيع هذا المجلد');
+ const topics=data.items.filter(x=>x&&x.is_published!==false).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0));
+ wordTopicsCache.set(volumeId,topics);return topics;
+}
+async function openWordVolume(volumeId,fromRoute=false){
+ const volume=wordVolumeById(volumeId);if(!volume){showMissingDeepLink();return;}
+ wordCurrentVolume=volume;wordCurrentTopicIndex=-1;
+ renderWordBreadcrumb(volume,null);
+ if($('wordSearch'))$('wordSearch').classList.add('hidden');
+ const box=$('wordContent');box.innerHTML='<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><h3>جاري تحميل مواضيع المجلد...</h3></div>';
+ if(!fromRoute)setWordRoute(volumeId);
+ try{
+  wordCurrentTopics=await loadWordVolume(volumeId);
+  if(!wordCurrentTopics.length){box.innerHTML='<div class="empty"><h3>لم تُضف مواضيع هذا المجلد بعد</h3></div>';return;}
+  box.innerHTML='<div class="word-topics">'+wordCurrentTopics.map((t,i)=>'<article class="word-topic-card"><div><h3>'+wordEsc(t.title)+'</h3><p>'+wordEsc(t.duration||'')+'</p></div><div class="word-topic-actions"><button type="button" onclick="playWordTopic('+i+')"><i class="fa-solid fa-play"></i> تشغيل</button><button type="button" class="primary" onclick="openWordTopic('+i+')"><i class="fa-solid fa-book-open"></i> قراءة</button></div></article>').join('')+'</div>';
+ }catch(e){box.innerHTML='<div class="empty"><h3>تعذر تحميل مواضيع المجلد</h3><button class="word-action primary" onclick="openWordVolume(\''+wordEsc(volumeId)+'\')">إعادة المحاولة</button></div>';}
+}
+function ensureWordAudio(){
+ if(wordAudio)return wordAudio;
+ wordAudio=new Audio();wordAudio.preload='none';
+ wordAudio.addEventListener('timeupdate',updateWordAudioUI);
+ wordAudio.addEventListener('loadedmetadata',updateWordAudioUI);
+ wordAudio.addEventListener('play',updateWordAudioUI);
+ wordAudio.addEventListener('pause',updateWordAudioUI);
+ wordAudio.addEventListener('ended',updateWordAudioUI);
+ return wordAudio;
+}
+function wordDuration(sec){if(!Number.isFinite(sec)||sec<0)return'0:00';return Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0');}
+function updateWordAudioUI(){
+ const a=wordAudio;if(!a)return;
+ const current=wordDuration(a.currentTime),total=wordDuration(a.duration);
+ const time=$('wordAudioTime');if(time)time.textContent=current+' / '+total;
+ const range=$('wordAudioProgress');if(range&&Number.isFinite(a.duration))range.value=String(a.currentTime/a.duration*100||0);
+ const mini=$('wordMiniProgress');if(mini&&Number.isFinite(a.duration))mini.value=String(a.currentTime/a.duration*100||0);
+ const play=$('wordAudioPlay'),miniPlay=$('wordMiniPlay');
+ if(play)play.innerHTML=a.paused?'<i class="fa-solid fa-play"></i>':'<i class="fa-solid fa-pause"></i>';
+ if(miniPlay)miniPlay.innerHTML=a.paused?'<i class="fa-solid fa-play"></i>':'<i class="fa-solid fa-pause"></i>';
+ const miniTitle=$('wordMiniTitle');if(miniTitle)miniTitle.textContent=wordCurrentAudioTopic?.title||'موسوعة الكلمة';
+ $('wordMiniPlayer')?.classList.toggle('hidden',!wordCurrentAudioTopic);
+}
+function playWordTopic(index){
+ const topic=wordCurrentTopics[index];if(!topic||!topic.audio_url)return;
+ const a=ensureWordAudio();
+ if(wordCurrentAudioTopic?.audio_url!==topic.audio_url){a.pause();a.src=topic.audio_url;a.load();a.currentTime=0;}
+ wordCurrentAudioTopic=topic;
+ a.play().catch(()=>alert('تعذر تشغيل الملف الصوتي. تحقق من رابط MP3.'));
+ updateWordAudioUI();
+}
+function toggleWordAudio(){const a=ensureWordAudio();if(!a.src)return;if(a.paused)a.play().catch(()=>{});else a.pause();updateWordAudioUI();}
+function seekWordAudio(value){const a=ensureWordAudio();if(Number.isFinite(a.duration))a.currentTime=a.duration*Number(value)/100;}
+function skipWordAudio(delta){const a=ensureWordAudio();if(Number.isFinite(a.duration))a.currentTime=Math.max(0,Math.min(a.duration,a.currentTime+delta));}
+function closeWordMini(){const a=ensureWordAudio();a.pause();a.removeAttribute('src');a.load();wordCurrentAudioTopic=null;updateWordAudioUI();}
+async function openWordTopic(index,fromRoute=false){
+ const volume=wordCurrentVolume;if(!volume)return;
+ const topic=wordCurrentTopics[index];if(!topic){showMissingDeepLink();return;}
+ wordCurrentTopicIndex=index;renderWordBreadcrumb(volume,topic);
+ if(!fromRoute)setWordRoute(volume.id,topic.id||('t'+String(index+1).padStart(3,'0')));
+ const favoriteKey=volume.id+'/'+(topic.id||index);
+ const isFav=wordFavorites.has(favoriteKey);
+ const box=$('wordContent');
+ box.innerHTML='<article class="word-reader"><h2>'+wordEsc(topic.title)+'</h2><div class="word-player"><button id="wordAudioPlay" onclick="toggleWordAudio()" aria-label="تشغيل"><i class="fa-solid fa-play"></i></button><button onclick="skipWordAudio(-10)" aria-label="تأخير 10 ثوان">−10</button><button onclick="skipWordAudio(10)" aria-label="تقديم 10 ثوان">+10</button><input id="wordAudioProgress" type="range" min="0" max="100" value="0" oninput="seekWordAudio(this.value)"><span id="wordAudioTime">0:00 / 0:00</span><select id="wordAudioSpeed" onchange="ensureWordAudio().playbackRate=Number(this.value)"><option value="1">1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></div><div class="word-reader-actions"><button onclick="copyWordText()"><i class="fa-regular fa-copy"></i> نسخ النص</button><button onclick="shareWordTopic()"><i class="fa-solid fa-share-nodes"></i> مشاركة الرابط</button><button onclick="changeWordFont(-0.1)">− تصغير</button><button onclick="changeWordFont(0.1)">+ تكبير</button><button id="wordFavoriteBtn" class="'+(isFav?'active':'')+'" onclick="toggleWordFavorite()"><i class="fa-solid fa-bookmark"></i> '+(isFav?'محفوظ في المفضلة':'حفظ في المفضلة')+'</button></div><div id="wordReaderText" class="word-reader-text" style="font-size:'+wordFontSize+'rem">'+(topic.text||'').replace(/\n/g,'<br>')+'</div><div class="word-prev-next"><button class="word-action" '+(index<=0?'disabled':'')+' onclick="openWordTopic('+Math.max(0,index-1)+')">الموضوع السابق</button><button class="word-action primary" '+(index>=wordCurrentTopics.length-1?'disabled':'')+' onclick="openWordTopic('+Math.min(wordCurrentTopics.length-1,index+1)+')">الموضوع التالي</button></div></article>';
+ if(topic.audio_url){
+  const a=ensureWordAudio();
+  if(wordCurrentAudioTopic?.audio_url!==topic.audio_url){a.pause();a.src=topic.audio_url;a.load();}
+  wordCurrentAudioTopic=topic;updateWordAudioUI();
+ }else if(wordCurrentAudioTopic?.audio_url){/* يبقى الصوت الجاري مستمراً عند قراءة موضوع بلا صوت */}
+}
+function copyWordText(){const el=$('wordReaderText');if(el)navigator.clipboard?.writeText(el.innerText);}
+async function shareWordTopic(){const url=location.href,title=document.querySelector('.word-reader h2')?.textContent||'موسوعة الكلمة';if(navigator.share){try{await navigator.share({title,url});return;}catch(e){}}navigator.clipboard?.writeText(url);}
+function changeWordFont(delta){wordFontSize=Math.max(.9,Math.min(2,wordFontSize+delta));const el=$('wordReaderText');if(el)el.style.fontSize=wordFontSize+'rem';}
+function toggleWordFavorite(){if(!wordCurrentVolume||wordCurrentTopicIndex<0)return;const t=wordCurrentTopics[wordCurrentTopicIndex],key=wordCurrentVolume.id+'/'+(t.id||wordCurrentTopicIndex);if(wordFavorites.has(key))wordFavorites.delete(key);else wordFavorites.add(key);try{localStorage.setItem('mishkat_word_favorites',JSON.stringify([...wordFavorites]));}catch(e){}const b=$('wordFavoriteBtn');if(b){b.classList.toggle('active',wordFavorites.has(key));b.innerHTML=wordFavorites.has(key)?'<i class="fa-solid fa-bookmark"></i> محفوظ في المفضلة':'<i class="fa-solid fa-bookmark"></i> حفظ في المفضلة';}}
+function searchWord(query){
+ const q=String(query||'').trim();if(!wordCurrentVolume){renderWordVolumes(q);return;}
+ const matches=wordCurrentTopics.filter(t=>findSearchMatch([t.title,t.text,t.keywords].join(' '),q)>=0);
+ $('wordContent').innerHTML='<div class="word-topics">'+matches.map(t=>'<article class="word-topic-card"><div><h3>'+wordEsc(t.title)+'</h3></div><button class="word-action primary" onclick="openWordTopic('+wordCurrentTopics.indexOf(t)+')">قراءة النص</button></article>').join('')+'</div>'+(matches.length?'':'<div class="empty"><h3>لا توجد مواضيع مطابقة في هذا المجلد</h3></div>');
+}
+function clearWordSearch(){const input=$('wordSearch');if(input)input.value='';if(wordCurrentVolume)openWordVolume(wordCurrentVolume.id,true);else renderWordVolumes();}
 
 function showView(id, push=true){
   const banner=document.querySelector('.banner'); if(banner) banner.style.display=id==='home'?'block':'none';
