@@ -44,7 +44,7 @@ collections:
               - { label: "السؤال", name: "question", widget: "string" }
               - { label: "الجواب", name: "answer", widget: "richtext" }
               - { label: "التصنيف", name: "category", widget: "select", required: false, options: ["مسائل تهم الشباب", "حول النساء", "حول الطهارة", "حول الصلاة", "حول الصيام", "حول الزكاة والخمس", "حول الحج", "حول الزواج", "حول المعاملات", "حول العقائد", "أخرى"] }
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false default: "{{now}}" }
 
   - name: "weekly"
     label: "نور الأسبوع"
@@ -62,7 +62,7 @@ collections:
               - { label: "النوع", name: "type", widget: "select", options: ["دعاء", "زيارة", "حديث", "مناجاة"], default: "دعاء" }
               - { label: "العنوان", name: "title", widget: "richtext" }
               - { label: "النص الكامل", name: "body", widget: "richtext" }
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false default: "{{now}}" }
 
   - name: "duas_visits"
     label: "أدعية وزيارات"
@@ -100,7 +100,7 @@ collections:
               - { label: "السيرة الكاملة", name: "body", widget: "richtext", required: false }
               - { label: "من أقواله", name: "quote", widget: "richtext", required: false }
               - { label: "التصنيف", name: "category", widget: "select", required: false, options: ["علماء", "فلاسفة", "شعراء", "قادة", "مصلحون", "أخرى"] }
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false default: "{{now}}" }
 
   - name: "articles"
     label: "المقالات"
@@ -115,7 +115,7 @@ collections:
             add_to_top: true
             summary: "{{fields.title_ar}}"
             fields:
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false default: "{{now}}" }
               - { label: "العنوان", name: "title_ar", widget: "richtext" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
@@ -132,7 +132,7 @@ collections:
             add_to_top: true
             summary: "{{fields.title_ar}}"
             fields:
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false default: "{{now}}" }
               - { label: "العنوان", name: "title_ar", widget: "richtext" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
@@ -149,7 +149,7 @@ collections:
             add_to_top: true
             summary: "{{fields.title_ar}}"
             fields:
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false default: "{{now}}" }
               - { label: "العنوان", name: "title_ar", widget: "richtext" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
@@ -166,7 +166,7 @@ collections:
             add_to_top: true
             summary: "{{fields.title_ar}}"
             fields:
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false default: "{{now}}" }
               - { label: "العنوان", name: "title_ar", widget: "richtext" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
@@ -183,7 +183,7 @@ collections:
             add_to_top: true
             summary: "{{fields.title_ar}}"
             fields:
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false default: "{{now}}" }
               - { label: "العنوان", name: "title_ar", widget: "richtext" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
@@ -200,7 +200,7 @@ collections:
             add_to_top: true
             summary: "{{fields.title_ar}}"
             fields:
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false default: "{{now}}" }
               - { label: "العنوان", name: "title_ar", widget: "richtext" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
@@ -217,7 +217,7 @@ collections:
             add_to_top: true
             summary: "{{fields.title_ar}}"
             fields:
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false default: "{{now}}" }
               - { label: "العنوان", name: "title_ar", widget: "richtext" }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
@@ -262,7 +262,7 @@ collections:
               - { label: "ملف فيديو MP4", name: "video_file", widget: "file", required: false, media_folder: "videos", public_folder: "/videos", accept: "video/mp4", hint: "يمكن رفع ملف MP4 بدلاً من وضع رابط مباشر." }
               - { label: "الصورة المصغرة", name: "poster", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "الوصف المختصر", name: "description", widget: "text", required: false }
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false default: "{{now}}" }
               - { label: "المدة", name: "duration", widget: "string", required: false, hint: "مثال: 35:20" }
               - { label: "رقم الترتيب", name: "order", widget: "number", value_type: "int", default: 0 }
               - label: "حالة النشر"
@@ -308,7 +308,7 @@ collections:
               - { label: "تصنيف الكتاب", name: "category", widget: "select", options: ["كتب حول القرآن", "كتب عقائدية", "كتب فقهية", "كتب أخلاقية", "كتب اجتماعية", "كتب فكرية"] }
               - { label: "عنوان الكتاب", name: "title", widget: "richtext" }
               - { label: "المؤلف", name: "author", widget: "string", required: false }
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false default: "{{now}}" }
               - { label: "الوصف", name: "description", widget: "richtext", required: false }
               - { label: "صورة الغلاف", name: "cover", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "ملف PDF", name: "pdf_url", widget: "file", required: false, media_folder: "assets/books", public_folder: "/assets/books", accept: ".pdf" }
@@ -335,7 +335,7 @@ collections:
                 widget: "string"
                 required: false
                 hint: "اكتب اسم التصنيف (مثال: محاضرات حول الأخلاق). يمكنك كتابة تصنيف جديد وسيتم إنشاء تبويب خاص به في الموقع تلقائياً. (تأكد من كتابة الاسم بنفس الطريقة في كل مرة لتجميع المقاطع معاً)."
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false default: "{{now}}" }
               - { label: "الوصف", name: "description", widget: "richtext", required: false }
 
   - name: "videos"
@@ -365,7 +365,7 @@ collections:
               - { label: "رابط أو معرّف يوتيوب", name: "youtube_url", widget: "string", required: false, hint: "الصق الرابط الكامل أو المعرّف فقط. مثال: https://youtu.be/dQw4w9WgXcQ" }
               - { label: "ملف الفيديو المرفوع", name: "video_file", widget: "file", required: false, media_folder: "videos", public_folder: "/videos", accept: "video/mp4,video/webm,video/ogg", hint: "⚠️ الحد الأقصى 20MB. للمقاطع الطويلة استخدم يوتيوب" }
               - { label: "الرابط الخارجي (Embed)", name: "external_url", widget: "string", required: false, hint: "رابط Embed مباشر. مثال: https://player.vimeo.com/video/123456" }
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false default: "{{now}}" }
               - { label: "الوصف", name: "description", widget: "richtext", required: false }
 
   - name: "news"
@@ -384,7 +384,7 @@ collections:
               - { label: "نوع الخبر", name: "type", widget: "select", options: [{ label: "نصي", value: "text" }, { label: "فيديو", value: "video" }], default: "text" }
               - { label: "خبر عاجل؟", name: "urgent", widget: "boolean", default: false, hint: "سيظهر في تبويب الأخبار العاجلة" }
               - { label: "العنوان", name: "title", widget: "richtext" }
-              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
+              - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false default: "{{now}}" }
               - { label: "صورة الخبر", name: "image", widget: "image", required: false }
               - { label: "المقتطف", name: "excerpt", widget: "richtext", required: false }
               - { label: "النص الكامل", name: "body", widget: "richtext", required: false }
