@@ -1469,7 +1469,7 @@ function showView(id, push=true){
   if(id==='audios'){ buildAudioTabs(); renderAudios(); }
   if(id==='news'){ newsFilter='all'; document.querySelectorAll('#newsTabs .tab').forEach((b,i)=>b.classList.toggle('active',i===0)); renderNews(); }
   if(id==='library') renderLibraryCategories();
-  if(id==='word'){wordCurrentVolume=null;wordCurrentTopicIndex=-1;renderWordBreadcrumb(null,null);renderWordVolumes($('wordSearch')?.value||'');}
+  if(id==='word'){wordCurrentVolume=null;wordCurrentTopicIndex=-1;$('wordSearch')?.closest('.word-search')?.classList.remove('hidden');renderWordBreadcrumb(null,null);renderWordVolumes($('wordSearch')?.value||'');}
 
 }
 function openDrawer(){ $('drawer').classList.add('open'); $('overlay').classList.add('show'); }
