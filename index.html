@@ -837,6 +837,38 @@ body.dark .section-maintenance-overlay{background:#182437;color:#f4ead4;border-c
 .section-maintenance-overlay p{font-size:clamp(.92rem,3.4vw,1.05rem);color:var(--muted);margin:0;line-height:1.9}
 @media(max-width:600px){.section-maintenance-overlay{min-height:clamp(260px,42vh,360px);margin:16px auto 24px;padding:30px 16px;border-radius:10px}}
 
+
+/* موسوعة الكلمة */
+.word-shell{max-width:1180px;margin:30px auto 42px;padding:0 20px}
+.word-heading{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding:20px 22px;border:1px solid var(--border);border-right:4px solid var(--gold);border-radius:8px;background:var(--white)}
+.word-mark{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;background:var(--gold-light);color:var(--gold);font-size:1.5rem}
+.word-heading h1{font-family:var(--font-serif);font-size:1.8rem;color:var(--navy);line-height:1.3}.word-heading p{color:var(--muted);font-size:.88rem}
+.word-search{display:flex;align-items:center;gap:9px;background:var(--white);border:1px solid var(--border);border-radius:7px;padding:8px 13px;margin-bottom:18px;color:var(--gold)}
+.word-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit}.word-search button{font-size:1.3rem;color:var(--muted)}
+.word-volume-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:15px}
+.word-volume-card,.word-topic-card{background:var(--white);border:1px solid var(--border);border-radius:7px;padding:17px;cursor:pointer;transition:.25s;min-width:0}
+.word-volume-card:hover,.word-topic-card:hover{border-color:var(--gold);box-shadow:0 8px 22px rgba(30,58,95,.09);transform:translateY(-2px)}
+.word-volume-no{display:inline-flex;background:var(--gold-light);color:var(--navy);padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:800}
+.word-volume-card h3,.word-topic-card h3{font-family:var(--font-serif);color:var(--navy);font-size:1.15rem;margin:10px 0 5px;line-height:1.5}
+.word-volume-card p,.word-topic-card p{color:var(--muted);font-size:.8rem;line-height:1.7}.word-volume-count{display:block;margin-top:12px;color:var(--gold);font-size:.75rem;font-weight:700}
+.word-breadcrumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.8rem;margin:0 0 15px}.word-breadcrumb button{color:var(--navy);font-weight:700}
+.word-topics{display:grid;gap:10px}.word-topic-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px}
+.word-topic-card h3{font-size:1rem;margin:0 0 2px}.word-topic-actions{display:flex;gap:7px;flex-shrink:0}
+.word-topic-actions button,.word-action{padding:7px 11px;border:1px solid var(--border);border-radius:5px;color:var(--navy);font-size:.78rem;font-weight:700;background:var(--cream)}
+.word-topic-actions button.primary,.word-action.primary{background:var(--navy);color:white;border-color:var(--navy)}
+.word-reader{background:var(--white);border:1px solid var(--border);border-top:4px solid var(--gold);border-radius:8px;padding:22px}
+.word-reader h2{font-family:var(--font-serif);font-size:1.6rem;color:var(--navy);margin-bottom:12px}
+.word-player{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:var(--navy);color:white;padding:12px;border-radius:7px;margin:12px 0 20px}
+.word-player button{color:white;padding:7px}.word-player input{flex:1;min-width:90px;accent-color:var(--gold)}.word-player select{background:#fff;color:var(--navy);border:0;border-radius:4px;padding:5px}
+.word-reader-text{font-family:var(--font-serif);font-size:1.18rem;line-height:2.15;color:var(--ink);white-space:normal}
+.word-reader-actions{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.word-reader-actions button{padding:7px 12px;border:1px solid var(--border);border-radius:5px;background:var(--cream);color:var(--navy);font-weight:700}
+.word-reader-actions button.active{background:var(--gold-light);border-color:var(--gold)}.word-prev-next{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.word-mini-player{position:fixed;z-index:1200;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:900px;margin:auto;background:var(--navy-dark);color:white;border:1px solid rgba(184,134,11,.7);border-radius:9px;padding:9px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.word-mini-player.hidden{display:none!important}.word-mini-player button{color:white;font-size:1rem}.word-mini-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}.word-mini-player input{width:100px;accent-color:var(--gold)}
+body.dark .word-heading,body.dark .word-volume-card,body.dark .word-topic-card,body.dark .word-reader,body.dark .word-search{background:#152437;border-color:#2a3a52}
+body.dark .word-heading h1,body.dark .word-volume-card h3,body.dark .word-topic-card h3,body.dark .word-reader h2,body.dark .word-reader-text{color:#e5eaf2}body.dark .word-search input{color:#e5eaf2}
+@media(max-width:768px){.word-shell{padding:0 12px;margin:18px auto 34px}.word-heading{padding:13px;gap:11px}.word-mark{width:46px;height:46px;flex-basis:46px;font-size:1.2rem}.word-heading h1{font-size:1.4rem}.word-volume-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.word-volume-card{padding:12px}.word-volume-card h3{font-size:1rem}.word-topic-card{padding:10px;align-items:flex-start}.word-topic-actions{flex-direction:column}.word-reader{padding:14px}.word-reader h2{font-size:1.3rem}.word-reader-text{font-size:1.08rem}.word-mini-player{left:7px;right:7px;bottom:calc(7px + env(safe-area-inset-bottom,0px))}.word-mini-player input{width:62px}}
+
 </style>
 </head>
 <body>
@@ -892,6 +924,7 @@ body.dark .section-maintenance-overlay{background:#182437;color:#f4ead4;border-c
     <a data-view="tafsir" onclick="showView('tafsir')">تفسير القرآن</a>
     <a data-view="duas" onclick="showView('duas')">أدعية وزيارات</a>
     <a data-view="greats" onclick="showView('greats')">عظماؤنا</a>
+    <a data-view="word" onclick="showView('word')">موسوعة الكلمة</a>
     <a data-view="fiqh" onclick="showView('fiqh')">مسائل فقهية</a>
     <a data-view="courses" onclick="showView('courses')">دورات تعليمية</a>
     <a data-view="weekly" onclick="showView('weekly')">نور الأسبوع</a>
@@ -1073,6 +1106,15 @@ body.dark .section-maintenance-overlay{background:#182437;color:#f4ead4;border-c
     <div class="empty hidden" id="newsEmpty"><i class="fa-regular fa-newspaper"></i><h3>لا توجد أخبار</h3></div>
   </section>
 
+  <!-- موسوعة الكلمة -->
+  <section class="view" id="view-word">
+    <div class="word-shell">
+      <div class="word-heading"><div class="word-mark"><i class="fa-solid fa-book-open-reader"></i></div><div><h1>موسوعة الكلمة</h1><p>مؤلفات السيد حسن الشيرازي (قدس سره)</p></div></div>
+      <div class="word-search"><i class="fa-solid fa-magnifying-glass"></i><input id="wordSearch" type="search" placeholder="ابحث باسم المجلد أو الموضوع..." oninput="searchWord(this.value)"><button type="button" onclick="clearWordSearch()" aria-label="مسح البحث">×</button></div>
+      <div id="wordBreadcrumb" class="word-breadcrumb hidden"></div>
+      <div id="wordContent"><div class="word-volume-grid" id="wordVolumes"></div></div>
+    </div>
+  </section>
   <!-- المكتبة -->
   <section class="view" id="view-library">
     <button class="library-back-btn hidden" id="libraryBackBtn" onclick="renderLibraryCategories()"><i class="fa-solid fa-arrow-right"></i> جميع التصنيفات</button>
@@ -1180,6 +1222,7 @@ body.dark .section-maintenance-overlay{background:#182437;color:#f4ead4;border-c
     <li><a onclick="showView('audios')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">الصوتيات</span></a></li>
     <li><a onclick="showView('news')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">الأخبار</span></a></li>
     <li><a onclick="showView('greats')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">عظماؤنا</span></a></li>
+    <li><a onclick="showView('word')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">موسوعة الكلمة</span></a></li>
     <li><a onclick="showView('courses')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">دورات تعليمية</span></a></li>
     <li><a onclick="showView('competitions')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">مسابقات</span></a></li>
     <li><a onclick="showView('family')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">انضم إلينا</span></a></li>
