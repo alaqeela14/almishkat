@@ -1757,8 +1757,7 @@ function renderHome(){
  add('video','مرئي',videos,x=>({title:x.title,excerpt:x.description,author:x.channel,img:x.image||x.thumbnail}));
  add('audio','صوتي',audios,x=>({title:x.title,excerpt:x.description,author:x.speaker,img:x.image}));
  add('course','دورة',courses,x=>({title:x.title,excerpt:x.description,author:x.instructor,img:x.image}));
- const wordItems=Array.isArray(window.wordItems)?window.wordItems:(Array.isArray(window.wordData?.items)?window.wordData.items:[]);
- add('word','موسوعة الكلمة',wordItems,x=>({title:x.title||x.word,excerpt:x.excerpt||x.description||x.body,author:x.author,img:x.image}));
+ add('word','موسوعة الكلمة',wordVolumes,x=>({title:x.title,excerpt:x.description,author:'السيد حسن الشيرازي',img:x.cover}));
  items.sort((a,b)=>(Number(b.hasDate)-Number(a.hasDate))||(b.sortDate-a.sortDate)||(b.idx-a.idx));
  const filtered=homeFilter==='all'?items:items.filter(it=>it.type===homeFilter);
  if(!filtered.length){list.innerHTML='<div class="empty"><i class="fa-regular fa-newspaper"></i><h3>لا يوجد محتوى في هذا التصنيف حالياً</h3></div>';return;}
