@@ -923,6 +923,7 @@ body.dark .word-heading h1,body.dark .word-volume-card h3,body.dark .word-topic-
     <a class="active" data-view="home" onclick="showView('home')">الرئيسية</a>
     <a data-view="tafsir" onclick="showView('tafsir')">تفسير القرآن</a>
     <a data-view="duas" onclick="showView('duas')">أدعية وزيارات</a>
+    <a data-view="word" onclick="showView('word')"><i class="fa-solid fa-book-open-reader"></i> موسوعة الكلمة</a>
     <a data-view="greats" onclick="showView('greats')">عظماؤنا</a>
     <a data-view="word" onclick="showView('word')">موسوعة الكلمة</a>
     <a data-view="fiqh" onclick="showView('fiqh')">مسائل فقهية</a>
@@ -1063,6 +1064,9 @@ body.dark .word-heading h1,body.dark .word-volume-card h3,body.dark .word-topic-
     <div id="duasGrid" class="duas-grid"></div>
     <div class="empty hidden" id="duasEmpty"><i class="fa-solid fa-hands-praying"></i><h3>لا توجد أدعية أو زيارات حالياً</h3></div>
   </section>
+
+  <!-- موسوعة الكلمة -->
+  <section class="view" id="view-word"><div class="page-head"><h1>موسوعة الكلمة</h1><div class="subtitle">موسوعة السيد حسن الشيرازي (قدس سره) — 26 مجلداً من النصوص والتسجيلات الصوتية</div></div><div class="word-toolbar"><label class="word-search"><i class="fa-solid fa-magnifying-glass"></i><input id="wordSearch" type="search" placeholder="ابحث باسم المجلد أو الموضوع..." oninput="searchWord(this.value)"></label><button class="word-back hidden" id="wordBack" onclick="renderWordVolumes()"><i class="fa-solid fa-arrow-right"></i> المجلدات</button></div><div id="wordArea"><div class="empty"><i class="fa-solid fa-book-open-reader"></i><h3>جاري تحميل الموسوعة...</h3></div></div></section>
 
   <!-- نور الأسبوع -->
   <section class="view" id="view-weekly">
@@ -1223,6 +1227,7 @@ body.dark .word-heading h1,body.dark .word-volume-card h3,body.dark .word-topic-
     <li><a onclick="showView('news')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">الأخبار</span></a></li>
     <li><a onclick="showView('greats')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">عظماؤنا</span></a></li>
     <li><a onclick="showView('word')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">موسوعة الكلمة</span></a></li>
+    <li><a onclick="showView('word')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">موسوعة الكلمة</span></a></li>
     <li><a onclick="showView('courses')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">دورات تعليمية</span></a></li>
     <li><a onclick="showView('competitions')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">مسابقات</span></a></li>
     <li><a onclick="showView('family')"><span class="drawer-bullet" aria-hidden="true"></span><span class="drawer-label">انضم إلينا</span></a></li>
@@ -1277,6 +1282,7 @@ function richTitle(value){
 }
 
 let articles=[],books=[],audios=[],videos=[],news=[],daily=null,fiqh=[],weekly=[],greats=[],courses=[],duasVisits=[],tafsirData={series:[],episodes:[]};
+let wordVolumes=[],wordTopicsCache={},wordCurrentVolume=null,wordCurrentTopic=null,wordAudio=null,wordTextScale=1;
 let tafsirSeriesIndex=-1;
 let videosState='all',currentSeries='',newsFilter='all',fiqhFilter='all',greatsFilter='all',audioSeries='all',coursesTab='lessons',homeFilter='all',articlesFilter='all';
 let fiqhSearchQuery='';
@@ -1353,6 +1359,7 @@ function showView(id, push=true){
   if(id==='audios'){ buildAudioTabs(); renderAudios(); }
   if(id==='news'){ newsFilter='all'; document.querySelectorAll('#newsTabs .tab').forEach((b,i)=>b.classList.toggle('active',i===0)); renderNews(); }
   if(id==='library') renderLibraryCategories();
+  if(id==='word') renderWordVolumes();
 }
 function openDrawer(){ $('drawer').classList.add('open'); $('overlay').classList.add('show'); }
 function closeDrawer(){ $('drawer').classList.remove('open'); $('overlay').classList.remove('show'); }
@@ -1421,11 +1428,11 @@ async function loadAll(){
   if(loading){loading.style.display='block';loading.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل أحدث الإضافات...';}
   articles=[]; books=[]; audios=[]; videos=[]; news=[]; daily=null; fiqh=[]; weekly=[]; greats=[]; courses=[]; duasVisits=[]; tafsirData={series:[],episodes:[]};
   try {
-    const [d, fq, apiFq, w, g, c, b, a, v, n, tafsir, dv, ...articleResults] = await Promise.all([
+    const [d, fq, apiFq, w, g, c, b, a, v, n, tafsir, dv, wordData, ...articleResults] = await Promise.all([
       fetchJSON('daily.json'), fetchJSON('fiqh-qa.json'), fetchJSON('/api/fiqh').catch(()=>null),
       fetchJSON('weekly.json'), fetchJSON('greats.json'), fetchJSON('courses.json'),
       fetchJSON('books.json'), fetchJSON('audios.json'), fetchJSON('videos.json'),
-      fetchJSON('news.json'), fetchJSON('quran-tafsir.json'), fetchJSON('duas-visits.json'),
+      fetchJSON('news.json'), fetchJSON('quran-tafsir.json'), fetchJSON('duas-visits.json'), fetchJSON('word-volumes.json'),
       ...ARTICLE_FILES.map(f => fetchJSON(f.file))
     ]);
     deepRouteDataAvailable=[d,fq,w,g,c,b,a,v,n,tafsir,dv,...articleResults].every(value=>value!==null);
@@ -1443,6 +1450,7 @@ async function loadAll(){
     if(n && n.items) news=n.items;
     if(tafsir && typeof tafsir==='object') tafsirData={series:Array.isArray(tafsir.series)?tafsir.series:[],episodes:Array.isArray(tafsir.episodes)?tafsir.episodes:[]};
     if(dv && Array.isArray(dv.items)) duasVisits=dv.items;
+    if(wordData&&Array.isArray(wordData.items))wordVolumes=wordData.items.filter(x=>x.is_published!==false).sort((a,b)=>(a.order||a.number||0)-(b.order||b.number||0));
     ARTICLE_FILES.forEach((fObj,index)=>{
       const data=articleResults[index];
       if(data && Array.isArray(data.items)) data.items.forEach(item=>articles.push({id:item.id||item.slug||'',cat:fObj.cat,title:item.title_ar||'',author:item.author_ar||'',date:item.date||'',created_at:item.created_at||'',published_at:item.published_at||'',excerpt:item.excerpt_ar||'',image:item.image||'',body:item.body_ar||''}));
@@ -1519,7 +1527,7 @@ function restoreDeepRoute(){
  const rawParts=(location.hash||'').slice(1).split('/').map(safeDecodeRoutePart);
  const raw=rawParts.join('/');
  if(!raw||!raw.includes('/')){
-  const allowed=['home','tafsir','articles','greats','fiqh','courses','weekly','duas','videos','audios','news','library','family','about','contact','competitions'];
+  const allowed=['home','tafsir','articles','greats','fiqh','courses','weekly','duas','videos','audios','news','library','word','family','about','contact','competitions'];
   const view=allowed.includes(raw)?raw:'home';showView(view,false);
   if(view==='weekly'){weeklyView='days';weeklyDay='';weeklyItemIdx=-1;renderWeekly();}
   else if(view==='videos'){videosState='all';currentSeries='';updateVTabs();renderVideosPage();}
