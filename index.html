@@ -1211,7 +1211,7 @@ body.dark .word-heading h1,body.dark .word-volume-card h3,body.dark .word-topic-
   </div>
 </div>
 
-<div id="wordMiniPlayer" class="word-mini hidden"><button onclick="toggleWordAudio()"><i id="wordMiniPlayIcon" class="fa-solid fa-play"></i></button><span id="wordMiniTitle" class="mini-title"></span><input id="wordMiniProgress" type="range" min="0" max="100" value="0" oninput="seekWordAudio(this.value)"><button onclick="closeWordAudio()"><i class="fa-solid fa-xmark"></i></button></div>
+<div id="wordMiniPlayer" class="word-mini-player hidden"><button id="wordMiniPlay" onclick="toggleWordAudio()" aria-label="تشغيل أو إيقاف"><i class="fa-solid fa-play"></i></button><span id="wordMiniTitle" class="word-mini-title">موسوعة الكلمة</span><input id="wordMiniProgress" type="range" min="0" max="100" value="0" oninput="seekWordAudio(this.value)"><button onclick="closeWordMini()" aria-label="إغلاق المشغل"><i class="fa-solid fa-xmark"></i></button></div>
 <!-- القائمة الجانبية -->
 <nav class="drawer" id="drawer">
   <div class="drawer-head">
@@ -1286,7 +1286,7 @@ function richTitle(value){
 }
 
 let articles=[],books=[],audios=[],videos=[],news=[],daily=null,fiqh=[],weekly=[],greats=[],courses=[],duasVisits=[],tafsirData={series:[],episodes:[]};
-let wordVolumes=[],wordTopicsCache={},wordCurrentVolume=null,wordCurrentTopic=null,wordAudio=null,wordTextScale=1;
+
 let tafsirSeriesIndex=-1;
 let videosState='all',currentSeries='',newsFilter='all',fiqhFilter='all',greatsFilter='all',audioSeries='all',coursesTab='lessons',homeFilter='all',articlesFilter='all';
 let fiqhSearchQuery='';
@@ -1374,6 +1374,7 @@ async function loadWordVolume(volumeId){
  const data=await fetchJSON('word-topics/'+encodeURIComponent(volumeId)+'.json');
  if(!data||!Array.isArray(data.items))throw new Error('تعذر تحميل مواضيع هذا المجلد');
  const topics=data.items.filter(x=>x&&x.is_published!==false).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0));
+ topics.forEach((t,i)=>{if(!t.id)t.id='t'+String(i+1).padStart(3,'0');});
  wordTopicsCache.set(volumeId,topics);return topics;
 }
 async function openWordVolume(volumeId,fromRoute=false){
@@ -1473,7 +1474,7 @@ function showView(id, push=true){
   if(id==='news'){ newsFilter='all'; document.querySelectorAll('#newsTabs .tab').forEach((b,i)=>b.classList.toggle('active',i===0)); renderNews(); }
   if(id==='library') renderLibraryCategories();
   if(id==='word'){wordCurrentVolume=null;wordCurrentTopicIndex=-1;renderWordBreadcrumb(null,null);renderWordVolumes($('wordSearch')?.value||'');}
-  if(id==='word') renderWordVolumes();
+
 }
 function openDrawer(){ $('drawer').classList.add('open'); $('overlay').classList.add('show'); }
 function closeDrawer(){ $('drawer').classList.remove('open'); $('overlay').classList.remove('show'); }
@@ -2246,26 +2247,6 @@ function buildAudioTabs(){ const tabs=$('audiosTabs'); if(!tabs) return; const s
 function openAudio(i,fromRoute=false){const a=audios[i];if(!a)return;if(!fromRoute)setDeepRoute('audio',a);showView('audios',false);const list=$('audiosList');if(list)list.innerHTML='<div class="audio-card"><h2>'+richTitle(a.title||'')+'</h2>'+(a.speaker?'<p>'+esc(a.speaker)+'</p>':'')+'<audio controls autoplay preload="metadata" style="width:100%"><source src="/audios/'+esc(a.file||'')+'" type="audio/mpeg"></audio></div>';}
 function renderAudios(){ const list=$('audiosList'), empty=$('audiosEmpty'); if(!list) return; let items=audios; if(audioSeries!=='all') items=audios.filter(a=>a.series===audioSeries); if(!items.length){ list.innerHTML=''; empty.classList.remove('hidden'); return; } empty.classList.add('hidden'); list.innerHTML = items.map(a=>{ const src='/audios/'+a.file; return `<div class="audio-card">${a.series?`<span class="card-cat">${esc(a.series)}</span>`:''}<h3>${richTitle(a.title)}</h3><div class="meta">${a.speaker?`<span><i class="fa-solid fa-microphone"></i>${esc(a.speaker)}</span>`:''}${a.date?`<span><i class="fa-regular fa-calendar"></i>${esc(a.date)}</span>`:''}</div><audio controls preload="none"><source src="${src}" type="audio/mpeg"></audio></div>`; }).join(''); }
 
-
-let wordSearchTerm='';
-function renderWordVolumes(){wordCurrentVolume=null;wordCurrentTopic=null;$('wordBack')?.classList.add('hidden');const q=normalizeSearchText(wordSearchTerm),list=wordVolumes.filter(v=>!q||findSearchMatch([v.title,v.persona,v.description].join(' '),wordSearchTerm)>=0);$('wordArea').innerHTML=list.length?'<div class="word-volumes">'+list.map(v=>'<article class="word-volume" onclick="openWordVolume(\''+v.id+'\')"><span class="vol-icon"><i class="fa-solid fa-book-open-reader"></i></span><h3>'+esc(v.title)+'</h3><p>'+esc(v.description||v.persona)+'</p><small>'+Number(v.topics_count||0)+' موضوعاً</small></article>').join('')+'</div>':'<div class="empty">لا توجد نتائج</div>';}
-function searchWord(v){wordSearchTerm=String(v||'');if(wordCurrentVolume){const vol=wordVolumes.find(x=>x.id===wordCurrentVolume),q=normalizeSearchText(wordSearchTerm),items=(wordTopicsCache[wordCurrentVolume]||[]).filter(t=>!q||findSearchMatch([t.title,t.text,t.keywords].join(' '),wordSearchTerm)>=0);renderWordTopicList(vol,items);}else renderWordVolumes();}
-async function loadWordTopics(id){if(wordTopicsCache[id])return wordTopicsCache[id];const data=await fetchJSON('word-topics/'+id+'.json');const items=data&&Array.isArray(data.items)?data.items.filter(x=>x.is_published!==false).sort((a,b)=>(a.order||0)-(b.order||0)):[];wordTopicsCache[id]=items;return items;}
-async function openWordVolume(id,route=false){const v=wordVolumes.find(x=>x.id===id);if(!v)return;wordCurrentVolume=id;wordCurrentTopic=null;if(!route)history.pushState({deep:true,type:'word',volumeId:id},'','#word/'+encodeURIComponent(id));showView('word',false);$('wordBack')?.classList.remove('hidden');$('wordArea').innerHTML='<div class="empty">جاري تحميل موضوعات المجلد...</div>';try{renderWordTopicList(v,await loadWordTopics(id));}catch(e){$('wordArea').innerHTML='<div class="empty">تعذر تحميل الموضوعات. <button onclick="openWordVolume(\''+id+'\')">إعادة المحاولة</button></div>';}}
-function renderWordTopicList(v,topics){if(!v)return;const q=normalizeSearchText(wordSearchTerm),items=topics.filter(t=>!q||findSearchMatch([t.title,t.text,t.keywords].join(' '),wordSearchTerm)>=0);$('wordArea').innerHTML='<button class="word-back" onclick="renderWordVolumes()">المجلدات</button><div class="page-head"><h1>'+esc(v.title)+'</h1><div class="subtitle">السيد حسن الشيرازي (قدس سره) · '+topics.length+' موضوعاً</div></div><div class="word-topic-list">'+(items.length?items.map(t=>'<article class="word-topic"><div class="topic-info"><h3>'+esc(t.title)+'</h3><small>'+esc(t.duration||'')+'</small></div><div class="topic-actions"><button class="topic-play" onclick="playWordTopic(\''+v.id+'\',\''+t.id+'\')">تشغيل</button><button onclick="openWordTopic(\''+v.id+'\',\''+t.id+'\')">قراءة النص</button></div></article>').join(''):'<div class="empty">لم تُضف موضوعات هذا المجلد بعد</div>')+'</div>';}
-async function openWordTopic(vid,tid,route=false){const v=wordVolumes.find(x=>x.id===vid);if(!v)return;const topics=await loadWordTopics(vid),t=topics.find(x=>String(x.id)===String(tid));if(!t){showMissingDeepLink();return;}wordCurrentVolume=vid;wordCurrentTopic=t;if(!route)history.pushState({deep:true,type:'word'},'','#word/'+encodeURIComponent(vid)+'/'+encodeURIComponent(tid));showView('word',false);const i=topics.indexOf(t);$('wordArea').innerHTML='<button class="word-back" onclick="openWordVolume(\''+vid+'\')">موضوعات المجلد</button><article class="word-reader"><h2>'+esc(t.title)+'</h2><div class="word-reader-actions"><button onclick="copyWordText()">نسخ النص</button><button onclick="shareWordTopic()">مشاركة الرابط</button><button onclick="changeWordTextSize(-1)">A−</button><button onclick="changeWordTextSize(1)">A+</button><button id="wordFavoriteBtn" onclick="toggleWordFavorite()">'+(wordIsFavorite(vid,tid)?'إزالة من المفضلة':'حفظ في المفضلة')+'</button></div><div class="word-player"><strong>التسجيل الصوتي</strong>'+(t.audio_url?'<audio id="wordAudioInline" controls preload="none" src="'+esc(t.audio_url)+'"></audio>':'<p>التسجيل الصوتي غير متوفر حالياً.</p>')+'</div><div id="wordReaderText" class="word-reader-text">'+renderMarkdown(t.text||'')+'</div><div class="word-reader-actions"><button '+(i===0?'disabled':'')+' onclick="navigateWordTopic(-1)">الموضوع السابق</button><button '+(i===topics.length-1?'disabled':'')+' onclick="navigateWordTopic(1)">الموضوع التالي</button></div></article>';const a=$('wordAudioInline');if(a){a.addEventListener('play',()=>startWordAudio(t,a));a.addEventListener('timeupdate',syncWordMini);a.addEventListener('ended',syncWordMini);}const el=$('wordReaderText');if(el)el.style.fontSize=(wordTextScale*1.2)+'rem';}
-function wordIsFavorite(v,t){try{return JSON.parse(localStorage.getItem('mishkat_word_favorites')||'[]').includes(v+'/'+t);}catch(e){return false;}}
-function toggleWordFavorite(){if(!wordCurrentTopic)return;let a=[];try{a=JSON.parse(localStorage.getItem('mishkat_word_favorites')||'[]');}catch(e){}const k=wordCurrentVolume+'/'+wordCurrentTopic.id;a=a.includes(k)?a.filter(x=>x!==k):a.concat(k);localStorage.setItem('mishkat_word_favorites',JSON.stringify(a));$('wordFavoriteBtn').textContent=a.includes(k)?'إزالة من المفضلة':'حفظ في المفضلة';}
-function copyWordText(){if(wordCurrentTopic)navigator.clipboard?.writeText(wordCurrentTopic.text||'');}
-async function shareWordTopic(){if(!wordCurrentTopic)return;const url=location.href;if(navigator.share){try{await navigator.share({title:wordCurrentTopic.title,url});return;}catch(e){}}navigator.clipboard?.writeText(url);}
-function changeWordTextSize(d){wordTextScale=Math.max(.8,Math.min(1.8,wordTextScale+d*.1));const el=$('wordReaderText');if(el)el.style.fontSize=(wordTextScale*1.2)+'rem';}
-function navigateWordTopic(d){const a=wordTopicsCache[wordCurrentVolume]||[],i=a.indexOf(wordCurrentTopic),t=a[i+d];if(t)openWordTopic(wordCurrentVolume,t.id);}
-function startWordAudio(t,a){wordAudio=a;$('wordMiniPlayer')?.classList.remove('hidden');$('wordMiniTitle').textContent=t.title;syncWordMini();}
-function toggleWordAudio(){if(!wordAudio)return;if(wordAudio.paused)wordAudio.play().catch(()=>{});else wordAudio.pause();syncWordMini();}
-function seekWordAudio(v){if(wordAudio&&Number.isFinite(wordAudio.duration))wordAudio.currentTime=wordAudio.duration*Number(v)/100;}
-function syncWordMini(){if(!wordAudio)return;const p=$('wordMiniProgress');if(p&&Number.isFinite(wordAudio.duration))p.value=String(wordAudio.currentTime/wordAudio.duration*100);const i=$('wordMiniPlayIcon');if(i)i.className=wordAudio.paused?'fa-solid fa-play':'fa-solid fa-pause';}
-function closeWordAudio(){if(wordAudio){wordAudio.pause();wordAudio.currentTime=0;wordAudio=null;}$('wordMiniPlayer')?.classList.add('hidden');}
-function playWordTopic(v,t){openWordTopic(v,t).then(()=>setTimeout(()=>$('wordAudioInline')?.play().catch(()=>{}),60));}
 
 function renderDuas(){
   const grid=$('duasGrid'), empty=$('duasEmpty'); if(!grid||!empty)return;
