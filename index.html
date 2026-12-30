@@ -1402,7 +1402,7 @@ async function loadAll(){
     if(dv && Array.isArray(dv.items)) duasVisits=dv.items;
     ARTICLE_FILES.forEach((fObj,index)=>{
       const data=articleResults[index];
-      if(data && Array.isArray(data.items)) data.items.forEach(item=>articles.push({id:item.id||item.slug||'',cat:fObj.cat,title:item.title_ar||'',author:item.author_ar||'',date:item.date||'',excerpt:item.excerpt_ar||'',image:item.image||'',body:item.body_ar||''}));
+      if(data && Array.isArray(data.items)) data.items.forEach(item=>articles.push({id:item.id||item.slug||'',cat:fObj.cat,title:item.title_ar||'',author:item.author_ar||'',date:item.date||'',created_at:item.created_at||'',published_at:item.published_at||'',excerpt:item.excerpt_ar||'',image:item.image||'',body:item.body_ar||''}));
     });
     [[articles,'article'],[news,'news'],[greats,'great'],[duasVisits,'duas'],[weekly,'weekly'],[fiqh,'fiqh'],[tafsirData.episodes,'tafsir'],[videos,'video'],[books,'book'],[audios,'audio']].forEach(([list,type])=>assignStableDeepIds(list,type));
     try{renderDaily();}catch(renderError){console.error('تعذر تحديث المحتوى اليومي:',renderError);}
@@ -1579,12 +1579,12 @@ function homePublishedDate(item){
 function renderHome(){
  const list=$('latestList');if(!list)return;
  const items=[];
- const add=(type,label,arr,getter)=>{(Array.isArray(arr)?arr:[]).forEach((item,idx)=>{if(!item)return;const data=getter(item,idx)||{},d=homePublishedDate(item);items.push({...data,type,label,idx,date:d.raw,sortDate:d.stamp,hasDate:!!d.stamp});});};
+ const add=(type,label,arr,getter)=>{(Array.isArray(arr)?arr:[]).forEach((item,idx)=>{if(!item)return;const data=getter(item,idx);if(data===null||data===undefined)return;const d=homePublishedDate(item);items.push({...data,type,label,idx,date:d.raw,sortDate:d.stamp,hasDate:!!d.stamp});});};
  add('article','مقال',articles,x=>({title:x.title,excerpt:x.excerpt,author:x.author,img:x.image,cat:x.cat}));
  add('news','خبر',news,x=>({title:x.title,excerpt:x.excerpt,author:x.author,img:x.image}));
  add('great','شخصية',greats,x=>({title:x.name||x.title,excerpt:x.excerpt||x.description,author:x.author,img:x.image}));
  add('fiqh','مسألة فقهية',fiqh,x=>({title:x.question||x.title,excerpt:x.excerpt||x.answer,author:x.author,img:x.image}));
- add('tafsir','تفسير',tafsirData.episodes.filter(tafsirPublished),x=>({title:x.title||x.episode_title||x.name,excerpt:x.description||x.excerpt,author:x.speaker||x.mufassir,img:x.thumbnail||x.image}));
+ add('tafsir','تفسير',tafsirData.episodes,x=>tafsirPublished(x)?({title:x.title||x.episode_title||x.name,excerpt:x.description||x.excerpt,author:x.speaker||x.mufassir,img:x.thumbnail||x.image}):null);
  add('duas','دعاء / زيارة',duasVisits,x=>({title:x.title,excerpt:x.excerpt||x.description,author:x.author,img:x.image}));
  add('weekly','نور الأسبوع',weekly,x=>({title:weeklyTitle(x),excerpt:x.excerpt||x.description||x.body,author:'',img:x.image}));
  add('book','كتاب',books,x=>({title:x.title,excerpt:x.description,author:x.author,img:x.cover}));
