@@ -1370,6 +1370,7 @@ async function loadWordVolume(volumeId){
  if(!data||!Array.isArray(data.items))throw new Error('تعذر تحميل مواضيع هذا المجلد');
  const topics=data.items.filter(x=>x&&x.is_published!==false).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0));
  topics.forEach((t,i)=>{if(!t.id)t.id='t'+String(i+1).padStart(3,'0');});
+ const volume=wordVolumeById(volumeId);if(volume)volume.topics_count=topics.length;
  wordTopicsCache.set(volumeId,topics);return topics;
 }
 async function openWordVolume(volumeId,fromRoute=false){
@@ -1408,10 +1409,11 @@ function updateWordAudioUI(){
  const miniTitle=$('wordMiniTitle');if(miniTitle)miniTitle.textContent=wordCurrentAudioTopic?.title||'موسوعة الكلمة';
  $('wordMiniPlayer')?.classList.toggle('hidden',!wordCurrentAudioTopic);
 }
+function wordAudioSource(topic){return topic?String(topic.audio_url||topic.audio_file||''):'';}
 function playWordTopic(index){
- const topic=wordCurrentTopics[index];if(!topic||!topic.audio_url)return;
+ const topic=wordCurrentTopics[index],src=wordAudioSource(topic);if(!topic||!src)return;
  const a=ensureWordAudio();
- if(wordCurrentAudioTopic?.audio_url!==topic.audio_url){a.pause();a.src=topic.audio_url;a.load();a.currentTime=0;}
+ if(wordAudioSource(wordCurrentAudioTopic)!==src){a.pause();a.src=src;a.load();a.currentTime=0;}
  wordCurrentAudioTopic=topic;
  a.play().catch(()=>alert('تعذر تشغيل الملف الصوتي. تحقق من رابط MP3.'));
  updateWordAudioUI();
@@ -1429,9 +1431,9 @@ async function openWordTopic(index,fromRoute=false){
  const isFav=wordFavorites.has(favoriteKey);
  const box=$('wordContent');
  box.innerHTML='<article class="word-reader"><h2>'+wordEsc(topic.title)+'</h2><div class="word-player"><button id="wordAudioPlay" onclick="toggleWordAudio()" aria-label="تشغيل"><i class="fa-solid fa-play"></i></button><button onclick="skipWordAudio(-10)" aria-label="تأخير 10 ثوان">−10</button><button onclick="skipWordAudio(10)" aria-label="تقديم 10 ثوان">+10</button><input id="wordAudioProgress" type="range" min="0" max="100" value="0" oninput="seekWordAudio(this.value)"><span id="wordAudioTime">0:00 / 0:00</span><select id="wordAudioSpeed" onchange="ensureWordAudio().playbackRate=Number(this.value)"><option value="1">1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></div><div class="word-reader-actions"><button onclick="copyWordText()"><i class="fa-regular fa-copy"></i> نسخ النص</button><button onclick="shareWordTopic()"><i class="fa-solid fa-share-nodes"></i> مشاركة الرابط</button><button onclick="changeWordFont(-0.1)">− تصغير</button><button onclick="changeWordFont(0.1)">+ تكبير</button><button id="wordFavoriteBtn" class="'+(isFav?'active':'')+'" onclick="toggleWordFavorite()"><i class="fa-solid fa-bookmark"></i> '+(isFav?'محفوظ في المفضلة':'حفظ في المفضلة')+'</button></div><div id="wordReaderText" class="word-reader-text" style="font-size:'+wordFontSize+'rem">'+renderMarkdown(topic.text||'')+'</div><div class="word-prev-next"><button class="word-action" '+(index<=0?'disabled':'')+' onclick="openWordTopic('+Math.max(0,index-1)+')">الموضوع السابق</button><button class="word-action primary" '+(index>=wordCurrentTopics.length-1?'disabled':'')+' onclick="openWordTopic('+Math.min(wordCurrentTopics.length-1,index+1)+')">الموضوع التالي</button></div></article>';
- if(topic.audio_url){
+ if(wordAudioSource(topic)){
   const a=ensureWordAudio();
-  if(wordCurrentAudioTopic?.audio_url!==topic.audio_url){a.pause();a.src=topic.audio_url;a.load();}
+  if(wordAudioSource(wordCurrentAudioTopic)!==wordAudioSource(topic)){a.pause();a.src=wordAudioSource(topic);a.load();}
   wordCurrentAudioTopic=topic;updateWordAudioUI();
  }else if(wordCurrentAudioTopic?.audio_url){/* يبقى الصوت الجاري مستمراً عند قراءة موضوع بلا صوت */}
 }
