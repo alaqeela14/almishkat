@@ -2551,5 +2551,37 @@ window.addEventListener('DOMContentLoaded',()=>{
   });
 },{once:true});
 </script>
+<script>
+/* طبقة أمان مستقلة: تبقي التنقل والقائمة والبحث قابلين للاستخدام عند تعطل تهيئة المحتوى. */
+(function(){
+  function byId(id){return document.getElementById(id);}
+  function showViewSafe(id){
+    document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
+    var view=byId('view-'+id);if(view)view.classList.add('active');
+    document.querySelectorAll('.navbar a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-view')===id);});
+    var drawer=byId('drawer'),overlay=byId('overlay');
+    if(drawer)drawer.classList.remove('open');if(overlay)overlay.classList.remove('show');
+    window.scrollTo(0,0);
+  }
+  document.addEventListener('click',function(e){
+    var menu=e.target.closest('button[aria-label="القائمة"]');
+    if(menu){e.preventDefault();e.stopImmediatePropagation();var d=byId('drawer'),o=byId('overlay');if(d)d.classList.toggle('open');if(o)o.classList.toggle('show');return;}
+    var search=e.target.closest('button[aria-label="بحث"]');
+    if(search){e.preventDefault();e.stopImmediatePropagation();var p=byId('searchOverlay');if(p)p.classList.add('show');var input=byId('searchInput');if(input){input.disabled=false;input.focus();}return;}
+    var nav=e.target.closest('.navbar a[data-view], .drawer a[onclick*="showView"]');
+    if(nav){var id=nav.getAttribute('data-view');if(!id){var m=(nav.getAttribute('onclick')||'').match(/showView\('([^']+)'/);id=m&&m[1];}if(id){e.preventDefault();e.stopImmediatePropagation();showViewSafe(id);}}
+    if(e.target===byId('overlay')){var dr=byId('drawer');if(dr)dr.classList.remove('open');e.target.classList.remove('show');}
+  },true);
+  window.addEventListener('DOMContentLoaded',function(){
+    window.setTimeout(function(){
+      var loading=byId('homeLoading');
+      if(loading&&loading.style.display!=='none'){
+        loading.style.display='block';
+        loading.innerHTML='تعذّر تحميل المحتوى تلقائياً. يمكنك استخدام القائمة، أو إعادة تحميل الصفحة.';
+      }
+    },12000);
+  });
+})();
+</script>
 </body>
 </html>
