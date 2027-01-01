@@ -1488,26 +1488,31 @@ async function fetchJSON(file){
   const controller=new AbortController();
   let timeoutId;
   try{
-    const request=fetch(file,{cache:'no-store',signal:controller.signal}).then(async response=>{
-      if(!response.ok)throw new Error('HTTP '+response.status);
-      return response.json();
+    const cleanPath=String(file||'').replace(/^\\/+/, '');
+    const url=new URL(cleanPath,location.origin+'/').href;
+    const request=fetch(url,{cache:'no-store',credentials:'same-origin',headers:{'Accept':'application/json'},signal:controller.signal}).then(async response=>{
+      const contentType=(response.headers.get('content-type')||'').toLowerCase();
+      if(!response.ok)throw new Error('HTTP '+response.status+' عند تحميل '+url);
+      if(!contentType.includes('json'))throw new Error('استجابة غير JSON للملف '+url+' (Content-Type: '+(contentType||'غير محدد')+')');
+      const text=await response.text();
+      try{return JSON.parse(text);}catch(parseError){throw new Error('JSON غير صالح في '+url+': '+parseError.message);}
     });
     const timeout=new Promise((resolve,reject)=>{
-      timeoutId=setTimeout(()=>{controller.abort();reject(new Error('انتهت مهلة تحميل '+file));},6500);
+      timeoutId=setTimeout(()=>{controller.abort();reject(new Error('انتهت مهلة تحميل '+url));},8000);
     });
     const data=await Promise.race([request,timeout]);
     try{localStorage.setItem(key,JSON.stringify(data));}catch(storageError){}
     return data;
   }catch(error){
+    console.error('فشل تحميل ملف البيانات:',file,error);
     try{
       const saved=localStorage.getItem(key);
       if(saved!==null){
         window.__mishkatUsingBackup=true;
-        showOfflineBanner(true,'أنت غير متصل - يتم عرض نسخة محفوظة');
+        showOfflineBanner(true,'تعذر الاتصال - يتم عرض نسخة محفوظة');
         return JSON.parse(saved);
       }
-    }catch(storageError){}
-    console.warn('تعذر تحميل ملف البيانات:',file,error);
+    }catch(storageError){console.error('تعذر قراءة النسخة المحفوظة:',file,storageError);}
     window.__mishkatFailedFiles=window.__mishkatFailedFiles||[];
     if(!window.__mishkatFailedFiles.includes(file))window.__mishkatFailedFiles.push(file);
     return null;
@@ -1521,7 +1526,8 @@ async function ensureArticlesLoaded(){
  if(articlesLoaded)return articles;
  if(articlesLoadingPromise)return articlesLoadingPromise;
  articlesLoadingPromise=(async()=>{
-  const results=await Promise.all(ARTICLE_FILES.map(file=>fetchJSON(file.file)));
+  const settled=await Promise.allSettled(ARTICLE_FILES.map(file=>fetchJSON(file.file)));
+  const results=settled.map(result=>result.status==='fulfilled'?result.value:null);
   articles=[];
   ARTICLE_FILES.forEach((file,index)=>{
    const data=results[index];
@@ -1565,13 +1571,10 @@ async function loadAll(){
   if(loading){loading.style.display='block';loading.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل أحدث الإضافات...';}
   articles=[]; books=[]; audios=[]; videos=[]; news=[]; daily=null; fiqh=[]; weekly=[]; greats=[]; courses=[]; duasVisits=[]; tafsirData={series:[],episodes:[]};
   try {
-    const [d, fq, w, g, c, b, a, v, n, tafsir, dv, wordData, lockConfig] = await Promise.all([
-      fetchJSON('daily.json'), fetchJSON('fiqh-qa.json'),
-      fetchJSON('weekly.json'), fetchJSON('greats.json'), fetchJSON('courses.json'),
-      fetchJSON('books.json'), fetchJSON('audios.json'), fetchJSON('videos.json'),
-      fetchJSON('news.json'), fetchJSON('quran-tafsir.json'), fetchJSON('duas-visits.json'),
-      fetchJSON('word-volumes.json'), fetchJSON('section-locks.json')
-    ]);
+    const files=['daily.json','fiqh-qa.json','weekly.json','greats.json','courses.json','books.json','audios.json','videos.json','news.json','quran-tafsir.json','duas-visits.json','word-volumes.json','section-locks.json'];
+    const settled=await Promise.allSettled(files.map(file=>fetchJSON(file)));
+    const values=settled.map(result=>result.status==='fulfilled'?result.value:null);
+    const [d,fq,w,g,c,b,a,v,n,tafsir,dv,wordData,lockConfig]=values;
     // لا تجعل تعذّر ملف اختياري يمنع استعادة الأقسام الأخرى أو الروابط العميقة.
     deepRouteDataAvailable=true;
     sectionLocks=lockConfig&&Array.isArray(lockConfig.items)?lockConfig.items:[];
@@ -1603,6 +1606,7 @@ async function loadAll(){
         loading.innerHTML='تعذر تحميل بعض البيانات ('+failedFiles.length+'). <button type="button" onclick="loadAll()" style="margin:12px auto;padding:9px 18px;border:1px solid var(--gold);border-radius:20px;background:transparent;color:var(--gold);font:inherit;cursor:pointer">إعادة المحاولة</button>';
       }else loading.style.display='none';
     }
+    try{await ensureArticlesLoaded();}catch(articleLoadError){console.error('تعذر تحميل المقالات لعرض أحدث الإضافات:',articleLoadError);}
     try{renderHome();}catch(renderError){
       console.error('تعذر عرض أحدث الإضافات:',renderError);
       if(loading){loading.style.display='block';loading.innerHTML='تعذر عرض أحدث الإضافات. <button type="button" onclick="loadAll()" style="margin:12px auto;padding:9px 18px;border:1px solid var(--gold);border-radius:20px;background:transparent;color:var(--gold);font:inherit;cursor:pointer">إعادة المحاولة</button>';}
