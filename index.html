@@ -1503,21 +1503,30 @@ const UI_TRANSLATIONS={
 let currentLanguage='ar';
 const translatedOriginalText=new WeakMap();
 function translateUiTree(root=document){
- if(currentLanguage==='ar')return;
  const dict=UI_TRANSLATIONS[currentLanguage]||{};
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
  nodes.forEach(node=>{
+  if(currentLanguage==='ar'){
+   if(translatedOriginalText.has(node))node.nodeValue=translatedOriginalText.get(node);
+   return;
+  }
   const original=translatedOriginalText.get(node)||node.nodeValue;
   const trimmed=original.trim();if(!trimmed)return;
   const translated=dict[trimmed];if(!translated)return;
   translatedOriginalText.set(node,original);
-  const leading=original.match(/^\s*/)?.[0]||'',trailing=original.match(/\s*$/)?.[0]||'';
+  const leading=original.match(/^\\s*/)?.[0]||'',trailing=original.match(/\\s*$/)?.[0]||'';
   node.nodeValue=leading+translated+trailing;
  });
  root.querySelectorAll?.('[placeholder],[title],[aria-label]').forEach(el=>{
   ['placeholder','title','aria-label'].forEach(attr=>{
-   const value=el.getAttribute(attr);if(value&&dict[value])el.setAttribute(attr,dict[value]);
+   const value=el.getAttribute(attr),key='data-i18n-original-'+attr;
+   if(currentLanguage==='ar'){
+    const original=el.getAttribute(key);if(original!==null)el.setAttribute(attr,original);
+   }else if(value&&dict[value]){
+    if(!el.hasAttribute(key))el.setAttribute(key,value);
+    el.setAttribute(attr,dict[value]);
+   }
   });
  });
 }
@@ -1529,10 +1538,6 @@ function setLanguage(lang){
  document.body.classList.toggle('lang-fa',currentLanguage==='fa');
  document.querySelectorAll('.lang-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.lang===currentLanguage));
  try{localStorage.setItem('mishkat_language',currentLanguage);}catch(e){}
- if(currentLanguage==='ar'){
-  location.reload();
-  return;
- }
  translateUiTree(document.body);
 }
 
