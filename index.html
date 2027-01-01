@@ -1819,6 +1819,15 @@ function excerptIsRedundant(title, excerpt){
   return shorter.length>=8 && shorter.length/longer.length>=0.88 && longer.includes(shorter);
 }
 
+function localizedValue(item,field,fallback=''){
+ if(!item)return fallback||'';
+ const suffix=currentLanguage==='en'?'_en':currentLanguage==='fa'?'_fa':'';
+ if(suffix){
+  const candidates=[field+suffix,field==='title'?'name'+suffix:'',field==='excerpt'?'description'+suffix:''];
+  for(const key of candidates){if(key&&typeof item[key]==='string'&&item[key].trim())return item[key];}
+ }
+ return fallback||item[field]||'';
+}
 function homePublishedDate(item){
  const raw=item&&(item.date||item.created_at||item.published_at||item.createdAt||item.publishedAt)||'';
  const stamp=raw?Date.parse(raw):NaN;
@@ -1827,7 +1836,7 @@ function homePublishedDate(item){
 function renderHome(){
  const list=$('latestList');if(!list)return;
  const items=[];
- const add=(type,label,arr,getter)=>{(Array.isArray(arr)?arr:[]).forEach((item,idx)=>{if(!item)return;const data=getter(item,idx);if(data===null||data===undefined)return;const d=homePublishedDate(item);items.push({...data,type,label,idx,date:d.raw,sortDate:d.stamp,hasDate:!!d.stamp});});};
+ const add=(type,label,arr,getter)=>{(Array.isArray(arr)?arr:[]).forEach((item,idx)=>{if(!item)return;const data=getter(item,idx);if(data===null||data===undefined)return;data.title=localizedValue(item,'title',data.title||item.name||'');data.excerpt=localizedValue(item,'excerpt',data.excerpt||item.description||'');const d=homePublishedDate(item);items.push({...data,type,label,idx,date:d.raw,sortDate:d.stamp,hasDate:!!d.stamp});});};
  add('article','مقال',articles,x=>({title:x.title,excerpt:x.excerpt,author:x.author,img:x.image,cat:x.cat}));
  add('news','خبر',news,x=>({title:x.title,excerpt:x.excerpt,author:x.author,img:x.image}));
  add('great','شخصية',greats,x=>({title:x.name||x.title,excerpt:x.excerpt||x.description,author:x.author,img:x.image}));
@@ -1887,7 +1896,7 @@ function renderCategory(cat){
   grid.innerHTML = filtered.map(a => {
     const idx=articles.indexOf(a);
     const img=a.image?`<img src="${esc(a.image)}" class="card-img" loading="lazy" onerror="this.style.display='none'">`:`<div class="card-img-placeholder ph-article"><i class="fa-solid fa-pen-nib"></i><span>مقال</span></div>`;
-    return `<div class="card" onclick="openArticle(${idx})">${img}<div class="card-body"><span class="card-cat">${catNames[a.cat]||''}</span><h3 class="card-title">${richTitle(a.title)}</h3>${!excerptIsRedundant(a.title,a.excerpt)?'<p class="card-excerpt">'+esc(cleanExcerpt(a.excerpt))+'</p>':''}<div class="card-meta"><span><i class="fa-regular fa-user"></i>${esc(a.author||'')}</span><span><i class="fa-regular fa-calendar"></i>${esc(a.date)}</span></div><div class="card-more"><span>اقرأ المقال</span><i class="fa-solid fa-arrow-left"></i></div></div></div>`;
+    return `<div class="card" onclick="openArticle(${idx})">${img}<div class="card-body"><span class="card-cat">${catNames[a.cat]||''}</span><h3 class="card-title">${richTitle(localizedValue(a,'title',a.title))}</h3>${!excerptIsRedundant(a.title,a.excerpt)?'<p class="card-excerpt">'+esc(cleanExcerpt(a.excerpt))+'</p>':''}<div class="card-meta"><span><i class="fa-regular fa-user"></i>${esc(a.author||'')}</span><span><i class="fa-regular fa-calendar"></i>${esc(a.date)}</span></div><div class="card-more"><span>اقرأ المقال</span><i class="fa-solid fa-arrow-left"></i></div></div></div>`;
   }).join('');
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -1922,13 +1931,14 @@ function openArticle(idx, queryOrRoute='', fromRoute=false){
   if(typeof queryOrRoute==='boolean')fromRoute=queryOrRoute;
   const a=articles[idx]; if(!a) return;
   if(!fromRoute) setDeepRoute('article',a);
-  const img = a.image ? `<img src="${esc(a.image)}" class="cover" alt="${esc(a.title)}" onerror="this.style.display='none'">` : '';
+  const displayTitle=localizedValue(a,'title',a.title);
+  const img = a.image ? `<img src="${esc(a.image)}" class="cover" alt="${esc(displayTitle)}" onerror="this.style.display='none'">` : '';
   const body = a.body ? renderMarkdown(a.body) : `<p>${esc(cleanExcerpt(a.excerpt||''))}</p>`;
   const searchExcerpt=query&&a.body&&findSearchMatch(a.excerpt,query)>=0&&findSearchMatch(a.body,query)<0?`<p>${renderMarkdown(a.excerpt)}</p>`:'';
   const commentsEnabled=a.cat!=='ahlulbayt';
   currentCommentSlug=commentsEnabled?deepId(a,'article'):'';
   const commentsBlock=commentsEnabled?'<section class="article-comments" id="articleComments"><div class="comments-heading"><i class="fa-regular fa-comments"></i><h2>التعليقات</h2><span id="commentsCount" class="comments-count">(0)</span></div><p class="comments-intro">شارك برأيك. سيظهر تعليقك بعد مراجعة الإدارة.</p><div id="articleCommentsList" class="comments-list"><div class="comments-empty">جارٍ تحميل التعليقات...</div></div><form class="comment-form" onsubmit="submitArticleComment(event)" novalidate><div class="comment-fields-row"><label class="comment-field"><span>الاسم</span><input id="commentAuthor" name="author" type="text" maxlength="60" placeholder="اسمك" required autocomplete="name"></label><label class="comment-field"><span>البريد الإلكتروني</span><input id="commentEmail" name="email" type="email" maxlength="254" placeholder="name@example.com" required autocomplete="email" inputmode="email" dir="ltr"><small>بريدك لن يُنشر، ويُستخدم فقط لإشعارك عند الرد أو اعتماد التعليق</small></label></div><label class="comment-honeypot" aria-hidden="true">اترك هذا الحقل فارغاً<input id="commentWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></label><label class="comment-field"><span>نص التعليق</span><textarea id="commentBody" name="body" maxlength="500" rows="3" placeholder="اكتب تعليقك هنا..." required oninput="updateCommentCounter()"></textarea></label><div class="comment-form-meta"><span>سيظهر تعليقك بعد مراجعة الإدارة</span><span id="commentCounter">0/500</span></div><button id="commentSubmit" type="submit"><i class="fa-regular fa-paper-plane"></i> إرسال التعليق</button><div id="commentStatus" class="comment-status" role="status" aria-live="polite"></div></form></section>':'';
-  $('articleBody').innerHTML = `<h1>${richTitle(a.title)}</h1><div class="meta">${a.cat?`<span class="cat">${esc(catNames[a.cat]||'')}</span>`:''}<span><i class="fa-regular fa-user"></i>${esc(a.author||'')}</span><span><i class="fa-regular fa-calendar"></i>${esc(a.date||'')}</span></div>${img}<div class="content">${searchExcerpt}${body}</div>${commentsBlock}`;
+  $('articleBody').innerHTML = `<h1>${richTitle(displayTitle)}</h1><div class="meta">${a.cat?`<span class="cat">${esc(catNames[a.cat]||'')}</span>`:''}<span><i class="fa-regular fa-user"></i>${esc(a.author||'')}</span><span><i class="fa-regular fa-calendar"></i>${esc(a.date||'')}</span></div>${img}<div class="content">${searchExcerpt}${body}</div>${commentsBlock}`;
   formatRenderedContent($('articleBody'));
   if(commentsEnabled) loadArticleComments(currentCommentSlug);
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
