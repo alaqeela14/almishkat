@@ -1486,15 +1486,17 @@ window.__mishkatUsingBackup=false;
 async function fetchJSON(file){
   const key='mishkat_backup_'+file;
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),8000);
+  let timeoutId;
   try{
-    const response=await fetch(file,{
-      cache:'default',
-      signal:controller.signal
+    const request=fetch(file,{cache:'no-store',signal:controller.signal}).then(async response=>{
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      return response.json();
     });
-    if(!response.ok) throw new Error('HTTP '+response.status);
-    const data=await response.json();
-    try{ localStorage.setItem(key,JSON.stringify(data)); }catch(storageError){}
+    const timeout=new Promise((resolve,reject)=>{
+      timeoutId=setTimeout(()=>{controller.abort();reject(new Error('انتهت مهلة تحميل '+file));},6500);
+    });
+    const data=await Promise.race([request,timeout]);
+    try{localStorage.setItem(key,JSON.stringify(data));}catch(storageError){}
     return data;
   }catch(error){
     try{
@@ -1510,7 +1512,7 @@ async function fetchJSON(file){
     if(!window.__mishkatFailedFiles.includes(file))window.__mishkatFailedFiles.push(file);
     return null;
   }finally{
-    clearTimeout(timeout);
+    clearTimeout(timeoutId);
   }
 }
 const ARTICLE_FILES=[{file:'articles-ahlulbayt.json',cat:'ahlulbayt'},{file:'articles-insights.json',cat:'insights'},{file:'articles-doubts.json',cat:'doubts'},{file:'articles-dialogues.json',cat:'dialogues'},{file:'articles-family.json',cat:'family'},{file:'articles-general.json',cat:'general'},{file:'articles-rights.json',cat:'rights'}];
@@ -1563,15 +1565,15 @@ async function loadAll(){
   if(loading){loading.style.display='block';loading.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل أحدث الإضافات...';}
   articles=[]; books=[]; audios=[]; videos=[]; news=[]; daily=null; fiqh=[]; weekly=[]; greats=[]; courses=[]; duasVisits=[]; tafsirData={series:[],episodes:[]};
   try {
-    const [d, fq, w, g, c, b, a, v, n, tafsir, dv, wordData] = await Promise.all([
+    const [d, fq, w, g, c, b, a, v, n, tafsir, dv, wordData, lockConfig] = await Promise.all([
       fetchJSON('daily.json'), fetchJSON('fiqh-qa.json'),
       fetchJSON('weekly.json'), fetchJSON('greats.json'), fetchJSON('courses.json'),
       fetchJSON('books.json'), fetchJSON('audios.json'), fetchJSON('videos.json'),
-      fetchJSON('news.json'), fetchJSON('quran-tafsir.json'), fetchJSON('duas-visits.json'), fetchJSON('word-volumes.json')
+      fetchJSON('news.json'), fetchJSON('quran-tafsir.json'), fetchJSON('duas-visits.json'),
+      fetchJSON('word-volumes.json'), fetchJSON('section-locks.json')
     ]);
     // لا تجعل تعذّر ملف اختياري يمنع استعادة الأقسام الأخرى أو الروابط العميقة.
     deepRouteDataAvailable=true;
-    const lockConfig=await fetchJSON('section-locks.json');
     sectionLocks=lockConfig&&Array.isArray(lockConfig.items)?lockConfig.items:[];
     if(d && d.text) daily=d;
     if(fq && fq.items) fiqh=fq.items;
