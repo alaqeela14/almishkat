@@ -117,10 +117,16 @@ collections:
             fields:
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, default: "{{now}}" }
               - { label: "العنوان", name: "title_ar", widget: "richtext" }
+              - { label: "العنوان بالإنجليزية", name: "title_en", widget: "richtext", required: false }
+              - { label: "العنوان بالفارسية", name: "title_fa", widget: "richtext", required: false }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
+              - { label: "المقتطف بالإنجليزية", name: "excerpt_en", widget: "richtext", required: false }
+              - { label: "المقتطف بالفارسية", name: "excerpt_fa", widget: "richtext", required: false }
               - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
+              - { label: "النص الكامل بالإنجليزية", name: "body_en", widget: "richtext", required: false }
+              - { label: "النص الكامل بالفارسية", name: "body_fa", widget: "richtext", required: false }
 
       - name: "articles-insights"
         label: "رؤى وأفكار"
@@ -134,10 +140,16 @@ collections:
             fields:
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, default: "{{now}}" }
               - { label: "العنوان", name: "title_ar", widget: "richtext" }
+              - { label: "العنوان بالإنجليزية", name: "title_en", widget: "richtext", required: false }
+              - { label: "العنوان بالفارسية", name: "title_fa", widget: "richtext", required: false }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
+              - { label: "المقتطف بالإنجليزية", name: "excerpt_en", widget: "richtext", required: false }
+              - { label: "المقتطف بالفارسية", name: "excerpt_fa", widget: "richtext", required: false }
               - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
+              - { label: "النص الكامل بالإنجليزية", name: "body_en", widget: "richtext", required: false }
+              - { label: "النص الكامل بالفارسية", name: "body_fa", widget: "richtext", required: false }
 
       - name: "articles-doubts"
         label: "شبهات وردود"
@@ -151,10 +163,16 @@ collections:
             fields:
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, default: "{{now}}" }
               - { label: "العنوان", name: "title_ar", widget: "richtext" }
+              - { label: "العنوان بالإنجليزية", name: "title_en", widget: "richtext", required: false }
+              - { label: "العنوان بالفارسية", name: "title_fa", widget: "richtext", required: false }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
+              - { label: "المقتطف بالإنجليزية", name: "excerpt_en", widget: "richtext", required: false }
+              - { label: "المقتطف بالفارسية", name: "excerpt_fa", widget: "richtext", required: false }
               - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
+              - { label: "النص الكامل بالإنجليزية", name: "body_en", widget: "richtext", required: false }
+              - { label: "النص الكامل بالفارسية", name: "body_fa", widget: "richtext", required: false }
 
       - name: "articles-dialogues"
         label: "حوارات ومقابلات"
@@ -168,10 +186,16 @@ collections:
             fields:
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, default: "{{now}}" }
               - { label: "العنوان", name: "title_ar", widget: "richtext" }
+              - { label: "العنوان بالإنجليزية", name: "title_en", widget: "richtext", required: false }
+              - { label: "العنوان بالفارسية", name: "title_fa", widget: "richtext", required: false }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
+              - { label: "المقتطف بالإنجليزية", name: "excerpt_en", widget: "richtext", required: false }
+              - { label: "المقتطف بالفارسية", name: "excerpt_fa", widget: "richtext", required: false }
               - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
+              - { label: "النص الكامل بالإنجليزية", name: "body_en", widget: "richtext", required: false }
+              - { label: "النص الكامل بالفارسية", name: "body_fa", widget: "richtext", required: false }
 
       - name: "articles-family"
         label: "الأسرة والمجتمع"
@@ -185,10 +209,16 @@ collections:
             fields:
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, default: "{{now}}" }
               - { label: "العنوان", name: "title_ar", widget: "richtext" }
+              - { label: "العنوان بالإنجليزية", name: "title_en", widget: "richtext", required: false }
+              - { label: "العنوان بالفارسية", name: "title_fa", widget: "richtext", required: false }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
+              - { label: "المقتطف بالإنجليزية", name: "excerpt_en", widget: "richtext", required: false }
+              - { label: "المقتطف بالفارسية", name: "excerpt_fa", widget: "richtext", required: false }
               - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
+              - { label: "النص الكامل بالإنجليزية", name: "body_en", widget: "richtext", required: false }
+              - { label: "النص الكامل بالفارسية", name: "body_fa", widget: "richtext", required: false }
 
       - name: "articles-general"
         label: "مقالات عامة"
@@ -202,10 +232,16 @@ collections:
             fields:
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, default: "{{now}}" }
               - { label: "العنوان", name: "title_ar", widget: "richtext" }
+              - { label: "العنوان بالإنجليزية", name: "title_en", widget: "richtext", required: false }
+              - { label: "العنوان بالفارسية", name: "title_fa", widget: "richtext", required: false }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
+              - { label: "المقتطف بالإنجليزية", name: "excerpt_en", widget: "richtext", required: false }
+              - { label: "المقتطف بالفارسية", name: "excerpt_fa", widget: "richtext", required: false }
               - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
+              - { label: "النص الكامل بالإنجليزية", name: "body_en", widget: "richtext", required: false }
+              - { label: "النص الكامل بالفارسية", name: "body_fa", widget: "richtext", required: false }
 
       - name: "articles-rights"
         label: "حقوق"
@@ -219,10 +255,16 @@ collections:
             fields:
               - { label: "التاريخ", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, default: "{{now}}" }
               - { label: "العنوان", name: "title_ar", widget: "richtext" }
+              - { label: "العنوان بالإنجليزية", name: "title_en", widget: "richtext", required: false }
+              - { label: "العنوان بالفارسية", name: "title_fa", widget: "richtext", required: false }
               - { label: "الكاتب", name: "author_ar", widget: "string", required: false }
               - { label: "صورة المقال", name: "image", widget: "image", required: false, media_folder: "assets/images", public_folder: "/assets/images" }
               - { label: "المقتطف", name: "excerpt_ar", widget: "richtext", required: false }
+              - { label: "المقتطف بالإنجليزية", name: "excerpt_en", widget: "richtext", required: false }
+              - { label: "المقتطف بالفارسية", name: "excerpt_fa", widget: "richtext", required: false }
               - { label: "النص الكامل", name: "body_ar", widget: "richtext", required: false }
+              - { label: "النص الكامل بالإنجليزية", name: "body_en", widget: "richtext", required: false }
+              - { label: "النص الكامل بالفارسية", name: "body_fa", widget: "richtext", required: false }
 
   - name: "quran_tafsir"
     label: "تفسير القرآن"
