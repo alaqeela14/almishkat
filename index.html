@@ -2569,7 +2569,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     var search=e.target.closest('button[aria-label="بحث"]');
     if(search){e.preventDefault();e.stopImmediatePropagation();var p=byId('searchOverlay');if(p)p.classList.add('show');var input=byId('searchInput');if(input){input.disabled=false;input.focus();}return;}
     var nav=e.target.closest('.navbar a[data-view], .drawer a[onclick*="showView"]');
-    if(nav){var id=nav.getAttribute('data-view');if(!id){var m=(nav.getAttribute('onclick')||'').match(/showView\('([^']+)'/);id=m&&m[1];}if(id){e.preventDefault();e.stopImmediatePropagation();showViewSafe(id);}}
+    if(nav){var id=nav.getAttribute('data-view');if(!id){var m=(nav.getAttribute('onclick')||'').match(/showView\('([^']+)'/);id=m&&m[1];}if(id){e.preventDefault();e.stopImmediatePropagation();if(typeof window.showView==='function'){window.showView(id);}else{showViewSafe(id);}}}
     if(e.target===byId('overlay')){var dr=byId('drawer');if(dr)dr.classList.remove('open');e.target.classList.remove('show');}
   },true);
   window.addEventListener('DOMContentLoaded',function(){
