@@ -1479,7 +1479,7 @@ function showView(id, push=true){
 function openDrawer(){ $('drawer').classList.add('open'); $('overlay').classList.add('show'); }
 function closeDrawer(){ $('drawer').classList.remove('open'); $('overlay').classList.remove('show'); }
 function backSmart(){ if(window.history.length>1) window.history.back(); else showView('home',false); }
-function openSearch(){ $('searchOverlay').classList.add('show'); ensureArticlesLoaded().catch(()=>{}); setTimeout(()=>$('searchInput').focus(),100); }
+function openSearch(){ $('searchOverlay').classList.add('show'); const input=$('searchInput');if(input)input.disabled=true;ensureArticlesLoaded().finally(()=>{if(input)input.disabled=false;}); setTimeout(()=>$('searchInput').focus(),100); }
 function closeSearch(){ $('searchOverlay').classList.remove('show'); $('searchInput').value=''; $('searchResults').innerHTML=''; }
 
 
@@ -2564,7 +2564,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
       document.querySelectorAll('#homeFilters .chip').forEach(x=>x.classList.remove('active'));
       btn.classList.add('active');
       homeFilter = btn.dataset.homeFilter;
-      renderHome();
+      if(homeFilter==='article')ensureArticlesLoaded().then(renderHome).catch(()=>renderHome());
+      else renderHome();
     });
   });
 
