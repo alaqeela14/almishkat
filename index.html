@@ -56,13 +56,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 .top-strip .meta span{display:inline-flex;align-items:center;gap:5px}
 .top-strip .meta i{color:var(--gold)}
 .top-strip .sep{color:#485a78}
-.top-strip .langs{display:flex;gap:4px}
-.top-strip .lang-btn{background:transparent;border:1px solid #3a4f70;color:#c4cfe0;padding:2px 9px;border-radius:3px;font-size:.72rem;font-family:var(--font-sans);cursor:pointer;transition:.25s}
-.top-strip .lang-btn.active,.top-strip .lang-btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(184,134,11,.12)}
-
-/* اتجاه الواجهة حسب اللغة */
-body.lang-en{direction:ltr}body.lang-en .section-title::after{right:auto;left:0}body.lang-en .article .content blockquote{border-right:0;border-left:4px solid var(--gold)}body.lang-en .card-cat{border-right:0;border-left:3px solid var(--gold)}body.lang-en .fiqh{border-right:1px solid var(--border);border-left:4px solid var(--gold)}body.lang-en .daily .source{text-align:right}body.lang-en .navbar .inner{direction:ltr}body.lang-en .home-filters{direction:ltr}body.lang-en input,body.lang-en textarea{direction:ltr}
-body.lang-fa{direction:rtl}
+/* الواجهة عربية ثابتة الاتجاه */
+html,body{direction:rtl}
+.top-strip .inner{flex-wrap:nowrap;justify-content:center;min-width:0}
+.top-strip .meta{flex-wrap:nowrap;gap:clamp(6px,1.8vw,14px);white-space:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;}
+.top-strip .meta::-webkit-scrollbar{display:none}
+.top-strip .meta span{flex:0 0 auto}
+@media(max-width:480px){.top-strip{font-size:.68rem;padding:5px 0}.top-strip .inner{padding:0 8px}.top-strip .meta{gap:7px}.top-strip .meta i{font-size:.68rem}}
 
 /* 3. الترويسة (Header) */
 .header{background:var(--white);border-bottom:1px solid var(--border);padding:14px 0;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(30,58,95,.05)}
@@ -888,16 +888,11 @@ body.dark .word-heading h1,body.dark .word-volume-card h3,body.dark .word-topic-
 <div class="top-strip">
   <div class="inner">
     <div class="meta">
-      <span><i class="fa-regular fa-clock"></i> <span id="liveClock">--:--</span> <span id="clockPeriod">ص</span></span>
+      <span><i class="fa-regular fa-clock"></i> <span id="liveClock">--:--:--</span> <span id="clockPeriod">ص</span></span>
       <span class="sep">|</span>
       <span><i class="fa-regular fa-calendar"></i> <span id="gregorianDate">—</span></span>
       <span class="sep">|</span>
       <span><i class="fa-solid fa-moon"></i> <span id="hijriDate">—</span></span>
-    </div>
-    <div class="langs">
-      <button class="lang-btn active" data-lang="ar">العربية</button>
-      <button class="lang-btn" data-lang="en">English</button>
-      <button class="lang-btn" data-lang="fa">فارسی</button>
     </div>
   </div>
 </div>
@@ -1482,64 +1477,6 @@ function backSmart(){ if(window.history.length>1) window.history.back(); else sh
 function openSearch(){ $('searchOverlay').classList.add('show'); const input=$('searchInput');if(input)input.disabled=true;ensureArticlesLoaded().finally(()=>{if(input)input.disabled=false;}); setTimeout(()=>$('searchInput').focus(),100); }
 function closeSearch(){ $('searchOverlay').classList.remove('show'); $('searchInput').value=''; $('searchResults').innerHTML=''; }
 
-
-/* واجهة متعددة اللغات: ترجمة عناصر الواجهة الثابتة مع إبقاء المحتوى غير المترجم بلغته الأصلية */
-const UI_TRANSLATIONS={
- en:{
-  'الرئيسية':'Home','تفسير القرآن':'Quran Tafsir','أدعية وزيارات':'Prayers & Ziyarat','موسوعة الكلمة':'Encyclopedia of the Word','عظماؤنا':'Our Greats','مسائل فقهية':'Islamic Jurisprudence','دورات تعليمية':'Courses','نور الأسبوع':'Weekly Light','المرئيات':'Videos','الصوتيات':'Audio','الأخبار':'News','رؤى ومقالات':'Insights & Articles',
-  'أحدث الإضافات':'Latest Additions','الكل':'All','مقالات':'Articles','أخبار':'News','كتب':'Books','مرئيات':'Videos','صوتيات':'Audio','دورات':'Courses',
-  'بحث':'Search','القائمة':'Menu','الوضع الليلي':'Dark mode','اشترك في الإشعارات':'Subscribe to notifications','رجوع':'Back','قراءة وعرض':'Read','اقرأ المقال':'Read article','لا يوجد محتوى في هذا التصنيف حالياً':'No content in this category yet','جاري تحميل أحدث الإضافات...':'Loading latest additions...','إعادة المحاولة':'Try again',
-  'الاسم':'Name','البريد الإلكتروني':'Email','نص التعليق':'Comment','إرسال التعليق':'Submit comment','التعليقات':'Comments','أرسل سؤالك':'Send your question','ابحث في الأسئلة والأجوبة...':'Search questions and answers...','لا توجد مقالات في هذا التصنيف':'No articles in this category',
-  'تحت الصيانة':'Under maintenance','هذا القسم تحت الصيانة':'This section is under maintenance','مشكاة':'Mishkat'
- },
- fa:{
-  'الرئيسية':'خانه','تفسير القرآن':'تفسیر قرآن','أدعية وزيارات':'دعاها و زیارت‌ها','موسوعة الكلمة':'دانشنامه کلمه','عظماؤنا':'بزرگان ما','مسائل فقهية':'مسائل فقهی','دورات تعليمية':'دوره‌های آموزشی','نور الأسبوع':'نور هفته','المرئيات':'ویدئوها','الصوتيات':'صوت‌ها','الأخبار':'اخبار','رؤى ومقالات':'دیدگاه‌ها و مقالات',
-  'أحدث الإضافات':'تازه‌ترین مطالب','الكل':'همه','مقالات':'مقالات','أخبار':'اخبار','كتب':'کتاب‌ها','مرئيات':'ویدئوها','صوتيات':'صوت‌ها','دورات':'دوره‌ها',
-  'بحث':'جستجو','القائمة':'فهرست','الوضع الليلي':'حالت شب','اشترك في الإشعارات':'عضویت در اعلان‌ها','رجوع':'بازگشت','قراءة وعرض':'مطالعه و مشاهده','اقرأ المقال':'مطالعه مقاله','لا يوجد محتوى في هذا التصنيف حالياً':'در حال حاضر محتوایی در این دسته وجود ندارد','جاري تحميل أحدث الإضافات...':'در حال بارگذاری تازه‌ترین مطالب...','إعادة المحاولة':'تلاش دوباره',
-  'الاسم':'نام','البريد الإلكتروني':'ایمیل','نص التعليق':'متن دیدگاه','إرسال التعليق':'ارسال دیدگاه','التعليقات':'دیدگاه‌ها','أرسل سؤالك':'ارسال پرسش','ابحث في الأسئلة والأجوبة...':'جستجو در پرسش‌ها و پاسخ‌ها...','لا توجد مقالات في هذا التصنيف':'مقاله‌ای در این دسته وجود ندارد',
-  'تحت الصيانة':'در دست تعمیر','هذا القسم تحت الصيانة':'این بخش در دست تعمیر است','مشكاة':'مشکاة'
- }
-};
-let currentLanguage='ar';
-const translatedOriginalText=new WeakMap();
-function translateUiTree(root=document){
- const dict=UI_TRANSLATIONS[currentLanguage]||{};
- const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
- const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- nodes.forEach(node=>{
-  if(currentLanguage==='ar'){
-   if(translatedOriginalText.has(node))node.nodeValue=translatedOriginalText.get(node);
-   return;
-  }
-  const original=translatedOriginalText.get(node)||node.nodeValue;
-  const trimmed=original.trim();if(!trimmed)return;
-  const translated=dict[trimmed];if(!translated)return;
-  translatedOriginalText.set(node,original);
-  const leading=original.match(/^\\s*/)?.[0]||'',trailing=original.match(/\\s*$/)?.[0]||'';
-  node.nodeValue=leading+translated+trailing;
- });
- root.querySelectorAll?.('[placeholder],[title],[aria-label]').forEach(el=>{
-  ['placeholder','title','aria-label'].forEach(attr=>{
-   const value=el.getAttribute(attr),key='data-i18n-original-'+attr;
-   if(currentLanguage==='ar'){
-    const original=el.getAttribute(key);if(original!==null)el.setAttribute(attr,original);
-   }else if(value&&dict[value]){
-    if(!el.hasAttribute(key))el.setAttribute(key,value);
-    el.setAttribute(attr,dict[value]);
-   }
-  });
- });
-}
-function setLanguage(lang){
- currentLanguage=['ar','en','fa'].includes(lang)?lang:'ar';
- document.documentElement.lang=currentLanguage;
- document.documentElement.dir=currentLanguage==='en'?'ltr':'rtl';
- document.body.classList.toggle('lang-en',currentLanguage==='en');
- document.body.classList.toggle('lang-fa',currentLanguage==='fa');
- document.querySelectorAll('.lang-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.lang===currentLanguage));
- try{localStorage.setItem('mishkat_language',currentLanguage);}catch(e){}
- translateUiTree(document.body);
-}
 
 function showOfflineBanner(show, message){
   let banner=document.getElementById('offlineBanner');
@@ -2515,9 +2452,7 @@ window.addEventListener('unhandledrejection',e=>console.error('Mishkat async err
 function updateClock(){
   try {
   const n=new Date();
-  const dayName = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', {
-    weekday: 'long', timeZone: 'Asia/Riyadh'
-  }).format(n);
+  const dayName = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', {weekday:'long',timeZone:'Asia/Riyadh'}).format(n);
   const d=String(n.getDate()).padStart(2,'0'), m=String(n.getMonth()+1).padStart(2,'0'), y=n.getFullYear();
   $('gregorianDate').textContent = `${d}/${m}/${y}م`;
   try {
@@ -2552,14 +2487,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
   if(!navigator.onLine) showOfflineBanner(true,'أنت غير متصل - يتم عرض نسخة محفوظة');
   syncHeaderHeight();
   window.addEventListener('resize', syncHeaderHeight);
-  const savedLanguage=localStorage.getItem('mishkat_language')||'ar';
-  setLanguage(savedLanguage);
-  document.querySelectorAll('.lang-btn').forEach(btn=>btn.addEventListener('click',()=>setLanguage(btn.dataset.lang)));
-  if(!window.__mishkatTranslationObserver){
-    window.__mishkatTranslationObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===Node.ELEMENT_NODE)translateUiTree(node);else if(node.nodeType===Node.TEXT_NODE)translateUiTree(node.parentElement||document.body);})));
-    window.__mishkatTranslationObserver.observe(document.body,{childList:true,subtree:true});
-  }
-
+  document.documentElement.lang='ar';
+  document.documentElement.dir='rtl';
   if(localStorage.getItem('mishkat_theme')==='dark') document.body.classList.add('dark');
   $('darkToggle')?.addEventListener('click',()=>{ document.body.classList.toggle('dark'); const d=document.body.classList.contains('dark'); $('darkToggle').innerHTML = d?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>'; localStorage.setItem('mishkat_theme',d?'dark':'light'); });
   if(document.body.classList.contains('dark')) $('darkToggle').innerHTML = '<i class="fa-solid fa-sun"></i>';
