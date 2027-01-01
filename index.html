@@ -1352,7 +1352,7 @@ function renderWordVolumes(query=''){
  const box=$('wordContent');if(!box)return;
  const q=normalizeSearchText(query);
  const list=wordVolumes.filter(v=>v.is_published!==false&&(!q||findSearchMatch([v.title,v.description,v.number].join(' '),query)>=0));
- if(!list.length){box.innerHTML='<div class="empty"><h3>لا توجد مجلدات مطابقة</h3></div>';return;}
+ if(!list.length){box.innerHTML='<div class="empty"><i class="fa-solid fa-book-open"></i><h3>لا توجد مجلدات متاحة حالياً</h3><p>تحقق من توفر ملف بيانات الموسوعة ثم أعد المحاولة.</p><button class="word-action primary" type="button" onclick="loadAll()">إعادة تحميل البيانات</button></div>';return;}
  box.innerHTML='<div class="word-volume-grid">'+list.sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0)).map(v=>'<article class="word-volume-card" role="button" tabindex="0" onclick="openWordVolume(\''+wordEsc(v.id)+'\')" onkeydown="if(event.key===\'Enter\')openWordVolume(\''+wordEsc(v.id)+'\')"><span class="word-volume-no">المجلد '+String(v.number||'')+'</span><h3>'+wordEsc(v.title)+'</h3><p>'+wordEsc(cleanExcerpt(v.description||'مؤلفات السيد حسن الشيرازي قدس سره'))+'</p><span class="word-volume-count">'+Number(v.topics_count||0)+' موضوعاً</span></article>').join('')+'</div>';
 }
 function renderWordBreadcrumb(volume,topic){
@@ -1570,6 +1570,7 @@ async function fetchJSON(file){
         return JSON.parse(saved);
       }
     }catch(storageError){}
+    console.warn('تعذر تحميل ملف البيانات:',file,error);
     return null;
   }finally{
     clearTimeout(timeout);
@@ -1630,7 +1631,8 @@ async function loadAll(){
       fetchJSON('books.json'), fetchJSON('audios.json'), fetchJSON('videos.json'),
       fetchJSON('news.json'), fetchJSON('quran-tafsir.json'), fetchJSON('duas-visits.json'), fetchJSON('word-volumes.json')
     ]);
-    deepRouteDataAvailable=[d,fq,w,g,c,b,a,v,n,tafsir,dv,wordData].every(value=>value!==null);
+    // لا تجعل تعذّر ملف اختياري يمنع استعادة الأقسام الأخرى أو الروابط العميقة.
+    deepRouteDataAvailable=true;
     const lockConfig=await fetchJSON('section-locks.json');
     sectionLocks=lockConfig&&Array.isArray(lockConfig.items)?lockConfig.items:[];
     if(d && d.text) daily=d;
@@ -1654,7 +1656,7 @@ async function loadAll(){
     showOfflineBanner(true,'تعذر الاتصال - يتم عرض البيانات المتاحة');
     if(loading) loading.innerHTML='تعذر تحميل بعض البيانات. <button type="button" onclick="loadAll()" style="margin:12px auto;padding:9px 18px;border:1px solid var(--gold);border-radius:20px;background:transparent;color:var(--gold);font:inherit;cursor:pointer">إعادة المحاولة</button>';
   } finally {
-    if(loading && !loading.innerHTML.includes('إعادة المحاولة')) loading.style.display='none';
+    if(loading) loading.style.display='none';
     try{renderHome();}catch(renderError){
       console.error('تعذر عرض أحدث الإضافات:',renderError);
       if(loading){loading.style.display='block';loading.textContent='تعذر عرض أحدث الإضافات. يرجى إعادة تحميل الصفحة.';}
@@ -1662,7 +1664,7 @@ async function loadAll(){
     if(/^#article\//.test(location.hash)){try{await ensureArticlesLoaded();}catch(articleRouteError){console.error('تعذر تحميل المقال المرتبط:',articleRouteError);}}
     deepRouteReady=deepRouteDataAvailable;
     if(deepRouteReady){try{restoreDeepRoute();}catch(routeError){console.error('تعذر استعادة الرابط المباشر:',routeError);showMissingDeepLink();}}
-    else if(location.hash&&location.hash.length>1){const target=$('homeLoading');if(target){target.style.display='block';target.innerHTML='تعذر تحميل بيانات الرابط. تحقق من الاتصال ثم <button type="button" onclick="loadAll()">إعادة المحاولة</button>';}}
+    else if(location.hash&&location.hash.length>1){console.warn('تمت محاولة استعادة الرابط رغم تعذر بعض ملفات البيانات:',location.hash);}
   }
 }
 
@@ -2510,6 +2512,7 @@ window.addEventListener('error',e=>console.error('Mishkat JS error:',e.message,e
 window.addEventListener('unhandledrejection',e=>console.error('Mishkat async error:',e.reason));
 
 function updateClock(){
+  try {
   const n=new Date();
   const dayName = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', {
     weekday: 'long', timeZone: 'Asia/Riyadh'
@@ -2526,7 +2529,8 @@ function updateClock(){
   let h=n.getHours(); const p = h>=12?'م':'ص'; h = h%12||12;
   $('liveClock').textContent = `${h}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
   $('clockPeriod').textContent = p;
-  }
+  } catch(clockError) { console.error('تعذر تحديث الساعة والتاريخ:',clockError); }
+}
 updateClock();
 window.setInterval(updateClock,1000);
 
