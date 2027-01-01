@@ -1360,7 +1360,7 @@ function showWordVolumes(fromRoute=false){
  renderWordVolumes($('wordSearch')?.value||'');
  if(!fromRoute)setWordRoute();
 }
-async async function loadWordVolume(volumeId){
+async function loadWordVolume(volumeId){
  if(wordTopicsCache.has(volumeId))return wordTopicsCache.get(volumeId);
  const data=await fetchJSON('word-topics/'+encodeURIComponent(volumeId)+'.json');
  if(!data||!Array.isArray(data.items))throw new Error('تعذر تحميل مواضيع هذا المجلد');
