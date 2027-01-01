@@ -1506,6 +1506,8 @@ async function fetchJSON(file){
       }
     }catch(storageError){}
     console.warn('تعذر تحميل ملف البيانات:',file,error);
+    window.__mishkatFailedFiles=window.__mishkatFailedFiles||[];
+    if(!window.__mishkatFailedFiles.includes(file))window.__mishkatFailedFiles.push(file);
     return null;
   }finally{
     clearTimeout(timeout);
@@ -1556,6 +1558,7 @@ function extractYT(input){
 async function loadAll(){
   deepRouteReady=false;deepRouteDataAvailable=true;
   window.__mishkatUsingBackup=false;
+  window.__mishkatFailedFiles=[];
   const loading=$('homeLoading');
   if(loading){loading.style.display='block';loading.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل أحدث الإضافات...';}
   articles=[]; books=[]; audios=[]; videos=[]; news=[]; daily=null; fiqh=[]; weekly=[]; greats=[]; courses=[]; duasVisits=[]; tafsirData={series:[],episodes:[]};
@@ -1591,7 +1594,13 @@ async function loadAll(){
     showOfflineBanner(true,'تعذر الاتصال - يتم عرض البيانات المتاحة');
     if(loading) loading.innerHTML='تعذر تحميل بعض البيانات. <button type="button" onclick="loadAll()" style="margin:12px auto;padding:9px 18px;border:1px solid var(--gold);border-radius:20px;background:transparent;color:var(--gold);font:inherit;cursor:pointer">إعادة المحاولة</button>';
   } finally {
-    if(loading) loading.style.display='none';
+    const failedFiles=window.__mishkatFailedFiles||[];
+    if(loading){
+      if(failedFiles.length){
+        loading.style.display='block';
+        loading.innerHTML='تعذر تحميل بعض البيانات ('+failedFiles.length+'). <button type="button" onclick="loadAll()" style="margin:12px auto;padding:9px 18px;border:1px solid var(--gold);border-radius:20px;background:transparent;color:var(--gold);font:inherit;cursor:pointer">إعادة المحاولة</button>';
+      }else loading.style.display='none';
+    }
     try{renderHome();}catch(renderError){
       console.error('تعذر عرض أحدث الإضافات:',renderError);
       if(loading){loading.style.display='block';loading.innerHTML='تعذر عرض أحدث الإضافات. <button type="button" onclick="loadAll()" style="margin:12px auto;padding:9px 18px;border:1px solid var(--gold);border-radius:20px;background:transparent;color:var(--gold);font:inherit;cursor:pointer">إعادة المحاولة</button>';}
