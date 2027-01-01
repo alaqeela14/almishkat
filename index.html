@@ -1463,7 +1463,7 @@ function showView(id, push=true){
   if(setMaintenanceOverlay('view-'+id,id,id)) return;
   if(id==='home') renderHome();
   if(id==='tafsir'){ tafsirSeriesIndex=-1; if($('tafsirSearch')) $('tafsirSearch').value=''; renderTafsir(); }
-  if(id==='articles') renderArticlesView(articlesFilter);
+  if(id==='articles'){ensureArticlesLoaded().then(()=>renderArticlesView(articlesFilter)).catch(err=>console.error('تعذر تحميل المقالات:',err));}
   if(id==='greats') renderGreats();
   if(id==='fiqh'){ fiqhSearchQuery=''; if($('fiqhSearchInput')) $('fiqhSearchInput').value=''; if($('fiqhSearchClear')) $('fiqhSearchClear').classList.add('hidden'); renderFiqh(); }
   if(id==='courses') renderCourses();
@@ -1479,7 +1479,7 @@ function showView(id, push=true){
 function openDrawer(){ $('drawer').classList.add('open'); $('overlay').classList.add('show'); }
 function closeDrawer(){ $('drawer').classList.remove('open'); $('overlay').classList.remove('show'); }
 function backSmart(){ if(window.history.length>1) window.history.back(); else showView('home',false); }
-function openSearch(){ $('searchOverlay').classList.add('show'); setTimeout(()=>$('searchInput').focus(),100); }
+function openSearch(){ $('searchOverlay').classList.add('show'); ensureArticlesLoaded().catch(()=>{}); setTimeout(()=>$('searchInput').focus(),100); }
 function closeSearch(){ $('searchOverlay').classList.remove('show'); $('searchInput').value=''; $('searchResults').innerHTML=''; }
 
 
@@ -1576,6 +1576,28 @@ async function fetchJSON(file){
   }
 }
 const ARTICLE_FILES=[{file:'articles-ahlulbayt.json',cat:'ahlulbayt'},{file:'articles-insights.json',cat:'insights'},{file:'articles-doubts.json',cat:'doubts'},{file:'articles-dialogues.json',cat:'dialogues'},{file:'articles-family.json',cat:'family'},{file:'articles-general.json',cat:'general'},{file:'articles-rights.json',cat:'rights'}];
+let articlesLoaded=false,articlesLoadingPromise=null;
+async function ensureArticlesLoaded(){
+ if(articlesLoaded)return articles;
+ if(articlesLoadingPromise)return articlesLoadingPromise;
+ articlesLoadingPromise=(async()=>{
+  const results=await Promise.all(ARTICLE_FILES.map(file=>fetchJSON(file.file)));
+  articles=[];
+  ARTICLE_FILES.forEach((file,index)=>{
+   const data=results[index];
+   if(data&&Array.isArray(data.items))data.items.forEach(item=>articles.push({
+    id:item.id||item.slug||'',cat:file.cat,title:item.title_ar||item.title||'',title_en:item.title_en||'',title_fa:item.title_fa||'',
+    author:item.author_ar||item.author||'',date:item.date||'',created_at:item.created_at||'',published_at:item.published_at||'',
+    excerpt:item.excerpt_ar||item.excerpt||'',image:item.image||'',body:item.body_ar||item.body||''
+   }));
+  });
+  assignStableDeepIds(articles,'article');
+  articlesLoaded=results.every(Boolean);
+  return articles;
+ })().finally(()=>{articlesLoadingPromise=null;});
+ return articlesLoadingPromise;
+}
+
 
 function extractYT(input){
  if(!input)return '';
@@ -1602,19 +1624,17 @@ async function loadAll(){
   if(loading){loading.style.display='block';loading.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل أحدث الإضافات...';}
   articles=[]; books=[]; audios=[]; videos=[]; news=[]; daily=null; fiqh=[]; weekly=[]; greats=[]; courses=[]; duasVisits=[]; tafsirData={series:[],episodes:[]};
   try {
-    const [d, fq, apiFq, w, g, c, b, a, v, n, tafsir, dv, wordData, ...articleResults] = await Promise.all([
-      fetchJSON('daily.json'), fetchJSON('fiqh-qa.json'), fetchJSON('/api/fiqh').catch(()=>null),
+    const [d, fq, w, g, c, b, a, v, n, tafsir, dv, wordData] = await Promise.all([
+      fetchJSON('daily.json'), fetchJSON('fiqh-qa.json'),
       fetchJSON('weekly.json'), fetchJSON('greats.json'), fetchJSON('courses.json'),
       fetchJSON('books.json'), fetchJSON('audios.json'), fetchJSON('videos.json'),
-      fetchJSON('news.json'), fetchJSON('quran-tafsir.json'), fetchJSON('duas-visits.json'), fetchJSON('word-volumes.json'),
-      ...ARTICLE_FILES.map(f => fetchJSON(f.file))
+      fetchJSON('news.json'), fetchJSON('quran-tafsir.json'), fetchJSON('duas-visits.json'), fetchJSON('word-volumes.json')
     ]);
-    deepRouteDataAvailable=[d,fq,w,g,c,b,a,v,n,tafsir,dv,wordData,...articleResults].every(value=>value!==null);
+    deepRouteDataAvailable=[d,fq,w,g,c,b,a,v,n,tafsir,dv,wordData].every(value=>value!==null);
     const lockConfig=await fetchJSON('section-locks.json');
     sectionLocks=lockConfig&&Array.isArray(lockConfig.items)?lockConfig.items:[];
     if(d && d.text) daily=d;
     if(fq && fq.items) fiqh=fq.items;
-    if(apiFq && apiFq.success && Array.isArray(apiFq.questions)) fiqh=apiFq.questions.map(q=>({question:q.question,answer:q.answer||'',category:q.category||'',date:(q.answered_at||q.created_at||'').split(' ')[0]})).concat(fiqh);
     if(w && w.items) weekly=w.items;
     if(g && g.items) greats=g.items;
     if(c && c.items) courses=c.items;
@@ -1625,10 +1645,7 @@ async function loadAll(){
     if(tafsir && typeof tafsir==='object') tafsirData={series:Array.isArray(tafsir.series)?tafsir.series:[],episodes:Array.isArray(tafsir.episodes)?tafsir.episodes:[]};
     if(dv && Array.isArray(dv.items)) duasVisits=dv.items;
     if(wordData&&Array.isArray(wordData.items))wordVolumes=wordData.items.filter(x=>x.is_published!==false).sort((a,b)=>(a.order||a.number||0)-(b.order||b.number||0));
-    ARTICLE_FILES.forEach((fObj,index)=>{
-      const data=articleResults[index];
-      if(data && Array.isArray(data.items)) data.items.forEach(item=>articles.push({id:item.id||item.slug||'',cat:fObj.cat,title:item.title_ar||'',author:item.author_ar||'',date:item.date||'',created_at:item.created_at||'',published_at:item.published_at||'',excerpt:item.excerpt_ar||'',image:item.image||'',body:item.body_ar||''}));
-    });
+    articles=[];articlesLoaded=false;
     [[articles,'article'],[news,'news'],[greats,'great'],[duasVisits,'duas'],[weekly,'weekly'],[fiqh,'fiqh'],[tafsirData.episodes,'tafsir'],[videos,'video'],[books,'book'],[audios,'audio']].forEach(([list,type])=>assignStableDeepIds(list,type));
     try{renderDaily();}catch(renderError){console.error('تعذر تحديث المحتوى اليومي:',renderError);}
     if(!window.__mishkatUsingBackup && navigator.onLine) showOfflineBanner(false);
@@ -1642,6 +1659,7 @@ async function loadAll(){
       console.error('تعذر عرض أحدث الإضافات:',renderError);
       if(loading){loading.style.display='block';loading.textContent='تعذر عرض أحدث الإضافات. يرجى إعادة تحميل الصفحة.';}
     }
+    if(/^#article\//.test(location.hash)){try{await ensureArticlesLoaded();}catch(articleRouteError){console.error('تعذر تحميل المقال المرتبط:',articleRouteError);}}
     deepRouteReady=deepRouteDataAvailable;
     if(deepRouteReady){try{restoreDeepRoute();}catch(routeError){console.error('تعذر استعادة الرابط المباشر:',routeError);showMissingDeepLink();}}
     else if(location.hash&&location.hash.length>1){const target=$('homeLoading');if(target){target.style.display='block';target.innerHTML='تعذر تحميل بيانات الرابط. تحقق من الاتصال ثم <button type="button" onclick="loadAll()">إعادة المحاولة</button>';}}
