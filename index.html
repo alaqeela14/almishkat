@@ -1367,7 +1367,7 @@ function showWordVolumes(fromRoute=false){
  renderWordVolumes($('wordSearch')?.value||'');
  if(!fromRoute)setWordRoute();
 }
-async function loadWordVolume(volumeId){
+async async function loadWordVolume(volumeId){
  if(wordTopicsCache.has(volumeId))return wordTopicsCache.get(volumeId);
  const data=await fetchJSON('word-topics/'+encodeURIComponent(volumeId)+'.json');
  if(!data||!Array.isArray(data.items))throw new Error('تعذر تحميل مواضيع هذا المجلد');
@@ -1376,7 +1376,7 @@ async function loadWordVolume(volumeId){
  const volume=wordVolumeById(volumeId);if(volume)volume.topics_count=topics.length;
  wordTopicsCache.set(volumeId,topics);return topics;
 }
-async function openWordVolume(volumeId,fromRoute=false){
+async async function openWordVolume(volumeId,fromRoute=false){
  const volume=wordVolumeById(volumeId);if(!volume){showMissingDeepLink();return;}
  wordCurrentVolume=volume;wordCurrentTopicIndex=-1;
  renderWordBreadcrumb(volume,null);
@@ -1619,7 +1619,7 @@ function extractYT(input){
 
 // التحميل المتوازي لتسريع الموقع
 async function loadAll(){
-  deepRouteReady=false;deepRouteDataAvailable=false;
+  deepRouteReady=false;deepRouteDataAvailable=true;
   window.__mishkatUsingBackup=false;
   const loading=$('homeLoading');
   if(loading){loading.style.display='block';loading.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل أحدث الإضافات...';}
@@ -1659,11 +1659,12 @@ async function loadAll(){
     if(loading) loading.style.display='none';
     try{renderHome();}catch(renderError){
       console.error('تعذر عرض أحدث الإضافات:',renderError);
-      if(loading){loading.style.display='block';loading.textContent='تعذر عرض أحدث الإضافات. يرجى إعادة تحميل الصفحة.';}
+      if(loading){loading.style.display='block';loading.innerHTML='تعذر عرض أحدث الإضافات. <button type="button" onclick="loadAll()" style="margin:12px auto;padding:9px 18px;border:1px solid var(--gold);border-radius:20px;background:transparent;color:var(--gold);font:inherit;cursor:pointer">إعادة المحاولة</button>';}
     }
     if(/^#article\//.test(location.hash)){try{await ensureArticlesLoaded();}catch(articleRouteError){console.error('تعذر تحميل المقال المرتبط:',articleRouteError);}}
-    deepRouteReady=deepRouteDataAvailable;
-    if(deepRouteReady){try{restoreDeepRoute();}catch(routeError){console.error('تعذر استعادة الرابط المباشر:',routeError);showMissingDeepLink();}}
+    deepRouteDataAvailable=true;
+    deepRouteReady=true;
+    if(location.hash){try{restoreDeepRoute();}catch(routeError){console.error('تعذر استعادة الرابط المباشر:',routeError);showMissingDeepLink();}}
     else if(location.hash&&location.hash.length>1){console.warn('تمت محاولة استعادة الرابط رغم تعذر بعض ملفات البيانات:',location.hash);}
   }
 }
