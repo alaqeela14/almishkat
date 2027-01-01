@@ -1588,7 +1588,7 @@ async function ensureArticlesLoaded(){
    if(data&&Array.isArray(data.items))data.items.forEach(item=>articles.push({
     id:item.id||item.slug||'',cat:file.cat,title:item.title_ar||item.title||'',title_en:item.title_en||'',title_fa:item.title_fa||'',
     author:item.author_ar||item.author||'',date:item.date||'',created_at:item.created_at||'',published_at:item.published_at||'',
-    excerpt:item.excerpt_ar||item.excerpt||'',image:item.image||'',body:item.body_ar||item.body||''
+    excerpt:item.excerpt_ar||item.excerpt||'',excerpt_en:item.excerpt_en||'',excerpt_fa:item.excerpt_fa||'',image:item.image||'',body:item.body_ar||item.body||'',body_en:item.body_en||'',body_fa:item.body_fa||''
    }));
   });
   assignStableDeepIds(articles,'article');
@@ -1874,8 +1874,9 @@ function renderArticlesView(filter='all'){
   if(!items.length){grid.innerHTML='';empty.classList.remove('hidden');return;}
   empty.classList.add('hidden');
   grid.innerHTML=items.map(({a,i})=>{
-    const img=a.image?'<img src="'+esc(a.image)+'" class="card-img" alt="'+esc(a.title)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="card-img-placeholder ph-article"><i class="fa-solid fa-pen-nib"></i><span>مقال</span></div>';
-    return '<div class="card" onclick="openArticle('+i+')">'+img+'<div class="card-body"><span class="card-cat">'+esc(catNames[a.cat]||'مقال')+'</span><h3 class="card-title">'+esc(a.title)+'</h3><p class="card-excerpt">'+esc(cleanExcerpt(a.excerpt))+'</p><div class="card-meta"><span><i class="fa-regular fa-user"></i>'+esc(a.author||'')+'</span><span><i class="fa-regular fa-calendar"></i>'+esc(a.date||'')+'</span></div><div class="card-more"><span>اقرأ المقال</span><i class="fa-solid fa-arrow-left"></i></div></div></div>';
+    const title=localizedValue(a,'title',a.title),excerpt=localizedValue(a,'excerpt',a.excerpt);
+    const img=a.image?'<img src="'+esc(a.image)+'" class="card-img" alt="'+esc(title)+'" loading="lazy" decoding="async" onerror="this.style.display=\\'none\\'">':'<div class="card-img-placeholder ph-article"><i class="fa-solid fa-pen-nib"></i><span>مقال</span></div>';
+    return '<div class="card" onclick="openArticle('+i+')">'+img+'<div class="card-body"><span class="card-cat">'+esc(catNames[a.cat]||'مقال')+'</span><h3 class="card-title">'+esc(title)+'</h3><p class="card-excerpt">'+esc(cleanExcerpt(excerpt))+'</p><div class="card-meta"><span><i class="fa-regular fa-user"></i>'+esc(a.author||'')+'</span><span><i class="fa-regular fa-calendar"></i>'+esc(a.date||'')+'</span></div><div class="card-more"><span>اقرأ المقال</span><i class="fa-solid fa-arrow-left"></i></div></div></div>';
   }).join('');
 }
 
@@ -1933,7 +1934,8 @@ function openArticle(idx, queryOrRoute='', fromRoute=false){
   if(!fromRoute) setDeepRoute('article',a);
   const displayTitle=localizedValue(a,'title',a.title);
   const img = a.image ? `<img src="${esc(a.image)}" class="cover" alt="${esc(displayTitle)}" onerror="this.style.display='none'">` : '';
-  const body = a.body ? renderMarkdown(a.body) : `<p>${esc(cleanExcerpt(a.excerpt||''))}</p>`;
+  const displayBody=localizedValue(a,'body',a.body),displayExcerpt=localizedValue(a,'excerpt',a.excerpt);
+  const body = displayBody ? renderMarkdown(displayBody) : `<p>${esc(cleanExcerpt(displayExcerpt||''))}</p>`;
   const searchExcerpt=query&&a.body&&findSearchMatch(a.excerpt,query)>=0&&findSearchMatch(a.body,query)<0?`<p>${renderMarkdown(a.excerpt)}</p>`:'';
   const commentsEnabled=a.cat!=='ahlulbayt';
   currentCommentSlug=commentsEnabled?deepId(a,'article'):'';
